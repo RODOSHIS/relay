@@ -1195,8 +1195,9 @@ function formatTime(ts) {
 function formatDuration(sec) {
   if (!sec) return '0:00';
   var m = Math.floor(sec / 60), s = sec % 60;
-  return m + ':' + (s < 10 ? '0' : '') + s;
+return m + ':' + (s < 10 ? '0' : '') + s;
 }
+</script>         
 <script>
 /* ===== ПРОФИЛЬ ===== */
 var Profile = {
