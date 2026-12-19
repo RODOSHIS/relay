@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<title>Relay 6.2.0 — Messenger</title>
+<title>Relay 6.2.1 — Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
 <style>
@@ -70,11 +70,7 @@
   --primary-grad: linear-gradient(135deg,#4ade80,#22c55e);
   --text: #e8f5e9; --text-muted: #86b08f;
 }
-html, body {
-  height: 100%;
-  overscroll-behavior: none;
-  -webkit-text-size-adjust: 100%;
-}
+html, body { height: 100%; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
 body {
   background: radial-gradient(circle at 20% 0%, rgba(99,102,241,0.14), transparent 45%),
               radial-gradient(circle at 80% 100%, rgba(168,85,247,0.12), transparent 45%),
@@ -97,6 +93,7 @@ img, a, button { -webkit-touch-callout: none; }
 .screen {
   position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg);
   z-index: 10; transition: transform 0.45s cubic-bezier(0.2,0.8,0.2,1), opacity 0.3s;
+  min-height: 0;
 }
 .screen.hidden { opacity: 0; pointer-events: none; transform: translateX(40px) scale(0.98); }
 .screen.active { opacity: 1; transform: translateX(0) scale(1); z-index: 20; }
@@ -149,13 +146,13 @@ img, a, button { -webkit-touch-callout: none; }
 .icon-btn:hover { background: var(--surface-2); }
 .icon-btn:active { transform: scale(0.93); }
 
-/* ===== CHAT LIST (обновлено) ===== */
-.chat-list { flex: 1; overflow-y: auto; padding: 8px 12px 24px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* ===== CHAT LIST ===== */
+.chat-list { flex: 1; overflow-y: auto; padding: 8px 12px 24px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-height: 0; }
 .chat-list::-webkit-scrollbar { width: 0; height: 0; }
 .chat-item {
   display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin-bottom: 6px;
   border-radius: 20px; cursor: pointer; transition: background 0.15s, transform 0.1s;
-  position: relative;
+  position: relative; min-width: 0;
 }
 .chat-item:hover { background: var(--surface); }
 .chat-item:active { background: var(--surface-2); transform: scale(0.99); }
@@ -199,7 +196,7 @@ img, a, button { -webkit-touch-callout: none; }
   padding: 2px 6px; border-radius: 8px; margin-left: 6px; flex-shrink: 0;
 }
 
-.search-wrap { padding: 8px 16px 12px; }
+.search-wrap { padding: 8px 16px 12px; flex-shrink: 0; }
 .search-input {
   width: 100%; padding: 14px 18px; border-radius: 16px; background: var(--surface);
   border: 1.5px solid var(--border); color: var(--text); font-size: 15px; font-family: inherit;
@@ -208,13 +205,13 @@ img, a, button { -webkit-touch-callout: none; }
 .search-input:focus { border-color: var(--primary); background: var(--surface-2); box-shadow: 0 0 0 4px rgba(99,102,241,0.12); }
 .search-input::placeholder { color: var(--text-muted); }
 
-/* ===== MESSAGES (обновлено) ===== */
+/* ===== MESSAGES ===== */
 .messages-area {
   flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px;
   background:
     radial-gradient(circle at 15% 10%, rgba(99,102,241,0.06), transparent 40%),
     radial-gradient(circle at 85% 90%, rgba(168,85,247,0.05), transparent 40%);
-  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-height: 0;
 }
 .messages-area::-webkit-scrollbar { width: 0; height: 0; }
 .msg-row { display: flex; flex-direction: column; max-width: 84%; animation: msgIn 0.25s ease-out; }
@@ -228,7 +225,7 @@ img, a, button { -webkit-touch-callout: none; }
 .msg {
   padding: 12px 16px; border-radius: 20px; font-size: 15px; line-height: 1.45;
   word-break: break-word; cursor: pointer; position: relative; transition: transform 0.1s;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12); overflow-wrap: anywhere;
 }
 .msg:active { transform: scale(0.98); }
 .msg.me { background: var(--primary-grad); color: #fff; border-bottom-right-radius: 6px; box-shadow: 0 8px 22px rgba(99,102,241,0.28); }
@@ -256,7 +253,7 @@ img, a, button { -webkit-touch-callout: none; }
 .reaction-chip:active { transform: scale(0.93); }
 .reaction-chip.mine { border-color: var(--primary); background: rgba(99,102,241,0.15); }
 
-.typing-bar { display: none; padding: 6px 20px; font-size: 12px; color: var(--text-muted); background: var(--bg); min-height: 26px; }
+.typing-bar { display: none; padding: 6px 20px; font-size: 12px; color: var(--text-muted); background: var(--bg); min-height: 26px; flex-shrink: 0; }
 .typing-bar.show { display: block; }
 
 .input-area {
@@ -268,7 +265,7 @@ img, a, button { -webkit-touch-callout: none; }
 .input-area input {
   flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: 24px;
   padding: 13px 18px; color: var(--text); font-size: 16px; font-family: inherit; outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; min-width: 0;
 }
 .input-area input:focus { border-color: var(--primary); background: var(--surface-2); box-shadow: 0 0 0 4px rgba(99,102,241,0.12); }
 .input-area input::placeholder { color: var(--text-muted); }
@@ -279,22 +276,23 @@ img, a, button { -webkit-touch-callout: none; }
 }
 .send-btn:hover { filter: brightness(1.08); }
 .send-btn:active { transform: scale(0.9); }
-.char-counter { font-size: 11px; color: var(--text-muted); text-align: right; padding-right: 14px; margin-top: -6px; margin-bottom: 6px; }
+.char-counter { font-size: 11px; color: var(--text-muted); text-align: right; padding-right: 14px; margin-top: -6px; margin-bottom: 6px; flex-shrink: 0; }
 .edit-bar {
   display: none; padding: 8px 20px; background: var(--surface); border-top: 1px solid var(--border);
-  align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted);
+  align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-muted); flex-shrink: 0;
 }
 .edit-bar.show { display: flex; }
 .edit-bar button { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; }
 
-/* ===== SETTINGS ===== */
+/* ===== SETTINGS (без обрезки) ===== */
 .settings-scroll {
   flex: 1; overflow-y: auto; overflow-x: hidden;
-  padding: 20px 16px 44px; display: flex; flex-direction: column; gap: 14px;
-  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: 20px 16px calc(44px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 14px;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-height: 0;
 }
 .settings-scroll::-webkit-scrollbar { width: 0; height: 0; }
-.settings-scroll > * { min-width: 0; max-width: 100%; }
+.settings-scroll > * { min-width: 0; max-width: 100%; flex-shrink: 0; }
 
 .profile-hero {
   background: linear-gradient(160deg, rgba(99,102,241,0.18), rgba(168,85,247,0.06));
@@ -314,8 +312,8 @@ img, a, button { -webkit-touch-callout: none; }
   display: flex; align-items: center; justify-content: center; font-size: 17px;
   border: 3px solid var(--bg); box-shadow: 0 6px 16px rgba(251,191,36,0.45);
 }
-.profile-name { font-size: 23px; font-weight: 800; margin-top: 14px; position: relative; }
-.profile-mail { color: var(--text-muted); font-size: 14px; margin-top: 4px; word-break: break-word; }
+.profile-name { font-size: 23px; font-weight: 800; margin-top: 14px; position: relative; word-break: break-word; }
+.profile-mail { color: var(--text-muted); font-size: 14px; margin-top: 4px; word-break: break-word; overflow-wrap: anywhere; }
 .profile-badge {
   display: inline-block; margin-top: 14px; padding: 6px 16px; border-radius: 20px;
   font-weight: 700; font-size: 12px; background: var(--surface); border: 1px solid var(--border); position: relative;
@@ -328,7 +326,8 @@ img, a, button { -webkit-touch-callout: none; }
 }
 .settings-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
-  overflow: hidden; width: 100%; box-sizing: border-box; height: auto !important; max-height: none !important;
+  width: 100%; box-sizing: border-box; height: auto; max-height: none;
+  overflow: visible;
 }
 .setting-row {
   display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer;
@@ -337,14 +336,16 @@ img, a, button { -webkit-touch-callout: none; }
 }
 .setting-row:active { background: var(--surface-2); }
 .setting-row + .setting-row { border-top: 1px solid var(--border); }
+.setting-row:first-child { border-top-left-radius: 22px; border-top-right-radius: 22px; }
+.setting-row:last-child { border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
 .setting-icon {
   width: 38px; height: 38px; border-radius: 12px; background: rgba(99,102,241,0.14);
   display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
 }
 .setting-row-danger .setting-icon { background: rgba(239,68,68,0.14); }
-.setting-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
-.setting-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.setting-desc { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setting-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow: visible; }
+.setting-title { font-size: 15px; font-weight: 600; white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word; }
+.setting-desc { font-size: 12px; color: var(--text-muted); white-space: normal; overflow: visible; text-overflow: clip; word-break: break-word; }
 .setting-arrow { color: var(--text-muted); font-size: 22px; opacity: 0.45; flex-shrink: 0; }
 
 .toggle {
@@ -362,6 +363,7 @@ img, a, button { -webkit-touch-callout: none; }
 .theme-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px;
   padding: 0 16px 18px; width: 100%; box-sizing: border-box;
+  grid-auto-rows: auto;
 }
 @media (max-width: 400px) { .theme-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 .theme-tile {
@@ -369,10 +371,11 @@ img, a, button { -webkit-touch-callout: none; }
   cursor: pointer; display: flex; flex-direction: column; gap: 6px; align-items: center;
   transition: border-color 0.2s, transform 0.15s; color: var(--text); font-size: 11px; font-weight: 600;
   font-family: inherit; min-width: 0; box-sizing: border-box;
+  height: auto; min-height: 84px;
 }
 .theme-tile:active { transform: scale(0.95); }
 .theme-tile.active { border-color: var(--primary); }
-.theme-preview { width: 100%; aspect-ratio: 16/10; border-radius: 8px; position: relative; overflow: hidden; min-width: 0; }
+.theme-preview { width: 100%; aspect-ratio: 16/10; border-radius: 8px; position: relative; overflow: hidden; min-width: 0; flex-shrink: 0; }
 .theme-preview::after { content: ''; position: absolute; top: 20%; left: 15%; width: 55%; height: 14%; border-radius: 4px; }
 .theme-preview-dark { background: #07070d; } .theme-preview-dark::after { background: #6366f1; }
 .theme-preview-light { background: #f5f6fb; } .theme-preview-light::after { background: #6366f1; }
@@ -385,58 +388,58 @@ img, a, button { -webkit-touch-callout: none; }
 .premium-card {
   position: relative; border-radius: 24px; padding: 2px;
   background: linear-gradient(135deg, rgba(251,191,36,0.65), rgba(245,158,11,0.22), rgba(168,85,247,0.45));
-  cursor: pointer; overflow: hidden; transition: transform 0.2s;
+  cursor: pointer; overflow: hidden; transition: transform 0.2s; flex-shrink: 0;
 }
 .premium-card:active { transform: scale(0.98); }
 .premium-card.hidden-card { display: none; }
 .premium-glow { position: absolute; inset: 0; background: radial-gradient(circle at 20% 50%, rgba(251,191,36,0.32), transparent 60%); animation: premiumPulse 3s ease-in-out infinite; }
 @keyframes premiumPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
-.premium-content { position: relative; background: var(--bg); border-radius: 22px; padding: 18px; display: flex; align-items: center; gap: 14px; }
+.premium-content { position: relative; background: var(--bg); border-radius: 22px; padding: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .premium-icon { width: 48px; height: 48px; border-radius: 14px; background: linear-gradient(135deg,#fbbf24,#f59e0b); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; box-shadow: 0 8px 22px rgba(251,191,36,0.45); }
-.premium-text { flex: 1; min-width: 0; }
+.premium-text { flex: 1; min-width: 140px; }
 .premium-title { font-weight: 800; font-size: 16px; color: #fbbf24; }
-.premium-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.premium-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; word-break: break-word; }
 .premium-cta { padding: 10px 16px; border-radius: 12px; border: none; background: linear-gradient(135deg,#fbbf24,#f59e0b); color: #1a1a1a; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; font-family: inherit; }
 .premium-cta:active { transform: scale(0.95); }
 
 .modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 200; opacity: 0; transition: opacity 0.25s; }
 .modal-overlay.show { display: flex; opacity: 1; }
-.modal-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: 28px; padding: 28px 24px; text-align: center; max-width: 320px; width: 100%; transform: scale(0.92); transition: transform 0.25s cubic-bezier(0.2,0.8,0.2,1); box-shadow: var(--shadow); box-sizing: border-box; }
+.modal-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: 28px; padding: 28px 24px; text-align: center; max-width: 320px; width: 100%; transform: scale(0.92); transition: transform 0.25s cubic-bezier(0.2,0.8,0.2,1); box-shadow: var(--shadow); box-sizing: border-box; max-height: 86vh; overflow-y: auto; }
 .modal-overlay.show .modal-card { transform: scale(1); }
 .about-meta { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 16px; text-align: left; }
-.about-meta-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 13px; }
+.about-meta-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 13px; gap: 10px; }
 .about-meta-row + .about-meta-row { border-top: 1px solid var(--border); }
 .about-meta-label { color: var(--text-muted); }
-.about-meta-value { font-weight: 700; font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 12.5px; letter-spacing: 0.3px; }
+.about-meta-value { font-weight: 700; font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 12.5px; letter-spacing: 0.3px; word-break: break-word; text-align: right; }
 .about-note { font-size: 12px; color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
 
 /* ===== ADMIN ===== */
-.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.admin-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
 .admin-stat {
   background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
-  text-align: center;
+  text-align: center; min-width: 0;
 }
 .admin-stat-value { font-size: 22px; font-weight: 800; }
-.admin-stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-.admin-user { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.admin-stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; word-break: break-word; }
+.admin-user { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; flex-wrap: wrap; }
 .admin-user:last-child { border-bottom: none; }
 .admin-user .avatar { width: 36px; height: 36px; font-size: 14px; }
-.admin-user-info { flex: 1; min-width: 0; }
-.admin-user-name { font-weight: 700; }
-.admin-user-mail { color: var(--text-muted); font-size: 11px; }
+.admin-user-info { flex: 1; min-width: 120px; }
+.admin-user-name { font-weight: 700; word-break: break-word; }
+.admin-user-mail { color: var(--text-muted); font-size: 11px; word-break: break-word; overflow-wrap: anywhere; }
 .admin-user-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .admin-user-actions button { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); font-size: 11px; padding: 4px 8px; border-radius: 8px; cursor: pointer; font-family: inherit; }
 .admin-user-actions button:active { transform: scale(0.95); }
 .admin-user-actions button.block { color: #ef4444; border-color: rgba(239,68,68,0.3); }
 .admin-msg { padding: 10px 16px; border-bottom: 1px solid var(--border); font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
 .admin-msg:last-child { border-bottom: none; }
-.admin-msg-text { flex: 1; min-width: 0; word-break: break-word; }
+.admin-msg-text { flex: 1; min-width: 0; word-break: break-word; overflow-wrap: anywhere; }
 .admin-msg-meta { color: var(--text-muted); font-size: 10px; }
-.admin-msg button { background: transparent; border: none; color: var(--danger); cursor: pointer; font-size: 12px; }
+.admin-msg button { background: transparent; border: none; color: var(--danger); cursor: pointer; font-size: 12px; flex-shrink: 0; }
 
 .group-member-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; font-size: 14px; cursor: pointer; }
 .group-member-row input { width: auto; margin: 0; accent-color: var(--primary); }
-.group-member-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary-grad); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; }
+.group-member-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary-grad); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0; }
 
 /* ===== DEVICE MODES ===== */
 body[data-device="phone"] .app {
@@ -451,7 +454,7 @@ body[data-device="phone"] .setting-icon { width: 42px; height: 42px; font-size: 
 body[data-device="phone"] .toggle { width: 52px; height: 30px; border-radius: 15px; }
 body[data-device="phone"] .toggle::after { width: 24px; height: 24px; }
 body[data-device="phone"] .toggle.on::after { transform: translateX(22px); }
-body[data-device="phone"] .theme-tile { padding: 10px; }
+body[data-device="phone"] .theme-tile { padding: 10px; min-height: 92px; }
 body[data-device="phone"] .theme-tile span { font-size: 12px; }
 body[data-device="phone"] .icon-btn { width: 48px; height: 48px; font-size: 21px; }
 body[data-device="phone"] .send-btn { width: 54px; height: 54px; font-size: 22px; }
@@ -464,6 +467,7 @@ body[data-device="tablet"] .setting-row { min-height: 76px; }
 body[data-device="tablet"] .toggle { width: 52px; height: 30px; border-radius: 15px; }
 body[data-device="tablet"] .toggle::after { width: 24px; height: 24px; }
 body[data-device="tablet"] .toggle.on::after { transform: translateX(22px); }
+body[data-device="tablet"] .theme-tile { min-height: 92px; }
 
 body[data-device="desktop"] .app { max-width: 480px; height: 92dvh; border-radius: 34px; border: 1px solid var(--border); box-shadow: var(--shadow); }
 body[data-device="desktop"] .setting-row { min-height: 72px; padding: 16px 18px; }
@@ -519,7 +523,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
 </head>
 <body data-theme="dark">
 <div class="app">
-  <!-- ЭКРАН ВХОДА -->
   <div class="screen active" id="screenAuth">
     <div class="content">
       <div class="logo">💬</div>
@@ -532,8 +535,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <button class="btn secondary" style="margin-top: 12px;" onclick="Auth.login()">Войти</button>
     </div>
   </div>
-
-  <!-- ЭКРАН ВВОДА USERNAME -->
   <div class="screen hidden" id="screenUsername">
     <div class="content">
       <div class="logo">👤</div>
@@ -544,8 +545,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <button class="btn" onclick="Profile.saveUsername()">Завершить</button>
     </div>
   </div>
-
-  <!-- СПИСОК ЧАТОВ -->
   <div class="screen hidden" id="screenChats">
     <div class="header">
       <h1>Сообщения</h1>
@@ -560,8 +559,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
     </div>
     <div class="chat-list" id="chatList"></div>
   </div>
-
-  <!-- ЧАТ -->
   <div class="screen hidden" id="screenChat">
     <div class="header">
       <button class="icon-btn" onclick="Chats.close()">←</button>
@@ -580,8 +577,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <button class="send-btn" onclick="Chats.send()">➤</button>
     </div>
   </div>
-
-  <!-- НАСТРОЙКИ -->
   <div class="screen hidden" id="screenSettings">
     <div class="header">
       <button class="icon-btn" onclick="UI.show('screenChats')">←</button>
@@ -598,7 +593,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
         <p class="profile-mail" id="profileEmail">email@mail.com</p>
         <div class="profile-badge" id="premiumStatusBadge">Обычный аккаунт</div>
       </div>
-
       <div class="premium-card" id="premiumCard" onclick="Premium.buy()">
         <div class="premium-glow"></div>
         <div class="premium-content">
@@ -610,7 +604,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
           <button class="premium-cta" id="premiumBtn">Получить</button>
         </div>
       </div>
-
       <div class="settings-section-title">Внешний вид</div>
       <div class="settings-card">
         <div class="setting-row">
@@ -630,7 +623,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
           <button class="theme-tile" data-theme-tile="forest" onclick="Theme.set('forest')"><div class="theme-preview theme-preview-forest"></div><span>Forest</span></button>
         </div>
       </div>
-
       <div class="settings-section-title">Устройство</div>
       <div class="settings-card">
         <div class="setting-row" onclick="Device.set('auto')">
@@ -654,7 +646,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
           <div class="toggle" id="devDesktop"></div>
         </div>
       </div>
-
       <div class="settings-section-title">Уведомления</div>
       <div class="settings-card">
         <div class="setting-row" onclick="Notif.toggleSound()">
@@ -674,7 +665,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
           <div class="toggle" id="toggleBadge"></div>
         </div>
       </div>
-
       <div class="settings-section-title">Аккаунт</div>
       <div class="settings-card">
         <div class="setting-row" onclick="Profile.changeUsername()">
@@ -689,7 +679,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
         </div>
         <div class="setting-row" onclick="Settings.showAbout()">
           <div class="setting-icon">ℹ️</div>
-          <div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 6.2.0</span></div>
+          <div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 6.2.1</span></div>
           <span class="setting-arrow">›</span>
         </div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()">
@@ -712,8 +702,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       </div>
     </div>
   </div>
-
-  <!-- АДМИН-ПАНЕЛЬ -->
   <div class="screen hidden" id="screenAdmin">
     <div class="header">
       <button class="icon-btn" onclick="UI.show('screenSettings')">←</button>
@@ -730,15 +718,13 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <button class="btn secondary small" style="margin-top:12px;" onclick="Admin.load()">🔄 Обновить</button>
     </div>
   </div>
-
-  <!-- МОДАЛКА О ПРИЛОЖЕНИИ -->
   <div class="modal-overlay" id="modalAbout" onclick="if(event.target===this)Settings.hideAbout()">
     <div class="modal-card">
       <div class="logo" style="width:66px;height:66px;font-size:32px;border-radius:20px;margin:0 auto 16px;">💬</div>
       <h2 style="font-size:22px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">6.2.0</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">6.2.1</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261219</span></div>
       </div>
@@ -746,8 +732,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <button class="btn secondary" onclick="Settings.hideAbout()">Закрыть</button>
     </div>
   </div>
-
-  <!-- МОДАЛКА ГРУППЫ -->
   <div class="modal-overlay" id="modalGroup" onclick="if(event.target===this)Groups.hideCreate()">
     <div class="modal-card" style="text-align:left;">
       <h2 style="font-size:20px;font-weight:800;margin-bottom:14px;">Новая группа</h2>
@@ -757,8 +741,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <button class="btn secondary" style="margin-top:8px;" onclick="Groups.hideCreate()">Отмена</button>
     </div>
   </div>
-
-  <!-- КОНСОЛЬ РАЗРАБОТЧИКА -->
   <div id="devConsole">
     <div class="dev-head">
       <span>⚡ Dev Console</span>
@@ -796,7 +778,6 @@ var AppState = {
   editingMsgId: null, unread: {}, searchMode: false
 };
 
-/* ===== ТЕМЫ ===== */
 var Theme = {
   set: function(name) {
     document.body.setAttribute('data-theme', name);
@@ -813,7 +794,6 @@ var Theme = {
 };
 Theme.load();
 
-/* ===== УСТРОЙСТВО ===== */
 var Device = {
   current: 'auto',
   init: function() {
@@ -841,7 +821,6 @@ var Device = {
 };
 Device.init();
 
-/* ===== УВЕДОМЛЕНИЯ ===== */
 var Notif = {
   soundOn: true, badgeOn: true, _audio: null,
   init: function() {
@@ -870,11 +849,10 @@ var Notif = {
   incUnread: function(userId) { if (!Notif.badgeOn) return; AppState.unread[userId] = (AppState.unread[userId] || 0) + 1; Chats.renderUnreadBadges(); Notif.updateTitle(); },
   clearUnread: function(userId) { if (AppState.unread[userId]) { delete AppState.unread[userId]; Chats.renderUnreadBadges(); Notif.updateTitle(); } },
   totalUnread: function() { var sum = 0; Object.keys(AppState.unread).forEach(function(k){ sum += AppState.unread[k]; }); return sum; },
-  updateTitle: function() { var n = Notif.badgeOn ? Notif.totalUnread() : 0; document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 6.2.0 — Messenger'; }
+  updateTitle: function() { var n = Notif.badgeOn ? Notif.totalUnread() : 0; document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 6.2.1 — Messenger'; }
 };
 Notif.init();
 
-/* ===== ПРИСУТСТВИЕ ===== */
 var Presence = {
   HEARTBEAT_MS: 30000, ONLINE_WINDOW_MS: 60000,
   _timer: null, _unsubUsers: null,
@@ -925,7 +903,6 @@ var Presence = {
   }
 };
 
-/* ===== TYPING ===== */
 var Typing = {
   _timer: null, _myTimer: null, _chatId: null,
   onInput: function() {
@@ -963,7 +940,6 @@ var Typing = {
   }
 };
 
-/* ===== UI ===== */
 var UI = {
   show: function(id) {
     document.querySelectorAll('.screen').forEach(function(s) { s.classList.add('hidden'); s.classList.remove('active'); });
@@ -1019,7 +995,6 @@ function escapeHTML(str) {
   });
 }
 
-/* ===== ПРЕМИУМ ===== */
 var Premium = {
   buy: async function() {
     try {
@@ -1042,7 +1017,6 @@ var Premium = {
   check: function() { if (!AppState.isPremium) return false; if (Date.now() > AppState.premiumExpire) return false; return true; }
 };
 
-/* ===== АВТОРИЗАЦИЯ ===== */
 var Auth = {
   register: async function() {
     var email = document.getElementById('authEmail').value.trim();
@@ -1090,12 +1064,11 @@ var Auth = {
     if (Chats.unsubscribeMessages) Chats.unsubscribeMessages();
     if (Typing.stop) Typing.stop();
     AppState = { user: null, username: '', email: '', isPremium: false, premiumExpire: 0, isTester: false, isBlocked: false, chats: [], allChats: [], currentChatId: null, onlineUsers: {}, profileRowId: null, editingMsgId: null, unread: {}, searchMode: false };
-    document.title = 'Relay 6.2.0 — Messenger';
+    document.title = 'Relay 6.2.1 — Messenger';
     UI.show('screenAuth');
   }
 };
 
-/* ===== ПРОФИЛЬ ===== */
 var Profile = {
   saveUsername: async function() {
     var username = document.getElementById('usernameInput').value.trim().toLowerCase();
@@ -1131,7 +1104,6 @@ var Profile = {
   }
 };
 
-/* ===== ГРУППЫ ===== */
 var Groups = {
   openCreate: async function() {
     if (!AppState.user) return;
@@ -1176,7 +1148,6 @@ var Groups = {
   }
 };
 
-/* ===== ЧАТЫ ===== */
 var Chats = {
   _unsubMsgs: null, _subscribedChatId: null, _pollTimer: null,
   _lastSeenByUser: {}, _searchQuery: '',
@@ -1564,20 +1535,17 @@ var Chats = {
   }
 };
 
-/* ===== НАСТРОЙКИ ===== */
 var Settings = {
   showAbout: function() { document.getElementById('modalAbout').classList.add('show'); },
   hideAbout: function() { document.getElementById('modalAbout').classList.remove('show'); }
 };
 
-/* ===== АДМИН-ПАНЕЛЬ ===== */
 var Admin = {
   isAdmin: function() { return AppState.email === 'maksimharlov2025@gmail.com'; },
   load: async function() {
     if (!Admin.isAdmin()) { alert('Доступ запрещён'); return; }
     UI.show('screenAdmin');
 
-    // Статистика
     var statsEl = document.getElementById('adminStats');
     statsEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Загрузка...</div>';
     try {
@@ -1596,7 +1564,6 @@ var Admin = {
         '<div class="admin-stat"><div class="admin-stat-value">' + blockedCount + '</div><div class="admin-stat-label">Заблокировано</div></div>';
     } catch (e) { statsEl.innerHTML = '<div style="color:var(--danger);">Ошибка: ' + escapeHTML(e.message) + '</div>'; }
 
-    // Пользователи
     var usersEl = document.getElementById('adminUsers');
     usersEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Загрузка...</div>';
     try {
@@ -1626,7 +1593,6 @@ var Admin = {
       }
     } catch (e) { usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">Ошибка: ' + escapeHTML(e.message) + '</div>'; }
 
-    // Сообщения
     var msgEl = document.getElementById('adminMessages');
     msgEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Загрузка...</div>';
     try {
@@ -1656,7 +1622,6 @@ var Admin = {
   deleteMsg: async function(msgId) { if (!confirm('Удалить сообщение?')) return; try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, msgId); Admin.load(); } catch (e) { alert('Ошибка: ' + e.message); } }
 };
 
-/* ===== DEV CONSOLE ===== */
 var DevConsole = {
   history: [], histIdx: -1, isOpen: false,
   getRole: function() {
@@ -1669,7 +1634,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v6.2.0', 'info');
+      this.log('Relay Dev Console v6.2.1', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
@@ -1825,7 +1790,6 @@ var DevConsole = {
   }
 };
 
-/* ===== INIT ===== */
 (async function init() {
   try {
     AppState.user = await account.get();
