@@ -605,7 +605,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
     <div class="dev-input-row"><span class="dev-prompt">&gt;</span><input type="text" id="devInput" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="DevConsole.onKey(event)" placeholder="help"></div>
   </div>
 </div>
-
 <script>
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -789,7 +788,7 @@ var Presence = {
 };
 
 var Typing = {
-  _timer: null, _myTimer: null, _chatId: null,
+  _timer: null, _myTimer: null, _chatId: null, _myRowId: null,
   onInput: function() {
     if (!AppState.currentChatId) return;
     var chatId = Chats.resolveChatId(AppState.currentChatId);
@@ -799,24 +798,57 @@ var Typing = {
     Typing._myTimer = setTimeout(function(){ Typing.ping(chatId); }, 2500);
   },
   ping: async function(chatId) {
+    if (!AppState.user) return;
+    var until = Date.now() + 3000;
     try {
-      await tablesDB.createRow(DB_ID, COL_TYPING, ID.unique(), {
-        chatId: chatId, userId: AppState.user.$id, username: AppState.username, until: Date.now() + 3000
-      });
-    } catch (e) {}
+      if (!Typing._myRowId) {
+        const res = await tablesDB.listRows(DB_ID, COL_TYPING, [
+          Query.equal('chatId', chatId),
+          Query.equal('userId', AppState.user.$id),
+          Query.limit(1)
+        ]);
+        if (res.total > 0) {
+          Typing._myRowId = res.rows[0].$id;
+        } else {
+          const created = await tablesDB.createRow(DB_ID, COL_TYPING, ID.unique(), {
+            chatId: chatId, userId: AppState.user.$id,
+            username: AppState.username, until: until
+          });
+          Typing._myRowId = created.$id;
+          return;
+        }
+      }
+      await tablesDB.updateRow(DB_ID, COL_TYPING, Typing._myRowId, { until: until, username: AppState.username });
+    } catch (e) {
+      Typing._myRowId = null;
+    }
   },
-  start: function(chatId) { Typing.stop(); Typing._chatId = chatId; Typing._timer = setInterval(Typing.check, 1500); },
+  start: function(chatId) {
+    Typing.stop();
+    Typing._chatId = chatId;
+    Typing._myRowId = null;
+    Typing._timer = setInterval(Typing.check, 1500);
+  },
   stop: function() {
     if (Typing._timer) { clearInterval(Typing._timer); Typing._timer = null; }
     Typing._chatId = null;
+    Typing._myRowId = null;
     var bar = document.getElementById('typingBar'); if (bar) bar.classList.remove('show');
   },
   check: async function() {
     if (!Typing._chatId) return;
     try {
-      const res = await tablesDB.listRows(DB_ID, COL_TYPING, [Query.equal('chatId', Typing._chatId), Query.limit(20)]);
-      var now = Date.now(), names = [];
-      res.rows.forEach(function(r) { if (r.userId !== AppState.user.$id && r.until > now) names.push(r.username); });
+      const res = await tablesDB.listRows(DB_ID, COL_TYPING, [
+        Query.equal('chatId', Typing._chatId), Query.limit(20)
+      ]);
+      var now = Date.now(), names = [], stale = [];
+      res.rows.forEach(function(r) {
+        if (r.until <= now) { stale.push(r.$id); return; }
+        if (r.userId !== AppState.user.$id) names.push(r.username);
+      });
+      stale.forEach(function(id) {
+        tablesDB.deleteRow(DB_ID, COL_TYPING, id).catch(function(){});
+      });
       var bar = document.getElementById('typingBar');
       if (!bar) return;
       if (names.length) { bar.innerText = '@' + names.join(', @') + ' печатает…'; bar.classList.add('show'); }
@@ -982,14 +1014,24 @@ function formatDuration(sec) {
 
 /* ===== PULL TO REFRESH ===== */
 var PullToRefresh = {
-  startY: 0, active: false, threshold: 80,
+  startY: 0, active: false, threshold: 80, _container: null,
+  getScrollContainer: function() {
+    var active = document.querySelector('.screen.active');
+    if (!active) return null;
+    return active.querySelector('.chat-list, .messages-area, .settings-scroll') || active;
+  },
   init: function() {
     var app = document.querySelector('.app');
     if (!app) return;
     app.addEventListener('touchstart', function(e) {
-      if (app.scrollTop === 0 || window.scrollY === 0) {
+      var c = PullToRefresh.getScrollContainer();
+      if (!c) return;
+      if (c.scrollTop <= 0) {
         PullToRefresh.startY = e.touches[0].clientY;
         PullToRefresh.active = true;
+        PullToRefresh._container = c;
+      } else {
+        PullToRefresh.active = false;
       }
     }, { passive: true });
     app.addEventListener('touchmove', function(e) {
@@ -1021,6 +1063,7 @@ var PullToRefresh = {
         }
       }
       PullToRefresh.active = false;
+      PullToRefresh._container = null;
     }, { passive: true });
   },
   refresh: async function() {
@@ -1032,8 +1075,6 @@ var PullToRefresh = {
 };
 PullToRefresh.init();
 
-// ===== ЧАСТЬ 2 ПОДКЛЮЧАЕТСЯ НИЖЕ =====
-<script>
 /* ===== ПРОФИЛЬ ===== */
 var Profile = {
   renderAvatar: function(el, username, avatarUrl) {
@@ -1276,17 +1317,24 @@ var Chats = {
       AppState.allChats = all.rows.slice();
       all.rows.forEach(function(u) { if (u.lastSeen) AppState.onlineUsers[u.userId] = u.lastSeen; });
 
+      var lastByChat = {};
+      try {
+        const recent = await tablesDB.listRows(DB_ID, COL_MESSAGES, [
+          Query.orderDesc('createdAt'), Query.limit(200)
+        ]);
+        recent.rows.forEach(function(m) {
+          if (!lastByChat[m.chatId]) lastByChat[m.chatId] = m;
+        });
+      } catch (e) {}
+
       var filtered = [];
       for (var i = 0; i < all.rows.length; i++) {
         var u = all.rows[i];
         var chatId = Chats.resolveChatId(u.userId);
-        try {
-          const msgs = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', chatId), Query.orderDesc('createdAt'), Query.limit(1)]);
-          if (msgs.total > 0) {
-            filtered.push(u);
-            AppState.lastMsgs[u.userId] = msgs.rows[0];
-          }
-        } catch (e) {}
+        if (lastByChat[chatId]) {
+          filtered.push(u);
+          AppState.lastMsgs[u.userId] = lastByChat[chatId];
+        }
       }
 
       try {
@@ -1299,10 +1347,7 @@ var Chats = {
             var gItem = { $id: g.$id, userId: g.$id, username: g.name, _isGroup: true };
             filtered.push(gItem);
             AppState.allChats.push(gItem);
-            try {
-              const gm = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', 'group_' + g.$id), Query.orderDesc('createdAt'), Query.limit(1)]);
-              if (gm.total > 0) AppState.lastMsgs[g.$id] = gm.rows[0];
-            } catch (e) {}
+            if (lastByChat['group_' + g.$id]) AppState.lastMsgs[g.$id] = lastByChat['group_' + g.$id];
           }
         }
       } catch (e) {}
@@ -1564,8 +1609,10 @@ var Chats = {
       }
 
       var unreadRows = res.rows.filter(function(m){ return m.senderId !== AppState.user.$id && !m.read; });
-      for (var i = 0; i < unreadRows.length; i++) {
-        try { await tablesDB.updateRow(DB_ID, COL_MESSAGES, unreadRows[i].$id, { read: true }); } catch (e) {}
+      if (unreadRows.length) {
+        await Promise.all(unreadRows.map(function(m) {
+          return tablesDB.updateRow(DB_ID, COL_MESSAGES, m.$id, { read: true }).catch(function(){});
+        }));
       }
 
       var lastMsg = res.rows.length ? res.rows[res.rows.length - 1] : null;
