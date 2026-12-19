@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<title>Relay 6.3.0 — Messenger</title>
+<title>Relay 6.4.0 — Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
 <style>
@@ -255,6 +255,30 @@ img, a, button { -webkit-touch-callout: none; }
 .reaction-chip:active { transform: scale(0.93); }
 .reaction-chip.mine { border-color: var(--primary); background: rgba(99,102,241,0.15); }
 
+/* ===== AUDIO ===== */
+.audio-box { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+.audio-play {
+  width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(255,255,255,0.2); color: #fff; font-size: 16px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.msg.other .audio-play { background: var(--primary-grad); }
+.audio-info { flex: 1; min-width: 0; }
+.audio-duration { font-size: 11px; opacity: 0.8; }
+.audio-bar { height: 3px; background: rgba(255,255,255,0.25); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.msg.other .audio-bar { background: var(--border-2); }
+.audio-bar-fill { height: 100%; width: 0; background: #fff; transition: width 0.1s linear; }
+.msg.other .audio-bar-fill { background: var(--primary); }
+
+.recording-bar {
+  display: none; padding: 8px 16px; background: rgba(239,68,68,0.12); border-top: 1px solid rgba(239,68,68,0.3);
+  align-items: center; gap: 10px; font-size: 13px; color: var(--danger); flex-shrink: 0;
+}
+.recording-bar.show { display: flex; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); animation: recPulse 1s ease-in-out infinite; }
+@keyframes recPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.rec-timer { font-weight: 700; }
+
 .typing-bar { display: none; padding: 6px 20px; font-size: 12px; color: var(--text-muted); background: var(--bg); min-height: 26px; flex-shrink: 0; }
 .typing-bar.show { display: block; }
 
@@ -270,7 +294,7 @@ img, a, button { -webkit-touch-callout: none; }
   padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; flex-shrink: 0;
+  border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: center; flex-shrink: 0;
 }
 .input-area input {
   flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: 24px;
@@ -279,6 +303,12 @@ img, a, button { -webkit-touch-callout: none; }
 }
 .input-area input:focus { border-color: var(--primary); background: var(--surface-2); box-shadow: 0 0 0 4px rgba(99,102,241,0.12); }
 .input-area input::placeholder { color: var(--text-muted); }
+.mic-btn, .attach-btn {
+  width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); font-size: 19px; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.mic-btn:active, .attach-btn:active { transform: scale(0.9); }
 .send-btn {
   width: 52px; height: 52px; border-radius: 50%; background: var(--primary-grad); border: none;
   color: #fff; font-size: 21px; cursor: pointer; flex-shrink: 0;
@@ -592,6 +622,13 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
     </div>
     <div class="messages-area" id="messagesArea"></div>
     <button class="scroll-bottom-btn" id="scrollBottomBtn" onclick="Chats.scrollToBottom()">↓</button>
+    <div class="recording-bar" id="recordingBar">
+      <div class="rec-dot"></div>
+      <span>Запись…</span>
+      <span class="rec-timer" id="recTimer">0:00</span>
+      <button class="btn small" style="width:auto;padding:6px 12px;font-size:12px;margin-left:auto;" onclick="Voice.cancel()">✕</button>
+      <button class="btn small" style="width:auto;padding:6px 12px;font-size:12px;" onclick="Voice.stopAndSend()">➤</button>
+    </div>
     <div class="typing-bar" id="typingBar"></div>
     <div class="edit-bar" id="editBar">
       <span>Редактирование сообщения</span>
@@ -599,9 +636,12 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
     </div>
     <div class="char-counter" id="charCounter">0 / 500</div>
     <div class="input-area">
+      <button class="attach-btn" onclick="Media.pickFile()">📎</button>
+      <button class="mic-btn" onclick="Voice.start()">🎤</button>
       <input type="text" id="msgInput" placeholder="Написать сообщение..." maxlength="2000" onkeydown="if(event.key==='Enter')Chats.send()" oninput="Chats.updateCounter(this.value); Typing.onInput()">
       <button class="send-btn" onclick="Chats.send()">➤</button>
     </div>
+    <input type="file" id="fileInput" style="display:none" onchange="Media.uploadFile(this.files[0])">
   </div>
   <div class="screen hidden" id="screenSettings">
     <div class="header">
@@ -636,10 +676,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <div class="settings-card">
         <div class="setting-row">
           <div class="setting-icon">🎨</div>
-          <div class="setting-info">
-            <span class="setting-title">Тема</span>
-            <span class="setting-desc">Оформление интерфейса</span>
-          </div>
+          <div class="setting-info"><span class="setting-title">Тема</span><span class="setting-desc">Оформление интерфейса</span></div>
         </div>
         <div class="theme-grid">
           <button class="theme-tile" data-theme-tile="dark" onclick="Theme.set('dark')"><div class="theme-preview theme-preview-dark"></div><span>Тёмная</span></button>
@@ -701,7 +738,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
         </div>
         <div class="setting-row" onclick="Settings.showAbout()">
           <div class="setting-icon">ℹ️</div>
-          <div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 6.3.0</span></div>
+          <div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 6.4.0</span></div>
           <span class="setting-arrow">›</span>
         </div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()">
@@ -746,7 +783,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <h2 style="font-size:22px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">6.3.0</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">6.4.0</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261219</span></div>
       </div>
@@ -768,9 +805,6 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
     <div class="dev-head"><span>⚡ Dev Console</span><span class="dev-close" onclick="DevConsole.close()">✕</span></div>
     <div class="log" id="devLog"></div>
     <div class="dev-input-row"><span class="dev-prompt">&gt;</span><input type="text" id="devInput" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="DevConsole.onKey(event)" placeholder="help"></div>
-  </div>
-</div>
-<!-- ПРОДОЛЖЕНИЕ В СЛЕДУЮЩЕМ СООБЩЕНИИ -->
 <script>
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -781,6 +815,7 @@ const COL_TYPING = 'typing';
 const COL_CHATS = 'chats';
 const COL_MEMBERS = 'chat_members';
 const AVATAR_BUCKET = 'avatars';
+const MEDIA_BUCKET = 'avatars';
 
 const { Client, Account, TablesDB, Storage, ID, Query } = Appwrite;
 const client = new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID);
@@ -799,7 +834,6 @@ var AppState = {
   lastMsgs: {}
 };
 
-/* ===== ТОСТЫ ===== */
 function toast(msg, type) {
   type = type || 'info';
   var wrap = document.getElementById('toastWrap');
@@ -828,7 +862,6 @@ function confirmToast(msg, onYes) {
   };
 }
 
-/* ===== ТЕМЫ ===== */
 var Theme = {
   set: function(name) {
     document.body.setAttribute('data-theme', name);
@@ -845,7 +878,6 @@ var Theme = {
 };
 Theme.load();
 
-/* ===== УСТРОЙСТВО ===== */
 var Device = {
   current: 'auto',
   init: function() {
@@ -873,7 +905,6 @@ var Device = {
 };
 Device.init();
 
-/* ===== УВЕДОМЛЕНИЯ ===== */
 var Notif = {
   soundOn: true, badgeOn: true, _audio: null,
   init: function() {
@@ -902,11 +933,10 @@ var Notif = {
   incUnread: function(userId) { if (!Notif.badgeOn) return; AppState.unread[userId] = (AppState.unread[userId] || 0) + 1; Chats.renderUnreadBadges(); Notif.updateTitle(); },
   clearUnread: function(userId) { if (AppState.unread[userId]) { delete AppState.unread[userId]; Chats.renderUnreadBadges(); Notif.updateTitle(); } },
   totalUnread: function() { var sum = 0; Object.keys(AppState.unread).forEach(function(k){ sum += AppState.unread[k]; }); return sum; },
-  updateTitle: function() { var n = Notif.badgeOn ? Notif.totalUnread() : 0; document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 6.3.0 — Messenger'; }
+  updateTitle: function() { var n = Notif.badgeOn ? Notif.totalUnread() : 0; document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 6.4.0 — Messenger'; }
 };
 Notif.init();
 
-/* ===== ПРИСУТСТВИЕ ===== */
 var Presence = {
   HEARTBEAT_MS: 30000, ONLINE_WINDOW_MS: 60000,
   _timer: null, _unsubUsers: null,
@@ -957,7 +987,6 @@ var Presence = {
   }
 };
 
-/* ===== TYPING ===== */
 var Typing = {
   _timer: null, _myTimer: null, _chatId: null,
   onInput: function() {
@@ -992,6 +1021,102 @@ var Typing = {
       if (names.length) { bar.innerText = '@' + names.join(', @') + ' печатает…'; bar.classList.add('show'); }
       else bar.classList.remove('show');
     } catch (e) {}
+  }
+};
+
+/* ===== ГОЛОСОВЫЕ ===== */
+var Voice = {
+  _recorder: null,
+  _chunks: [],
+  _start: 0,
+  _timer: null,
+  _active: false,
+
+  start: function() {
+    if (Voice._active) return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Запись не поддерживается', 'err'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+      Voice._active = true;
+      Voice._chunks = [];
+      Voice._recorder = new MediaRecorder(stream);
+      Voice._start = Date.now();
+      Voice._recorder.ondataavailable = function(e) { if (e.data.size > 0) Voice._chunks.push(e.data); };
+      Voice._recorder.onstop = function() {
+        stream.getTracks().forEach(function(t){ t.stop(); });
+      };
+      Voice._recorder.start();
+      document.getElementById('recordingBar').classList.add('show');
+      Voice._timer = setInterval(function() {
+        var sec = Math.floor((Date.now() - Voice._start) / 1000);
+        var m = Math.floor(sec / 60), s = sec % 60;
+        var el = document.getElementById('recTimer');
+        if (el) el.innerText = m + ':' + (s < 10 ? '0' : '') + s;
+      }, 250);
+    }).catch(function(e){ toast('Микрофон недоступен: ' + e.message, 'err'); });
+  },
+
+  cancel: function() {
+    if (!Voice._active) return;
+    try { Voice._recorder.stop(); } catch (e) {}
+    clearInterval(Voice._timer);
+    Voice._active = false;
+    document.getElementById('recordingBar').classList.remove('show');
+    document.getElementById('recTimer').innerText = '0:00';
+  },
+
+  stopAndSend: async function() {
+    if (!Voice._active) return;
+    var duration = Math.floor((Date.now() - Voice._start) / 1000);
+    try { Voice._recorder.stop(); } catch (e) {}
+    clearInterval(Voice._timer);
+    Voice._active = false;
+    document.getElementById('recordingBar').classList.remove('show');
+    document.getElementById('recTimer').innerText = '0:00';
+
+    // Ждём, пока последний chunk придёт
+    setTimeout(async function() {
+      if (!Voice._chunks.length) { toast('Нет данных записи', 'err'); return; }
+      var blob = new Blob(Voice._chunks, { type: 'audio/webm' });
+      var file = new File([blob], 'voice-' + Date.now() + '.webm', { type: 'audio/webm' });
+      try {
+        toast('Загрузка голосового…', 'info');
+        const created = await storage.createFile(MEDIA_BUCKET, ID.unique(), file);
+        const url = storage.getFileView(MEDIA_BUCKET, created.$id).toString();
+        const chatId = Chats.resolveChatId(AppState.currentChatId);
+        await tablesDB.createRow(DB_ID, COL_MESSAGES, ID.unique(), {
+          chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
+          text: '🎤 Голосовое сообщение',
+          audioUrl: url, duration: duration,
+          createdAt: Date.now(), edited: false, read: false, pinned: false, reactions: '{}'
+        });
+        await Chats.loadMessages();
+        toast('✅ Голосовое отправлено', 'ok');
+      } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+    }, 400);
+  }
+};
+
+/* ===== ФАЙЛЫ / ФОТО ===== */
+var Media = {
+  pickFile: function() { document.getElementById('fileInput').click(); },
+  uploadFile: async function(file) {
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { toast('Файл больше 8 МБ', 'err'); return; }
+    try {
+      toast('Загрузка файла…', 'info');
+      const created = await storage.createFile(MEDIA_BUCKET, ID.unique(), file);
+      const url = storage.getFileView(MEDIA_BUCKET, created.$id).toString();
+      const chatId = Chats.resolveChatId(AppState.currentChatId);
+      var text = file.type.indexOf('image/') === 0 ? '📷 Фото' : '📎 ' + file.name;
+      await tablesDB.createRow(DB_ID, COL_MESSAGES, ID.unique(), {
+        chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
+        text: text, fileUrl: url, fileName: file.name, fileType: file.type,
+        createdAt: Date.now(), edited: false, read: false, pinned: false, reactions: '{}'
+      });
+      await Chats.loadMessages();
+      toast('✅ Файл отправлен', 'ok');
+      document.getElementById('fileInput').value = '';
+    } catch (e) { toast('Ошибка загрузки: ' + e.message, 'err'); }
   }
 };
 
@@ -1058,36 +1183,39 @@ function formatTime(ts) {
   if (sameDay) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   return d.toLocaleDateString([], { day: '2-digit', month: '2-digit' });
 }
-</script>
-<script>
-/* ===== ПРОФИЛЬ (аватар) ===== */
-Profile = {
+function formatDuration(sec) {
+  if (!sec) return '0:00';
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+/* ===== ПРОФИЛЬ ===== */
+var Profile = {
   renderAvatar: function(el, username, avatarUrl) {
+    el.innerHTML = '';
     if (avatarUrl) {
-      el.innerHTML = '<img src="' + avatarUrl + '" alt="" onerror="this.style.display=\'none\'">';
+      var img = document.createElement('img');
+      img.src = avatarUrl;
+      img.onerror = function(){ el.innerText = (username || '?').charAt(0).toUpperCase(); };
+      el.appendChild(img);
     } else {
       el.innerText = (username || '?').charAt(0).toUpperCase();
     }
   },
-
-  pickAvatar: function() {
-    document.getElementById('avatarInput').click();
-  },
-
+  pickAvatar: function() { document.getElementById('avatarInput').click(); },
   uploadAvatar: async function(file) {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) { toast('Файл больше 5 МБ', 'err'); return; }
     try {
       toast('Загрузка аватара…', 'info');
       const created = await storage.createFile(AVATAR_BUCKET, ID.unique(), file);
-      const url = storage.getFilePreview(AVATAR_BUCKET, created.$id, 200, 200).toString();
+      const url = storage.getFileView(AVATAR_BUCKET, created.$id).toString();
       await tablesDB.updateRow(DB_ID, COL_USERS, AppState.profileRowId, { avatarUrl: url });
       AppState.avatarUrl = url;
       Profile.renderAvatar(document.getElementById('profileAvatar'), AppState.username, url);
       toast('✅ Аватар обновлён', 'ok');
     } catch (e) { toast('Ошибка загрузки: ' + e.message, 'err'); }
   },
-
   saveUsername: async function() {
     var username = document.getElementById('usernameInput').value.trim().toLowerCase();
     var err = document.getElementById('usernameError'); err.classList.remove('show');
@@ -1106,7 +1234,6 @@ Profile = {
       await Chats.load(); Presence.start(); UI.show('screenChats');
     } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
   },
-
   changeUsername: async function() {
     var newName = prompt('Новый @username (3–20 символов, a-z0-9_):', AppState.username);
     if (!newName) return;
@@ -1173,7 +1300,7 @@ var Auth = {
     if (Chats.unsubscribeMessages) Chats.unsubscribeMessages();
     if (Typing.stop) Typing.stop();
     AppState = { user: null, username: '', email: '', isPremium: false, premiumExpire: 0, isTester: false, isBlocked: false, avatarUrl: '', chats: [], allChats: [], currentChatId: null, onlineUsers: {}, profileRowId: null, editingMsgId: null, unread: {}, searchMode: false, lastMsgs: {} };
-    document.title = 'Relay 6.3.0 — Messenger';
+    document.title = 'Relay 6.4.0 — Messenger';
     UI.show('screenAuth');
   }
 };
@@ -1511,9 +1638,27 @@ var Chats = {
             }).join('') + '</div>';
           }
         } catch (e) {}
+
+        // Аудио / файл / текст
+        var body = '';
+        if (m.audioUrl) {
+          body = '<div class="audio-box">' +
+            '<button class="audio-play" onclick="this.nextElementSibling.play(); this.textContent=this.textContent===\'▶\'?\'⏸\':\'▶\'">▶</button>' +
+            '<audio src="' + m.audioUrl + '" preload="none" style="display:none" ontimeupdate="var b=this.parentElement.querySelector(\'.audio-bar-fill\'); if(b) b.style.width=(this.currentTime/this.duration*100||0)+\'%\'"></audio>' +
+            '<div class="audio-info"><div class="audio-duration">' + formatDuration(m.duration) + '</div>' +
+            '<div class="audio-bar"><div class="audio-bar-fill"></div></div></div>' +
+          '</div>';
+        } else if (m.fileUrl && m.fileType && m.fileType.indexOf('image/') === 0) {
+          body = '<img src="' + m.fileUrl + '" style="max-width:220px;border-radius:12px;display:block;" onclick="window.open(\'' + m.fileUrl + '\',\'_blank\')">';
+        } else if (m.fileUrl) {
+          body = '<a href="' + m.fileUrl + '" target="_blank" style="color:inherit;text-decoration:underline;">📎 ' + escapeHTML(m.fileName || 'Файл') + '</a>';
+        } else {
+          body = escapeHTML(m.text);
+        }
+
         return '<div class="msg-row ' + (mine ? 'me' : 'other') + '" data-id="' + m.$id + '">' +
           author + pinnedBadge +
-          '<div class="msg ' + (mine ? 'me' : 'other') + edited + (m.pinned ? ' pinned' : '') + '">' + escapeHTML(m.text) + '</div>' +
+          '<div class="msg ' + (mine ? 'me' : 'other') + edited + (m.pinned ? ' pinned' : '') + '">' + body + '</div>' +
           status + actions + reactions +
         '</div>';
       }).join('');
@@ -1776,7 +1921,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v6.3.0', 'info');
+      this.log('Relay Dev Console v6.4.0', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
