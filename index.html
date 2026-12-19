@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<title>Relay 6.4.0 — Messenger</title>
+<title>Relay 6.5.0 — Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
 <style>
@@ -324,6 +324,17 @@ img, a, button { -webkit-touch-callout: none; }
 .edit-bar.show { display: flex; }
 .edit-bar button { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; }
 
+.reply-bar {
+  display: none; padding: 8px 16px; background: var(--surface); border-top: 1px solid var(--border);
+  align-items: center; gap: 10px; flex-shrink: 0;
+}
+.reply-bar.show { display: flex; }
+.reply-content { flex: 1; min-width: 0; }
+.reply-author { font-size: 11px; color: var(--primary); font-weight: 700; }
+.reply-text { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reply-bar button { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; }
+.msg-reply { font-size: 12px; color: var(--text-muted); padding: 6px 10px; margin-bottom: 4px; border-left: 2px solid var(--primary); border-radius: 8px; background: rgba(99,102,241,0.08); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ===== TOASTS ===== */
 #toastWrap {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
@@ -634,6 +645,13 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <span>Редактирование сообщения</span>
       <button onclick="Chats.cancelEdit()">✕</button>
     </div>
+    <div class="reply-bar" id="replyBar">
+      <div class="reply-content">
+        <div class="reply-author" id="replyAuthor"></div>
+        <div class="reply-text" id="replyText"></div>
+      </div>
+      <button onclick="Chats.cancelReply()">✕</button>
+    </div>
     <div class="char-counter" id="charCounter">0 / 500</div>
     <div class="input-area">
       <button class="attach-btn" onclick="Media.pickFile()">📎</button>
@@ -738,7 +756,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
         </div>
         <div class="setting-row" onclick="Settings.showAbout()">
           <div class="setting-icon">ℹ️</div>
-          <div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 6.4.0</span></div>
+          <div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 6.5.0</span></div>
           <span class="setting-arrow">›</span>
         </div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()">
@@ -783,7 +801,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <h2 style="font-size:22px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">6.4.0</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">6.5.0</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261219</span></div>
       </div>
@@ -805,6 +823,9 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
     <div class="dev-head"><span>⚡ Dev Console</span><span class="dev-close" onclick="DevConsole.close()">✕</span></div>
     <div class="log" id="devLog"></div>
     <div class="dev-input-row"><span class="dev-prompt">&gt;</span><input type="text" id="devInput" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="DevConsole.onKey(event)" placeholder="help"></div>
+  </div>
+</div>
+
 <script>
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -831,7 +852,7 @@ var AppState = {
   chats: [], allChats: [], currentChatId: null,
   onlineUsers: {}, profileRowId: null,
   editingMsgId: null, unread: {}, searchMode: false,
-  lastMsgs: {}
+  lastMsgs: {}, replyToMsg: null
 };
 
 function toast(msg, type) {
@@ -933,7 +954,7 @@ var Notif = {
   incUnread: function(userId) { if (!Notif.badgeOn) return; AppState.unread[userId] = (AppState.unread[userId] || 0) + 1; Chats.renderUnreadBadges(); Notif.updateTitle(); },
   clearUnread: function(userId) { if (AppState.unread[userId]) { delete AppState.unread[userId]; Chats.renderUnreadBadges(); Notif.updateTitle(); } },
   totalUnread: function() { var sum = 0; Object.keys(AppState.unread).forEach(function(k){ sum += AppState.unread[k]; }); return sum; },
-  updateTitle: function() { var n = Notif.badgeOn ? Notif.totalUnread() : 0; document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 6.4.0 — Messenger'; }
+  updateTitle: function() { var n = Notif.badgeOn ? Notif.totalUnread() : 0; document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 6.5.0 — Messenger'; }
 };
 Notif.init();
 
@@ -1026,12 +1047,7 @@ var Typing = {
 
 /* ===== ГОЛОСОВЫЕ ===== */
 var Voice = {
-  _recorder: null,
-  _chunks: [],
-  _start: 0,
-  _timer: null,
-  _active: false,
-
+  _recorder: null, _chunks: [], _start: 0, _timer: null, _active: false,
   start: function() {
     if (Voice._active) return;
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast('Запись не поддерживается', 'err'); return; }
@@ -1041,9 +1057,7 @@ var Voice = {
       Voice._recorder = new MediaRecorder(stream);
       Voice._start = Date.now();
       Voice._recorder.ondataavailable = function(e) { if (e.data.size > 0) Voice._chunks.push(e.data); };
-      Voice._recorder.onstop = function() {
-        stream.getTracks().forEach(function(t){ t.stop(); });
-      };
+      Voice._recorder.onstop = function() { stream.getTracks().forEach(function(t){ t.stop(); }); };
       Voice._recorder.start();
       document.getElementById('recordingBar').classList.add('show');
       Voice._timer = setInterval(function() {
@@ -1054,7 +1068,6 @@ var Voice = {
       }, 250);
     }).catch(function(e){ toast('Микрофон недоступен: ' + e.message, 'err'); });
   },
-
   cancel: function() {
     if (!Voice._active) return;
     try { Voice._recorder.stop(); } catch (e) {}
@@ -1063,7 +1076,6 @@ var Voice = {
     document.getElementById('recordingBar').classList.remove('show');
     document.getElementById('recTimer').innerText = '0:00';
   },
-
   stopAndSend: async function() {
     if (!Voice._active) return;
     var duration = Math.floor((Date.now() - Voice._start) / 1000);
@@ -1072,8 +1084,6 @@ var Voice = {
     Voice._active = false;
     document.getElementById('recordingBar').classList.remove('show');
     document.getElementById('recTimer').innerText = '0:00';
-
-    // Ждём, пока последний chunk придёт
     setTimeout(async function() {
       if (!Voice._chunks.length) { toast('Нет данных записи', 'err'); return; }
       var blob = new Blob(Voice._chunks, { type: 'audio/webm' });
@@ -1085,8 +1095,7 @@ var Voice = {
         const chatId = Chats.resolveChatId(AppState.currentChatId);
         await tablesDB.createRow(DB_ID, COL_MESSAGES, ID.unique(), {
           chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
-          text: '🎤 Голосовое сообщение',
-          audioUrl: url, duration: duration,
+          text: '🎤 Голосовое сообщение', audioUrl: url, duration: duration,
           createdAt: Date.now(), edited: false, read: false, pinned: false, reactions: '{}'
         });
         await Chats.loadMessages();
@@ -1188,7 +1197,7 @@ function formatDuration(sec) {
   var m = Math.floor(sec / 60), s = sec % 60;
   return m + ':' + (s < 10 ? '0' : '') + s;
 }
-
+<script>
 /* ===== ПРОФИЛЬ ===== */
 var Profile = {
   renderAvatar: function(el, username, avatarUrl) {
@@ -1299,8 +1308,8 @@ var Auth = {
     if (Chats.stopPolling) Chats.stopPolling();
     if (Chats.unsubscribeMessages) Chats.unsubscribeMessages();
     if (Typing.stop) Typing.stop();
-    AppState = { user: null, username: '', email: '', isPremium: false, premiumExpire: 0, isTester: false, isBlocked: false, avatarUrl: '', chats: [], allChats: [], currentChatId: null, onlineUsers: {}, profileRowId: null, editingMsgId: null, unread: {}, searchMode: false, lastMsgs: {} };
-    document.title = 'Relay 6.4.0 — Messenger';
+    AppState = { user: null, username: '', email: '', isPremium: false, premiumExpire: 0, isTester: false, isBlocked: false, avatarUrl: '', chats: [], allChats: [], currentChatId: null, onlineUsers: {}, profileRowId: null, editingMsgId: null, unread: {}, searchMode: false, lastMsgs: {}, replyToMsg: null };
+    document.title = 'Relay 6.5.0 — Messenger';
     UI.show('screenAuth');
   }
 };
@@ -1370,6 +1379,36 @@ var Groups = {
       await Chats.load();
       toast('✅ Группа создана', 'ok');
     } catch (e) { toast('Ошибка создания: ' + e.message, 'err'); }
+  },
+  rename: async function(groupId) {
+    var newName = prompt('Новое название группы:', '');
+    if (!newName || !newName.trim()) return;
+    try {
+      await tablesDB.updateRow(DB_ID, COL_CHATS, groupId, { name: newName.trim() });
+      toast('✅ Группа переименована', 'ok');
+      await Chats.load();
+    } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  },
+  deleteGroup: async function(groupId) {
+    if (!confirm('Удалить группу и все сообщения?')) return;
+    try {
+      const msgs = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', 'group_' + groupId), Query.limit(500)]);
+      for (var i = 0; i < msgs.rows.length; i++) { try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, msgs.rows[i].$id); } catch (e) {} }
+      const members = await tablesDB.listRows(DB_ID, COL_MEMBERS, [Query.equal('chatId', groupId), Query.limit(100)]);
+      for (var j = 0; j < members.rows.length; j++) { try { await tablesDB.deleteRow(DB_ID, COL_MEMBERS, members.rows[j].$id); } catch (e) {} }
+      await tablesDB.deleteRow(DB_ID, COL_CHATS, groupId);
+      toast('✅ Группа удалена', 'ok');
+      Chats.close();
+    } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  },
+  leave: async function(groupId) {
+    if (!confirm('Выйти из группы?')) return;
+    try {
+      const members = await tablesDB.listRows(DB_ID, COL_MEMBERS, [Query.equal('chatId', groupId), Query.equal('userId', AppState.user.$id), Query.limit(1)]);
+      if (members.total > 0) await tablesDB.deleteRow(DB_ID, COL_MEMBERS, members.rows[0].$id);
+      toast('✅ Вы вышли из группы', 'ok');
+      Chats.close();
+    } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   }
 };
 
@@ -1566,6 +1605,7 @@ var Chats = {
     Chats.unsubscribeMessages();
     Typing.stop();
     Chats.cancelEdit();
+    Chats.cancelReply();
     AppState.searchMode = false;
     Chats.load();
     UI.show('screenChats');
@@ -1604,6 +1644,13 @@ var Chats = {
     if (btn) btn.classList.remove('show');
   },
 
+  toggleAudio: function(btn) {
+    var audio = btn.nextElementSibling;
+    if (!audio) return;
+    if (audio.paused) { audio.play(); btn.textContent = '⏸'; }
+    else { audio.pause(); btn.textContent = '▶'; }
+  },
+
   loadMessages: async function() {
     var area = document.getElementById('messagesArea');
     if (!area) return;
@@ -1624,9 +1671,17 @@ var Chats = {
         var author = !mine && chatId.indexOf('group_') === 0
           ? '<div class="msg-author">@' + escapeHTML(m.senderUsername || '?') + '</div>' : '';
         var pinnedBadge = m.pinned ? '<div class="msg-pin-badge">📌 закреплено</div>' : '';
-        var actions = mine
-          ? '<div class="msg-actions"><button onclick="Chats.startEdit(\'' + m.$id + '\', \'' + escapeHTML(m.text).replace(/'/g, '\\\'') + '\')">✏️</button><button onclick="Chats.deleteMsg(\'' + m.$id + '\')">🗑️</button><button onclick="Chats.togglePin(\'' + m.$id + '\', ' + (!m.pinned) + ')">📌</button></div>'
-          : '';
+        var replyBlock = '';
+        if (m.replyTo) {
+          var replied = res.rows.find(function(x){ return x.$id === m.replyTo; });
+          if (replied) {
+            replyBlock = '<div class="msg-reply">↩ @' + escapeHTML(replied.senderUsername || '?') + ': ' + escapeHTML((replied.text || '').substring(0, 60)) + '</div>';
+          }
+        }
+        var actions = '<div class="msg-actions">' +
+          '<button onclick="Chats.startReply(\'' + m.$id + '\', \'@' + escapeHTML(m.senderUsername || '?') + '\', \'' + escapeHTML((m.text || '').substring(0, 60)).replace(/'/g, '\\\'') + '\')">↩️</button>' +
+          (mine ? '<button onclick="Chats.startEdit(\'' + m.$id + '\', \'' + escapeHTML(m.text || '').replace(/'/g, '\\\'') + '\')">✏️</button><button onclick="Chats.deleteMsg(\'' + m.$id + '\')">🗑️</button><button onclick="Chats.togglePin(\'' + m.$id + '\', ' + (!m.pinned) + ')">📌</button>' : '') +
+          '</div>';
         var reactions = '';
         try {
           var r = m.reactions ? JSON.parse(m.reactions) : {};
@@ -1639,21 +1694,22 @@ var Chats = {
           }
         } catch (e) {}
 
-        // Аудио / файл / текст
         var body = '';
         if (m.audioUrl) {
-          body = '<div class="audio-box">' +
-            '<button class="audio-play" onclick="this.nextElementSibling.play(); this.textContent=this.textContent===\'▶\'?\'⏸\':\'▶\'">▶</button>' +
-            '<audio src="' + m.audioUrl + '" preload="none" style="display:none" ontimeupdate="var b=this.parentElement.querySelector(\'.audio-bar-fill\'); if(b) b.style.width=(this.currentTime/this.duration*100||0)+\'%\'"></audio>' +
+          body = replyBlock + '<div class="audio-box">' +
+            '<button class="audio-play" onclick="Chats.toggleAudio(this)">▶</button>' +
+            '<audio src="' + m.audioUrl + '" preload="none" style="display:none" ' +
+              'onended="this.parentElement.querySelector(\'.audio-play\').textContent=\'▶\'; this.parentElement.querySelector(\'.audio-bar-fill\').style.width=\'0\'" ' +
+              'ontimeupdate="var b=this.parentElement.querySelector(\'.audio-bar-fill\'); if(b && this.duration) b.style.width=(this.currentTime/this.duration*100)+\'%\'"></audio>' +
             '<div class="audio-info"><div class="audio-duration">' + formatDuration(m.duration) + '</div>' +
             '<div class="audio-bar"><div class="audio-bar-fill"></div></div></div>' +
           '</div>';
         } else if (m.fileUrl && m.fileType && m.fileType.indexOf('image/') === 0) {
-          body = '<img src="' + m.fileUrl + '" style="max-width:220px;border-radius:12px;display:block;" onclick="window.open(\'' + m.fileUrl + '\',\'_blank\')">';
+          body = replyBlock + '<img src="' + m.fileUrl + '" style="max-width:220px;border-radius:12px;display:block;" onclick="window.open(\'' + m.fileUrl + '\',\'_blank\')">';
         } else if (m.fileUrl) {
-          body = '<a href="' + m.fileUrl + '" target="_blank" style="color:inherit;text-decoration:underline;">📎 ' + escapeHTML(m.fileName || 'Файл') + '</a>';
+          body = replyBlock + '<a href="' + m.fileUrl + '" target="_blank" style="color:inherit;text-decoration:underline;">📎 ' + escapeHTML(m.fileName || 'Файл') + '</a>';
         } else {
-          body = escapeHTML(m.text);
+          body = replyBlock + escapeHTML(m.text);
         }
 
         return '<div class="msg-row ' + (mine ? 'me' : 'other') + '" data-id="' + m.$id + '">' +
@@ -1684,6 +1740,18 @@ var Chats = {
     } catch (e) {
       area.innerHTML = '<div style="color:var(--danger);padding:20px;">Ошибка: ' + escapeHTML(e.message) + '</div>';
     }
+  },
+
+  startReply: function(msgId, author, text) {
+    AppState.replyToMsg = { id: msgId, author: author, text: text };
+    document.getElementById('replyAuthor').innerText = author;
+    document.getElementById('replyText').innerText = text;
+    document.getElementById('replyBar').classList.add('show');
+    document.getElementById('msgInput').focus();
+  },
+  cancelReply: function() {
+    AppState.replyToMsg = null;
+    var bar = document.getElementById('replyBar'); if (bar) bar.classList.remove('show');
   },
 
   startEdit: function(msgId, text) {
@@ -1733,11 +1801,14 @@ var Chats = {
         Chats.cancelEdit();
       } else {
         const chatId = Chats.resolveChatId(AppState.currentChatId);
-        await tablesDB.createRow(DB_ID, COL_MESSAGES, ID.unique(), {
+        var payload = {
           chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
           text: text, createdAt: Date.now(), edited: false, read: false, pinned: false, reactions: '{}'
-        });
+        };
+        if (AppState.replyToMsg) payload.replyTo = AppState.replyToMsg.id;
+        await tablesDB.createRow(DB_ID, COL_MESSAGES, ID.unique(), payload);
         input.value = ''; Chats.updateCounter('');
+        Chats.cancelReply();
       }
       await Chats.loadMessages();
     } catch (e) { toast('Ошибка отправки: ' + e.message, 'err'); }
@@ -1751,10 +1822,20 @@ var Chats = {
   },
 
   openMenu: function() {
-    var choice = prompt('1 — Экспорт чата (txt)\n2 — Очистить чат\n3 — Поиск по сообщениям\n4 — Отмена', '1');
-    if (choice === '1') Chats.exportChat();
-    else if (choice === '2') Chats.clearChat();
-    else if (choice === '3') Chats.searchMessages();
+    var isGroup = String(AppState.currentChatId).indexOf('group_') === 0 || (AppState.allChats.find(function(c){ return c._isGroup && c.$id === AppState.currentChatId; }));
+    if (isGroup) {
+      var choice = prompt('1 — Переименовать группу\n2 — Удалить группу\n3 — Выйти из группы\n4 — Экспорт чата\n5 — Очистить чат\n6 — Отмена', '1');
+      if (choice === '1') Groups.rename(AppState.currentChatId);
+      else if (choice === '2') Groups.deleteGroup(AppState.currentChatId);
+      else if (choice === '3') Groups.leave(AppState.currentChatId);
+      else if (choice === '4') Chats.exportChat();
+      else if (choice === '5') Chats.clearChat();
+      return;
+    }
+    var choice2 = prompt('1 — Экспорт чата (txt)\n2 — Очистить чат\n3 — Поиск по сообщениям\n4 — Отмена', '1');
+    if (choice2 === '1') Chats.exportChat();
+    else if (choice2 === '2') Chats.clearChat();
+    else if (choice2 === '3') Chats.searchMessages();
   },
 
   exportChat: async function() {
@@ -1921,7 +2002,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v6.4.0', 'info');
+      this.log('Relay Dev Console v6.5.0', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
