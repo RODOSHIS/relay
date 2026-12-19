@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<title>Relay 6.2.1 — Messenger</title>
+<title>Relay 6.3.0 — Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
 <style>
@@ -92,8 +92,7 @@ img, a, button { -webkit-touch-callout: none; }
 }
 .screen {
   position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg);
-  z-index: 10; transition: transform 0.45s cubic-bezier(0.2,0.8,0.2,1), opacity 0.3s;
-  min-height: 0;
+  z-index: 10; transition: transform 0.45s cubic-bezier(0.2,0.8,0.2,1), opacity 0.3s; min-height: 0;
 }
 .screen.hidden { opacity: 0; pointer-events: none; transform: translateX(40px) scale(0.98); }
 .screen.active { opacity: 1; transform: translateX(0) scale(1); z-index: 20; }
@@ -165,8 +164,9 @@ img, a, button { -webkit-touch-callout: none; }
   width: 56px; height: 56px; border-radius: 50%; display: flex; justify-content: center; align-items: center;
   font-size: 21px; font-weight: 800; color: #fff; flex-shrink: 0;
   background: var(--primary-grad); box-shadow: 0 6px 18px rgba(99,102,241,0.28);
-  position: relative;
+  position: relative; overflow: hidden;
 }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .avatar.group { background: linear-gradient(135deg,#f59e0b,#ef4444); }
 .avatar-wrap { position: relative; flex-shrink: 0; }
 .online-dot {
@@ -179,7 +179,9 @@ img, a, button { -webkit-touch-callout: none; }
 }
 .chat-info { flex: 1; min-width: 0; }
 .chat-name { font-size: 16px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
-.chat-preview { font-size: 14px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-preview { font-size: 14px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+.chat-preview.typing { color: var(--primary); font-style: italic; }
+.chat-time { font-size: 11px; color: var(--text-muted); margin-left: auto; flex-shrink: 0; }
 .chat-arrow { color: var(--text-muted); font-size: 20px; opacity: 0.35; }
 .crown-inline { font-size: 12px; }
 .unread-badge {
@@ -211,7 +213,7 @@ img, a, button { -webkit-touch-callout: none; }
   background:
     radial-gradient(circle at 15% 10%, rgba(99,102,241,0.06), transparent 40%),
     radial-gradient(circle at 85% 90%, rgba(168,85,247,0.05), transparent 40%);
-  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-height: 0;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; min-height: 0; position: relative;
 }
 .messages-area::-webkit-scrollbar { width: 0; height: 0; }
 .msg-row { display: flex; flex-direction: column; max-width: 84%; animation: msgIn 0.25s ease-out; }
@@ -256,6 +258,14 @@ img, a, button { -webkit-touch-callout: none; }
 .typing-bar { display: none; padding: 6px 20px; font-size: 12px; color: var(--text-muted); background: var(--bg); min-height: 26px; flex-shrink: 0; }
 .typing-bar.show { display: block; }
 
+.scroll-bottom-btn {
+  position: absolute; right: 18px; bottom: 18px; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--primary-grad); border: none; color: #fff; font-size: 18px; cursor: pointer;
+  display: none; align-items: center; justify-content: center; z-index: 30;
+  box-shadow: 0 10px 26px rgba(99,102,241,0.45);
+}
+.scroll-bottom-btn.show { display: flex; }
+
 .input-area {
   padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--bg) 92%, transparent);
@@ -284,7 +294,24 @@ img, a, button { -webkit-touch-callout: none; }
 .edit-bar.show { display: flex; }
 .edit-bar button { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; }
 
-/* ===== SETTINGS (без обрезки) ===== */
+/* ===== TOASTS ===== */
+#toastWrap {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 8px; z-index: 999; pointer-events: none;
+  width: min(92vw, 420px);
+}
+.toast {
+  background: var(--bg-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 16px; padding: 12px 16px; font-size: 14px; box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(10px); transition: opacity 0.2s, transform 0.2s;
+  display: flex; align-items: center; gap: 10px; pointer-events: auto;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.ok { border-color: rgba(16,185,129,0.45); }
+.toast.err { border-color: rgba(239,68,68,0.45); }
+.toast.info { border-color: rgba(99,102,241,0.45); }
+
+/* ===== SETTINGS ===== */
 .settings-scroll {
   flex: 1; overflow-y: auto; overflow-x: hidden;
   padding: 20px 16px calc(44px + env(safe-area-inset-bottom));
@@ -304,13 +331,19 @@ img, a, button { -webkit-touch-callout: none; }
   transform: translateX(-50%); background: radial-gradient(circle, rgba(168,85,247,0.28), transparent 70%);
   pointer-events: none;
 }
-.profile-avatar-wrap { position: relative; display: inline-block; }
+.profile-avatar-wrap { position: relative; display: inline-block; cursor: pointer; }
 .avatar-xl { width: 94px; height: 94px; font-size: 38px; border: 3px solid rgba(255,255,255,0.12); box-shadow: 0 16px 40px rgba(99,102,241,0.4); }
+.avatar-xl img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
 .premium-crown {
   position: absolute; bottom: -4px; right: -4px; width: 34px; height: 34px;
   background: linear-gradient(135deg,#fbbf24,#f59e0b); border-radius: 50%;
   display: flex; align-items: center; justify-content: center; font-size: 17px;
   border: 3px solid var(--bg); box-shadow: 0 6px 16px rgba(251,191,36,0.45);
+}
+.avatar-edit-hint {
+  position: absolute; bottom: 0; right: 0; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--primary-grad); color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; border: 3px solid var(--bg); pointer-events: none;
 }
 .profile-name { font-size: 23px; font-weight: 800; margin-top: 14px; position: relative; word-break: break-word; }
 .profile-mail { color: var(--text-muted); font-size: 14px; margin-top: 4px; word-break: break-word; overflow-wrap: anywhere; }
@@ -326,8 +359,7 @@ img, a, button { -webkit-touch-callout: none; }
 }
 .settings-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
-  width: 100%; box-sizing: border-box; height: auto; max-height: none;
-  overflow: visible;
+  width: 100%; box-sizing: border-box; height: auto; max-height: none; overflow: visible;
 }
 .setting-row {
   display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer;
@@ -362,16 +394,14 @@ img, a, button { -webkit-touch-callout: none; }
 
 .theme-grid {
   display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px;
-  padding: 0 16px 18px; width: 100%; box-sizing: border-box;
-  grid-auto-rows: auto;
+  padding: 0 16px 18px; width: 100%; box-sizing: border-box; grid-auto-rows: auto;
 }
 @media (max-width: 400px) { .theme-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 .theme-tile {
   background: transparent; border: 2px solid var(--border); border-radius: 14px; padding: 8px;
   cursor: pointer; display: flex; flex-direction: column; gap: 6px; align-items: center;
   transition: border-color 0.2s, transform 0.15s; color: var(--text); font-size: 11px; font-weight: 600;
-  font-family: inherit; min-width: 0; box-sizing: border-box;
-  height: auto; min-height: 84px;
+  font-family: inherit; min-width: 0; box-sizing: border-box; height: auto; min-height: 84px;
 }
 .theme-tile:active { transform: scale(0.95); }
 .theme-tile.active { border-color: var(--primary); }
@@ -415,10 +445,7 @@ img, a, button { -webkit-touch-callout: none; }
 
 /* ===== ADMIN ===== */
 .admin-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
-.admin-stat {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px;
-  text-align: center; min-width: 0;
-}
+.admin-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; text-align: center; min-width: 0; }
 .admin-stat-value { font-size: 22px; font-weight: 800; }
 .admin-stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; word-break: break-word; }
 .admin-user { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; flex-wrap: wrap; }
@@ -439,13 +466,11 @@ img, a, button { -webkit-touch-callout: none; }
 
 .group-member-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; font-size: 14px; cursor: pointer; }
 .group-member-row input { width: auto; margin: 0; accent-color: var(--primary); }
-.group-member-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary-grad); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.group-member-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary-grad); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0; overflow: hidden; }
+.group-member-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ===== DEVICE MODES ===== */
-body[data-device="phone"] .app {
-  max-width: 100%; height: 100dvh; border-radius: 0; border-left: none; border-right: none;
-  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
-}
+body[data-device="phone"] .app { max-width: 100%; height: 100dvh; border-radius: 0; border-left: none; border-right: none; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 body[data-device="phone"] .settings-scroll { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 body[data-device="phone"] .setting-row { padding: 18px; min-height: 76px; }
 body[data-device="phone"] .setting-title { font-size: 16px; }
@@ -566,6 +591,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <button class="icon-btn" onclick="Chats.openMenu()">⋯</button>
     </div>
     <div class="messages-area" id="messagesArea"></div>
+    <button class="scroll-bottom-btn" id="scrollBottomBtn" onclick="Chats.scrollToBottom()">↓</button>
     <div class="typing-bar" id="typingBar"></div>
     <div class="edit-bar" id="editBar">
       <span>Редактирование сообщения</span>
@@ -585,14 +611,16 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
     </div>
     <div class="settings-scroll">
       <div class="profile-hero">
-        <div class="profile-avatar-wrap">
+        <div class="profile-avatar-wrap" onclick="Profile.pickAvatar()">
           <div class="avatar avatar-xl" id="profileAvatar">U</div>
           <div class="premium-crown" id="profileCrown" style="display:none;">👑</div>
+          <div class="avatar-edit-hint">📷</div>
         </div>
         <h2 class="profile-name" id="profileUsername">@username</h2>
         <p class="profile-mail" id="profileEmail">email@mail.com</p>
         <div class="profile-badge" id="premiumStatusBadge">Обычный аккаунт</div>
       </div>
+      <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="Profile.uploadAvatar(this.files[0])">
       <div class="premium-card" id="premiumCard" onclick="Premium.buy()">
         <div class="premium-glow"></div>
         <div class="premium-content">
@@ -650,18 +678,12 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <div class="settings-card">
         <div class="setting-row" onclick="Notif.toggleSound()">
           <div class="setting-icon">🔊</div>
-          <div class="setting-info">
-            <span class="setting-title">Звук</span>
-            <span class="setting-desc">Сигнал при новом сообщении</span>
-          </div>
+          <div class="setting-info"><span class="setting-title">Звук</span><span class="setting-desc">Сигнал при новом сообщении</span></div>
           <div class="toggle" id="toggleSound"></div>
         </div>
         <div class="setting-row" onclick="Notif.toggleBadge()">
           <div class="setting-icon">🔔</div>
-          <div class="setting-info">
-            <span class="setting-title">Бейдж непрочитанных</span>
-            <span class="setting-desc">Счётчик в списке чатов</span>
-          </div>
+          <div class="setting-info"><span class="setting-title">Бейдж непрочитанных</span><span class="setting-desc">Счётчик в списке чатов</span></div>
           <div class="toggle" id="toggleBadge"></div>
         </div>
       </div>
@@ -679,7 +701,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
         </div>
         <div class="setting-row" onclick="Settings.showAbout()">
           <div class="setting-icon">ℹ️</div>
-          <div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 6.2.1</span></div>
+          <div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 6.3.0</span></div>
           <span class="setting-arrow">›</span>
         </div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()">
@@ -724,7 +746,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <h2 style="font-size:22px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">6.2.1</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">6.3.0</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261219</span></div>
       </div>
@@ -741,19 +763,14 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <button class="btn secondary" style="margin-top:8px;" onclick="Groups.hideCreate()">Отмена</button>
     </div>
   </div>
+  <div id="toastWrap"></div>
   <div id="devConsole">
-    <div class="dev-head">
-      <span>⚡ Dev Console</span>
-      <span class="dev-close" onclick="DevConsole.close()">✕</span>
-    </div>
+    <div class="dev-head"><span>⚡ Dev Console</span><span class="dev-close" onclick="DevConsole.close()">✕</span></div>
     <div class="log" id="devLog"></div>
-    <div class="dev-input-row">
-      <span class="dev-prompt">&gt;</span>
-      <input type="text" id="devInput" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="DevConsole.onKey(event)" placeholder="help">
-    </div>
+    <div class="dev-input-row"><span class="dev-prompt">&gt;</span><input type="text" id="devInput" autocomplete="off" autocapitalize="off" spellcheck="false" onkeydown="DevConsole.onKey(event)" placeholder="help"></div>
   </div>
 </div>
-
+<!-- ПРОДОЛЖЕНИЕ В СЛЕДУЮЩЕМ СООБЩЕНИИ -->
 <script>
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -763,21 +780,55 @@ const COL_MESSAGES = 'messages';
 const COL_TYPING = 'typing';
 const COL_CHATS = 'chats';
 const COL_MEMBERS = 'chat_members';
+const AVATAR_BUCKET = 'avatars';
 
-const { Client, Account, TablesDB, ID, Query } = Appwrite;
+const { Client, Account, TablesDB, Storage, ID, Query } = Appwrite;
 const client = new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_PROJECT_ID);
 const account = new Account(client);
 const tablesDB = new TablesDB(client);
+const storage = new Storage(client);
 
 var AppState = {
   user: null, username: '', email: '',
   isPremium: false, premiumExpire: 0,
   isTester: false, isBlocked: false,
+  avatarUrl: '',
   chats: [], allChats: [], currentChatId: null,
   onlineUsers: {}, profileRowId: null,
-  editingMsgId: null, unread: {}, searchMode: false
+  editingMsgId: null, unread: {}, searchMode: false,
+  lastMsgs: {}
 };
 
+/* ===== ТОСТЫ ===== */
+function toast(msg, type) {
+  type = type || 'info';
+  var wrap = document.getElementById('toastWrap');
+  var el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(function(){ el.classList.add('show'); }, 10);
+  setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ el.remove(); }, 250); }, 2600);
+}
+function confirmToast(msg, onYes) {
+  var wrap = document.getElementById('toastWrap');
+  var el = document.createElement('div');
+  el.className = 'toast info';
+  el.innerHTML = '<div style="flex:1">' + escapeHTML(msg) + '</div>' +
+    '<button class="btn small" style="width:auto;padding:6px 12px;font-size:12px;" id="toastYes">Да</button>' +
+    '<button class="btn secondary small" style="width:auto;padding:6px 12px;font-size:12px;" id="toastNo">Нет</button>';
+  wrap.appendChild(el);
+  setTimeout(function(){ el.classList.add('show'); }, 10);
+  el.querySelector('#toastYes').onclick = function() {
+    el.classList.remove('show'); setTimeout(function(){ el.remove(); }, 250);
+    if (onYes) onYes();
+  };
+  el.querySelector('#toastNo').onclick = function() {
+    el.classList.remove('show'); setTimeout(function(){ el.remove(); }, 250);
+  };
+}
+
+/* ===== ТЕМЫ ===== */
 var Theme = {
   set: function(name) {
     document.body.setAttribute('data-theme', name);
@@ -794,6 +845,7 @@ var Theme = {
 };
 Theme.load();
 
+/* ===== УСТРОЙСТВО ===== */
 var Device = {
   current: 'auto',
   init: function() {
@@ -821,6 +873,7 @@ var Device = {
 };
 Device.init();
 
+/* ===== УВЕДОМЛЕНИЯ ===== */
 var Notif = {
   soundOn: true, badgeOn: true, _audio: null,
   init: function() {
@@ -849,10 +902,11 @@ var Notif = {
   incUnread: function(userId) { if (!Notif.badgeOn) return; AppState.unread[userId] = (AppState.unread[userId] || 0) + 1; Chats.renderUnreadBadges(); Notif.updateTitle(); },
   clearUnread: function(userId) { if (AppState.unread[userId]) { delete AppState.unread[userId]; Chats.renderUnreadBadges(); Notif.updateTitle(); } },
   totalUnread: function() { var sum = 0; Object.keys(AppState.unread).forEach(function(k){ sum += AppState.unread[k]; }); return sum; },
-  updateTitle: function() { var n = Notif.badgeOn ? Notif.totalUnread() : 0; document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 6.2.1 — Messenger'; }
+  updateTitle: function() { var n = Notif.badgeOn ? Notif.totalUnread() : 0; document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 6.3.0 — Messenger'; }
 };
 Notif.init();
 
+/* ===== ПРИСУТСТВИЕ ===== */
 var Presence = {
   HEARTBEAT_MS: 30000, ONLINE_WINDOW_MS: 60000,
   _timer: null, _unsubUsers: null,
@@ -903,6 +957,7 @@ var Presence = {
   }
 };
 
+/* ===== TYPING ===== */
 var Typing = {
   _timer: null, _myTimer: null, _chatId: null,
   onInput: function() {
@@ -940,6 +995,7 @@ var Typing = {
   }
 };
 
+/* ===== UI ===== */
 var UI = {
   show: function(id) {
     document.querySelectorAll('.screen').forEach(function(s) { s.classList.add('hidden'); s.classList.remove('active'); });
@@ -956,7 +1012,7 @@ var UI = {
     if (id === 'screenSettings' && AppState.user) {
       document.getElementById('profileUsername').innerText = '@' + AppState.username;
       document.getElementById('profileEmail').innerText = AppState.email;
-      document.getElementById('profileAvatar').innerText = AppState.username.charAt(0).toUpperCase();
+      Profile.renderAvatar(document.getElementById('profileAvatar'), AppState.username, AppState.avatarUrl);
       var isPrem = Premium.check();
       var badge = document.getElementById('premiumStatusBadge');
       var crown = document.getElementById('profileCrown');
@@ -994,29 +1050,81 @@ function escapeHTML(str) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag;
   });
 }
-
-var Premium = {
-  buy: async function() {
-    try {
-      const allUsers = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
-      var premCount = 0; allUsers.rows.forEach(function(u) { if (u.isPremium) premCount++; });
-      var days = 30;
-      if (premCount < 100) { days = 180; alert('🎁 Акция! Вы входите в первую сотню. Премиум на 180 дней бесплатно!'); }
-      var expireDate = Date.now() + days * 24 * 60 * 60 * 1000;
-      if (!AppState.profileRowId) {
-        const r = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id), Query.limit(1)]);
-        if (r.total) AppState.profileRowId = r.rows[0].$id;
-      }
-      if (!AppState.profileRowId) throw new Error('Профиль не найден');
-      await tablesDB.updateRow(DB_ID, COL_USERS, AppState.profileRowId, { isPremium: true, premiumExpire: expireDate });
-      AppState.isPremium = true; AppState.premiumExpire = expireDate;
-      alert('👑 Премиум активирован на ' + days + ' дней!');
-      UI.show('screenSettings');
-    } catch (e) { alert('Ошибка покупки: ' + e.message); }
+function formatTime(ts) {
+  if (!ts) return '';
+  var d = new Date(ts);
+  var now = new Date();
+  var sameDay = d.toDateString() === now.toDateString();
+  if (sameDay) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleDateString([], { day: '2-digit', month: '2-digit' });
+}
+</script>
+<script>
+/* ===== ПРОФИЛЬ (аватар) ===== */
+Profile = {
+  renderAvatar: function(el, username, avatarUrl) {
+    if (avatarUrl) {
+      el.innerHTML = '<img src="' + avatarUrl + '" alt="" onerror="this.style.display=\'none\'">';
+    } else {
+      el.innerText = (username || '?').charAt(0).toUpperCase();
+    }
   },
-  check: function() { if (!AppState.isPremium) return false; if (Date.now() > AppState.premiumExpire) return false; return true; }
+
+  pickAvatar: function() {
+    document.getElementById('avatarInput').click();
+  },
+
+  uploadAvatar: async function(file) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { toast('Файл больше 5 МБ', 'err'); return; }
+    try {
+      toast('Загрузка аватара…', 'info');
+      const created = await storage.createFile(AVATAR_BUCKET, ID.unique(), file);
+      const url = storage.getFilePreview(AVATAR_BUCKET, created.$id, 200, 200).toString();
+      await tablesDB.updateRow(DB_ID, COL_USERS, AppState.profileRowId, { avatarUrl: url });
+      AppState.avatarUrl = url;
+      Profile.renderAvatar(document.getElementById('profileAvatar'), AppState.username, url);
+      toast('✅ Аватар обновлён', 'ok');
+    } catch (e) { toast('Ошибка загрузки: ' + e.message, 'err'); }
+  },
+
+  saveUsername: async function() {
+    var username = document.getElementById('usernameInput').value.trim().toLowerCase();
+    var err = document.getElementById('usernameError'); err.classList.remove('show');
+    if (!username || username.length < 3) { err.textContent = 'Минимум 3 символа'; err.classList.add('show'); return; }
+    if (!/^[a-z0-9_]+$/.test(username)) { err.textContent = 'Только латиница, цифры и _'; err.classList.add('show'); return; }
+    try {
+      const existing = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', username)]);
+      if (existing.total > 0) { err.textContent = 'Этот username уже занят'; err.classList.add('show'); return; }
+      const created = await tablesDB.createRow(DB_ID, COL_USERS, ID.unique(), {
+        userId: AppState.user.$id, email: AppState.email, username: username,
+        isPremium: false, premiumExpire: 0, isTester: false, blocked: false,
+        avatarUrl: '', lastSeen: Date.now(), createdAt: Date.now()
+      });
+      AppState.profileRowId = created.$id; AppState.username = username;
+      AppState.isPremium = false; AppState.premiumExpire = 0; AppState.isTester = false;
+      await Chats.load(); Presence.start(); UI.show('screenChats');
+    } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
+  },
+
+  changeUsername: async function() {
+    var newName = prompt('Новый @username (3–20 символов, a-z0-9_):', AppState.username);
+    if (!newName) return;
+    newName = newName.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(newName)) { toast('Некорректный username', 'err'); return; }
+    if (newName === AppState.username) return;
+    try {
+      const existing = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', newName)]);
+      if (existing.total > 0) { toast('Этот username уже занят', 'err'); return; }
+      await tablesDB.updateRow(DB_ID, COL_USERS, AppState.profileRowId, { username: newName });
+      AppState.username = newName;
+      toast('✅ Username изменён на @' + newName, 'ok');
+      UI.show('screenSettings');
+    } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  }
 };
 
+/* ===== АВТОРИЗАЦИЯ ===== */
 var Auth = {
   register: async function() {
     var email = document.getElementById('authEmail').value.trim();
@@ -1052,7 +1160,8 @@ var Auth = {
         AppState.premiumExpire = profile.premiumExpire || 0;
         AppState.isTester = profile.isTester || false;
         AppState.isBlocked = profile.blocked || false;
-        if (AppState.isBlocked) { alert('Ваш аккаунт заблокирован администратором.'); try { await account.deleteSession('current'); } catch(e){} return; }
+        AppState.avatarUrl = profile.avatarUrl || '';
+        if (AppState.isBlocked) { toast('Аккаунт заблокирован', 'err'); try { await account.deleteSession('current'); } catch(e){} return; }
         await Chats.load(); Presence.start(); UI.show('screenChats');
       }
     } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
@@ -1063,47 +1172,36 @@ var Auth = {
     if (Chats.stopPolling) Chats.stopPolling();
     if (Chats.unsubscribeMessages) Chats.unsubscribeMessages();
     if (Typing.stop) Typing.stop();
-    AppState = { user: null, username: '', email: '', isPremium: false, premiumExpire: 0, isTester: false, isBlocked: false, chats: [], allChats: [], currentChatId: null, onlineUsers: {}, profileRowId: null, editingMsgId: null, unread: {}, searchMode: false };
-    document.title = 'Relay 6.2.1 — Messenger';
+    AppState = { user: null, username: '', email: '', isPremium: false, premiumExpire: 0, isTester: false, isBlocked: false, avatarUrl: '', chats: [], allChats: [], currentChatId: null, onlineUsers: {}, profileRowId: null, editingMsgId: null, unread: {}, searchMode: false, lastMsgs: {} };
+    document.title = 'Relay 6.3.0 — Messenger';
     UI.show('screenAuth');
   }
 };
 
-var Profile = {
-  saveUsername: async function() {
-    var username = document.getElementById('usernameInput').value.trim().toLowerCase();
-    var err = document.getElementById('usernameError'); err.classList.remove('show');
-    if (!username || username.length < 3) { err.textContent = 'Минимум 3 символа'; err.classList.add('show'); return; }
-    if (!/^[a-z0-9_]+$/.test(username)) { err.textContent = 'Только латиница, цифры и _'; err.classList.add('show'); return; }
+/* ===== ПРЕМИУМ ===== */
+var Premium = {
+  buy: async function() {
     try {
-      const existing = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', username)]);
-      if (existing.total > 0) { err.textContent = 'Этот username уже занят'; err.classList.add('show'); return; }
-      const created = await tablesDB.createRow(DB_ID, COL_USERS, ID.unique(), {
-        userId: AppState.user.$id, email: AppState.email, username: username,
-        isPremium: false, premiumExpire: 0, isTester: false, blocked: false, lastSeen: Date.now(), createdAt: Date.now()
-      });
-      AppState.profileRowId = created.$id; AppState.username = username;
-      AppState.isPremium = false; AppState.premiumExpire = 0; AppState.isTester = false;
-      await Chats.load(); Presence.start(); UI.show('screenChats');
-    } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
-  },
-  changeUsername: async function() {
-    var newName = prompt('Новый @username (3–20 символов, a-z0-9_):', AppState.username);
-    if (!newName) return;
-    newName = newName.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,20}$/.test(newName)) { alert('Некорректный username'); return; }
-    if (newName === AppState.username) return;
-    try {
-      const existing = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', newName)]);
-      if (existing.total > 0) { alert('Этот username уже занят'); return; }
-      await tablesDB.updateRow(DB_ID, COL_USERS, AppState.profileRowId, { username: newName });
-      AppState.username = newName;
-      alert('✅ Username изменён на @' + newName);
+      const allUsers = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
+      var premCount = 0; allUsers.rows.forEach(function(u) { if (u.isPremium) premCount++; });
+      var days = 30;
+      if (premCount < 100) { days = 180; toast('🎁 Вы в первой сотне — Premium на 180 дней!', 'ok'); }
+      var expireDate = Date.now() + days * 24 * 60 * 60 * 1000;
+      if (!AppState.profileRowId) {
+        const r = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id), Query.limit(1)]);
+        if (r.total) AppState.profileRowId = r.rows[0].$id;
+      }
+      if (!AppState.profileRowId) throw new Error('Профиль не найден');
+      await tablesDB.updateRow(DB_ID, COL_USERS, AppState.profileRowId, { isPremium: true, premiumExpire: expireDate });
+      AppState.isPremium = true; AppState.premiumExpire = expireDate;
+      toast('👑 Premium активирован на ' + days + ' дней', 'ok');
       UI.show('screenSettings');
-    } catch (e) { alert('Ошибка: ' + e.message); }
-  }
+    } catch (e) { toast('Ошибка покупки: ' + e.message, 'err'); }
+  },
+  check: function() { if (!AppState.isPremium) return false; if (Date.now() > AppState.premiumExpire) return false; return true; }
 };
 
+/* ===== ГРУППЫ ===== */
 var Groups = {
   openCreate: async function() {
     if (!AppState.user) return;
@@ -1116,7 +1214,7 @@ var Groups = {
         var initial = (u.username || '?').charAt(0).toUpperCase();
         return '<label class="group-member-row">' +
           '<input type="checkbox" value="' + u.userId + '" data-username="' + escapeHTML(u.username) + '">' +
-          '<div class="group-member-avatar">' + initial + '</div>' +
+          '<div class="group-member-avatar">' + (u.avatarUrl ? '<img src="' + u.avatarUrl + '">' : initial) + '</div>' +
           '<span>@' + escapeHTML(u.username) + '</span>' +
         '</label>';
       }).join('');
@@ -1125,9 +1223,9 @@ var Groups = {
   hideCreate: function() { document.getElementById('modalGroup').classList.remove('show'); },
   create: async function() {
     var name = document.getElementById('groupName').value.trim();
-    if (!name) { alert('Введите название группы'); return; }
+    if (!name) { toast('Введите название группы', 'err'); return; }
     var checks = document.querySelectorAll('#groupMembers input:checked');
-    if (checks.length === 0) { alert('Выберите хотя бы одного участника'); return; }
+    if (checks.length === 0) { toast('Выберите хотя бы одного участника', 'err'); return; }
     try {
       const chat = await tablesDB.createRow(DB_ID, COL_CHATS, ID.unique(), {
         name: name, type: 'group', ownerId: AppState.user.$id, createdAt: Date.now()
@@ -1143,11 +1241,12 @@ var Groups = {
       document.getElementById('groupName').value = '';
       Groups.hideCreate();
       await Chats.load();
-      alert('✅ Группа создана');
-    } catch (e) { alert('Ошибка создания: ' + e.message); }
+      toast('✅ Группа создана', 'ok');
+    } catch (e) { toast('Ошибка создания: ' + e.message, 'err'); }
   }
 };
 
+/* ===== ЧАТЫ ===== */
 var Chats = {
   _unsubMsgs: null, _subscribedChatId: null, _pollTimer: null,
   _lastSeenByUser: {}, _searchQuery: '',
@@ -1180,8 +1279,11 @@ var Chats = {
         var u = all.rows[i];
         var chatId = Chats.resolveChatId(u.userId);
         try {
-          const msgs = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', chatId), Query.limit(1)]);
-          if (msgs.total > 0) filtered.push(u);
+          const msgs = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', chatId), Query.orderDesc('createdAt'), Query.limit(1)]);
+          if (msgs.total > 0) {
+            filtered.push(u);
+            AppState.lastMsgs[u.userId] = msgs.rows[0];
+          }
         } catch (e) {}
       }
 
@@ -1190,11 +1292,16 @@ var Chats = {
         var groupIds = myMembers.rows.map(function(m){ return m.chatId; });
         if (groupIds.length) {
           const groups = await tablesDB.listRows(DB_ID, COL_CHATS, [Query.equal('$id', groupIds), Query.limit(100)]);
-          groups.rows.forEach(function(g) {
+          for (var gi = 0; gi < groups.rows.length; gi++) {
+            var g = groups.rows[gi];
             var gItem = { $id: g.$id, userId: g.$id, username: g.name, _isGroup: true };
             filtered.push(gItem);
             AppState.allChats.push(gItem);
-          });
+            try {
+              const gm = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', 'group_' + g.$id), Query.orderDesc('createdAt'), Query.limit(1)]);
+              if (gm.total > 0) AppState.lastMsgs[g.$id] = gm.rows[0];
+            } catch (e) {}
+          }
         }
       } catch (e) {}
 
@@ -1218,13 +1325,23 @@ var Chats = {
       var prem = u.isPremium && Date.now() < (u.premiumExpire || 0);
       var online = !isGroup && Presence.isOnline(u.userId);
       var unread = AppState.unread[u.userId] || 0;
-      var preview = isGroup ? 'Группа' : (u.blocked ? 'заблокирован' : (online ? 'онлайн' : 'был(а) недавно'));
+      var last = AppState.lastMsgs[u.userId];
+      var preview;
+      if (last) {
+        var prefix = last.senderId === AppState.user.$id ? 'Ты: ' : (isGroup ? '@' + (last.senderUsername || '?') + ': ' : '');
+        preview = prefix + last.text;
+      } else {
+        preview = isGroup ? 'Группа' : (u.blocked ? 'заблокирован' : (online ? 'онлайн' : 'был(а) недавно'));
+      }
+      var time = last ? formatTime(last.createdAt) : '';
       var onclick = isGroup
         ? 'Chats.openGroup(\'' + u.$id + '\', \'' + escapeHTML(u.username) + '\')'
         : 'Chats.open(\'' + u.userId + '\', \'' + escapeHTML(u.username) + '\')';
       return '<div class="chat-item" id="chat-item-' + u.userId + '" onclick="' + onclick + '">' +
         '<div class="avatar-wrap">' +
-          '<div class="avatar' + (isGroup ? ' group' : '') + '">' + initial + '</div>' +
+          '<div class="avatar' + (isGroup ? ' group' : '') + '" id="avatar-' + u.userId + '">' +
+            (isGroup ? '👥' : (u.avatarUrl ? '<img src="' + u.avatarUrl + '" onerror="this.style.display=\'none\'">' : initial)) +
+          '</div>' +
           (online ? '<div class="online-dot"></div>' : '') +
         '</div>' +
         '<div class="chat-info">' +
@@ -1232,8 +1349,9 @@ var Chats = {
             (prem ? ' <span class="crown-inline">👑</span>' : '') +
             (u.blocked ? ' <span class="blocked-badge">BLOCK</span>' : '') +
           '</div>' +
-          '<div class="chat-preview">' + preview + '</div>' +
+          '<div class="chat-preview" id="preview-' + u.userId + '">' + escapeHTML(preview) + '</div>' +
         '</div>' +
+        '<div class="chat-time">' + time + '</div>' +
         (unread > 0 ? '<div class="unread-badge">' + unread + '</div>' : '') +
         '<div class="chat-arrow">›</div>' +
       '</div>';
@@ -1286,14 +1404,12 @@ var Chats = {
       var online = Presence.isOnline(u.userId);
       if (online && !dot) { var d = document.createElement('div'); d.className = 'online-dot'; wrap.appendChild(d); }
       else if (!online && dot) dot.remove();
-      var preview = item.querySelector('.chat-preview');
-      if (preview) preview.textContent = online ? 'онлайн' : 'был(а) недавно';
     });
   },
 
   open: async function(userId, username) {
     var target = AppState.allChats.find(function(c){ return !c._isGroup && c.userId === userId; });
-    if (target && target.blocked) { alert('Пользователь заблокирован администратором.'); return; }
+    if (target && target.blocked) { toast('Пользователь заблокирован', 'err'); return; }
     AppState.currentChatId = userId;
     AppState.searchMode = false;
     document.getElementById('chatTitle').innerText = '@' + username;
@@ -1354,6 +1470,13 @@ var Chats = {
     Chats._subscribedChatId = null;
   },
 
+  scrollToBottom: function() {
+    var area = document.getElementById('messagesArea');
+    if (area) area.scrollTo({ top: area.scrollHeight, behavior: 'smooth' });
+    var btn = document.getElementById('scrollBottomBtn');
+    if (btn) btn.classList.remove('show');
+  },
+
   loadMessages: async function() {
     var area = document.getElementById('messagesArea');
     if (!area) return;
@@ -1412,6 +1535,7 @@ var Chats = {
         if (prev && prev !== lastMsg.$id) Notif.play();
         Chats._lastSeenByUser[AppState.currentChatId] = lastMsg.$id;
       }
+      AppState.lastMsgs[AppState.currentChatId] = lastMsg;
     } catch (e) {
       area.innerHTML = '<div style="color:var(--danger);padding:20px;">Ошибка: ' + escapeHTML(e.message) + '</div>';
     }
@@ -1428,14 +1552,15 @@ var Chats = {
     var bar = document.getElementById('editBar'); if (bar) bar.classList.remove('show');
     var input = document.getElementById('msgInput'); if (input) { input.value = ''; Chats.updateCounter(''); }
   },
-  deleteMsg: async function(msgId) {
-    if (!confirm('Удалить сообщение?')) return;
-    try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, msgId); await Chats.loadMessages(); }
-    catch (e) { alert('Ошибка удаления: ' + e.message); }
+  deleteMsg: function(msgId) {
+    confirmToast('Удалить сообщение?', async function() {
+      try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, msgId); await Chats.loadMessages(); }
+      catch (e) { toast('Ошибка удаления: ' + e.message, 'err'); }
+    });
   },
   togglePin: async function(msgId, pin) {
     try { await tablesDB.updateRow(DB_ID, COL_MESSAGES, msgId, { pinned: pin }); await Chats.loadMessages(); }
-    catch (e) { alert('Ошибка: ' + e.message); }
+    catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   },
   toggleReaction: async function(msgId, emoji) {
     try {
@@ -1448,7 +1573,7 @@ var Chats = {
       if (r[emoji].length === 0) delete r[emoji];
       await tablesDB.updateRow(DB_ID, COL_MESSAGES, msgId, { reactions: JSON.stringify(r) });
       await Chats.loadMessages();
-    } catch (e) { alert('Ошибка реакции: ' + e.message); }
+    } catch (e) { toast('Ошибка реакции: ' + e.message, 'err'); }
   },
 
   send: async function() {
@@ -1456,7 +1581,7 @@ var Chats = {
     var text = input.value.trim();
     if (!text || !AppState.currentChatId) return;
     var limit = Premium.check() ? 2000 : 500;
-    if (text.length > limit) { alert('Лимит ' + limit + ' символов' + (Premium.check() ? '' : '. Купите Premium для увеличения!')); return; }
+    if (text.length > limit) { toast('Лимит ' + limit + ' символов' + (Premium.check() ? '' : '. Купите Premium для увеличения!'), 'err'); return; }
     try {
       if (AppState.editingMsgId) {
         await tablesDB.updateRow(DB_ID, COL_MESSAGES, AppState.editingMsgId, { text: text, edited: true });
@@ -1470,7 +1595,7 @@ var Chats = {
         input.value = ''; Chats.updateCounter('');
       }
       await Chats.loadMessages();
-    } catch (e) { alert('Ошибка отправки: ' + e.message); }
+    } catch (e) { toast('Ошибка отправки: ' + e.message, 'err'); }
   },
 
   updateCounter: function(value) {
@@ -1501,17 +1626,19 @@ var Chats = {
       a.href = URL.createObjectURL(blob);
       a.download = 'relay-chat-' + chatId + '.txt';
       a.click();
-    } catch (e) { alert('Ошибка экспорта: ' + e.message); }
+    } catch (e) { toast('Ошибка экспорта: ' + e.message, 'err'); }
   },
 
-  clearChat: async function() {
-    if (!confirm('Удалить все сообщения в этом чате?')) return;
-    try {
-      const chatId = Chats.resolveChatId(AppState.currentChatId);
-      const res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', chatId), Query.limit(500)]);
-      for (var i = 0; i < res.rows.length; i++) { try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, res.rows[i].$id); } catch (e) {} }
-      await Chats.loadMessages();
-    } catch (e) { alert('Ошибка: ' + e.message); }
+  clearChat: function() {
+    confirmToast('Удалить все сообщения в этом чате?', async function() {
+      try {
+        const chatId = Chats.resolveChatId(AppState.currentChatId);
+        const res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', chatId), Query.limit(500)]);
+        for (var i = 0; i < res.rows.length; i++) { try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, res.rows[i].$id); } catch (e) {} }
+        await Chats.loadMessages();
+        toast('Чат очищен', 'ok');
+      } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+    });
   },
 
   searchMessages: async function() {
@@ -1523,7 +1650,7 @@ var Chats = {
       const res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', chatId), Query.orderDesc('createdAt'), Query.limit(200)]);
       var found = res.rows.filter(function(m){ return (m.text || '').toLowerCase().indexOf(q) !== -1; });
       var area = document.getElementById('messagesArea');
-      if (!found.length) { alert('Ничего не найдено'); return; }
+      if (!found.length) { toast('Ничего не найдено', 'info'); return; }
       area.innerHTML = found.map(function(m) {
         var who = m.senderId === AppState.user.$id ? 'Я' : ('@' + (m.senderUsername || '?'));
         return '<div class="msg-row ' + (m.senderId === AppState.user.$id ? 'me' : 'other') + '">' +
@@ -1531,19 +1658,21 @@ var Chats = {
           '<div class="msg ' + (m.senderId === AppState.user.$id ? 'me' : 'other') + '">' + escapeHTML(m.text) + '</div>' +
         '</div>';
       }).join('');
-    } catch (e) { alert('Ошибка поиска: ' + e.message); }
+    } catch (e) { toast('Ошибка поиска: ' + e.message, 'err'); }
   }
 };
 
+/* ===== НАСТРОЙКИ ===== */
 var Settings = {
   showAbout: function() { document.getElementById('modalAbout').classList.add('show'); },
   hideAbout: function() { document.getElementById('modalAbout').classList.remove('show'); }
 };
 
+/* ===== АДМИН-ПАНЕЛЬ ===== */
 var Admin = {
   isAdmin: function() { return AppState.email === 'maksimharlov2025@gmail.com'; },
   load: async function() {
-    if (!Admin.isAdmin()) { alert('Доступ запрещён'); return; }
+    if (!Admin.isAdmin()) { toast('Доступ запрещён', 'err'); return; }
     UI.show('screenAdmin');
 
     var statsEl = document.getElementById('adminStats');
@@ -1575,7 +1704,9 @@ var Admin = {
           var prem = u.isPremium && Date.now() < (u.premiumExpire || 0);
           var online = Presence.isOnline(u.userId);
           return '<div class="admin-user">' +
-            '<div class="avatar" style="background:' + (prem ? 'linear-gradient(135deg,#fbbf24,#f59e0b)' : 'var(--primary-grad)') + '">' + initial + '</div>' +
+            '<div class="avatar" style="background:' + (prem ? 'linear-gradient(135deg,#fbbf24,#f59e0b)' : 'var(--primary-grad)') + '">' +
+              (u.avatarUrl ? '<img src="' + u.avatarUrl + '" onerror="this.style.display=\'none\'">' : initial) +
+            '</div>' +
             '<div class="admin-user-info">' +
               '<div class="admin-user-name">@' + escapeHTML(u.username) + (prem ? ' 👑' : '') + (u.isTester ? ' 🧪' : '') + (online ? ' 🟢' : '') + (u.blocked ? ' 🚫' : '') + '</div>' +
               '<div class="admin-user-mail">' + escapeHTML(u.email || '') + '</div>' +
@@ -1616,12 +1747,23 @@ var Admin = {
   removeTester: async function(rowId) { await tablesDB.updateRow(DB_ID, COL_USERS, rowId, { isTester: false }); Admin.load(); },
   toggleBlock: async function(rowId, block) {
     try { await tablesDB.updateRow(DB_ID, COL_USERS, rowId, { blocked: block }); Admin.load(); }
-    catch (e) { alert('Ошибка: ' + e.message); }
+    catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   },
-  deleteProfile: async function(rowId) { if (!confirm('Удалить профиль пользователя?')) return; try { await tablesDB.deleteRow(DB_ID, COL_USERS, rowId); Admin.load(); } catch (e) { alert('Ошибка: ' + e.message); } },
-  deleteMsg: async function(msgId) { if (!confirm('Удалить сообщение?')) return; try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, msgId); Admin.load(); } catch (e) { alert('Ошибка: ' + e.message); } }
+  deleteProfile: function(rowId) {
+    confirmToast('Удалить профиль пользователя?', async function() {
+      try { await tablesDB.deleteRow(DB_ID, COL_USERS, rowId); Admin.load(); }
+      catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+    });
+  },
+  deleteMsg: function(msgId) {
+    confirmToast('Удалить сообщение?', async function() {
+      try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, msgId); Admin.load(); }
+      catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+    });
+  }
 };
 
+/* ===== DEV CONSOLE ===== */
 var DevConsole = {
   history: [], histIdx: -1, isOpen: false,
   getRole: function() {
@@ -1634,7 +1776,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v6.2.1', 'info');
+      this.log('Relay Dev Console v6.3.0', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
@@ -1790,6 +1932,7 @@ var DevConsole = {
   }
 };
 
+/* ===== INIT ===== */
 (async function init() {
   try {
     AppState.user = await account.get();
@@ -1804,6 +1947,7 @@ var DevConsole = {
       AppState.premiumExpire = profile.premiumExpire || 0;
       AppState.isTester = profile.isTester || false;
       AppState.isBlocked = profile.blocked || false;
+      AppState.avatarUrl = profile.avatarUrl || '';
       if (AppState.isBlocked) { try { await account.deleteSession('current'); } catch(e){} UI.show('screenAuth'); return; }
       await Chats.load();
       Presence.start();
