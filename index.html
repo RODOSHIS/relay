@@ -996,7 +996,8 @@ var Media = {
   pickFile: function() { document.getElementById('fileInput').click(); },
   uploadFile: async function(file) {
     if (!file) return;
-    var maxSize = Premium.check() ? 25 : 8;
+    var isVideo = file.type.indexOf('video/') === 0;
+var maxSize = isVideo ? (Premium.check() ? 50 : 20) : (Premium.check() ? 25 : 8);
     if (file.size > maxSize * 1024 * 1024) {
       toast('Файл больше ' + maxSize + ' МБ' + (Premium.check() ? '' : ' (Premium — до 25 МБ)'), 'err');
       return;
@@ -1006,7 +1007,10 @@ var Media = {
       const created = await storage.createFile(MEDIA_BUCKET, ID.unique(), file);
       const url = storage.getFileView(MEDIA_BUCKET, created.$id).toString();
       const chatId = Chats.resolveChatId(AppState.currentChatId);
-      var text = file.type.indexOf('image/') === 0 ? '📷 Фото' : '📎 ' + file.name;
+     var text;
+if (file.type.indexOf('image/') === 0) text = '📷 Фото';
+else if (file.type.indexOf('video/') === 0) text = '🎬 Видео';
+else text = '📎 ' + file.name;
       await tablesDB.createRow(DB_ID, COL_MESSAGES, ID.unique(), {
         chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
         text: text, fileUrl: url, fileName: file.name, fileType: file.type,
@@ -1887,9 +1891,11 @@ var Chats = {
             '<div class="audio-info"><div class="audio-duration">' + formatDuration(m.duration) + '</div>' +
             '<div class="audio-bar"><div class="audio-bar-fill"></div></div></div>' +
           '</div>';
-        } else if (m.fileUrl && m.fileType && m.fileType.indexOf('image/') === 0) {
-          body = replyBlock + '<img src="' + m.fileUrl + '" style="max-width:220px;border-radius:12px;display:block;" onclick="window.open(\'' + m.fileUrl + '\',\'_blank\')">';
-        } else if (m.fileUrl) {
+       } else if (m.fileUrl && m.fileType && m.fileType.indexOf('image/') === 0) {
+  body = replyBlock + '<img src="' + m.fileUrl + '" style="max-width:220px;border-radius:12px;display:block;" onclick="window.open(\'' + m.fileUrl + '\',\'_blank\')">';
+} else if (m.fileUrl && m.fileType && m.fileType.indexOf('video/') === 0) {
+  body = replyBlock + '<video src="' + m.fileUrl + '" controls preload="metadata" style="max-width:240px;border-radius:12px;display:block;"></video>';
+} else if (m.fileUrl) {
           body = replyBlock + '<a href="' + m.fileUrl + '" target="_blank" style="color:inherit;text-decoration:underline;">📎 ' + escapeHTML(m.fileName || 'Файл') + '</a>';
         } else {
           body = replyBlock + escapeHTML(m.text);
