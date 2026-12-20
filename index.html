@@ -386,11 +386,28 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
 .link-btn { background: transparent; border: none; color: var(--text-muted); font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer; padding: 6px 10px; border-radius: 10px; transition: color 0.15s, background 0.15s; }
 .link-btn:hover { color: var(--primary); background: var(--surface); }
 .link-btn:active { transform: scale(0.95); }
-.messages-area.premium-bg::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 20% 20%, rgba(99,102,241,0.15), transparent 40%), radial-gradient(circle at 80% 80%, rgba(168,85,247,0.15), transparent 40%); animation: bgFloat 12s ease-in-out infinite alternate; pointer-events: none; z-index: 0; }
+.messages-area.premium-bg { background: radial-gradient(circle at 20% 20%, rgba(99,102,241,0.22), transparent 45%), radial-gradient(circle at 80% 80%, rgba(168,85,247,0.22), transparent 45%), radial-gradient(circle at 50% 50%, rgba(56,189,248,0.10), transparent 55%); background-size: 200% 200%; animation: bgFloat 14s ease-in-out infinite; }
 .messages-area.premium-bg .msg-row { position: relative; z-index: 1; }
-@keyframes bgFloat { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(20px, -20px) scale(1.08); } }
+@keyframes bgFloat { 0% { background-position: 0% 0%, 100% 100%, 50% 50%; } 50% { background-position: 100% 0%, 0% 100%, 40% 60%; } 100% { background-position: 0% 0%, 100% 100%, 50% 50%; } }
 .premium-badge-chat { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: linear-gradient(135deg,#fbbf24,#f59e0b); color: #1a1a1a; font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgba(251,191,36,0.4); }
 .accent-preview { width: 32px; height: 32px; border-radius: 10px; background: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.3); flex-shrink: 0; }
+
+/* ===== UI UPGRADE 7.6.7 ===== */
+.settings-card { background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+.admin-stat { background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 8px 28px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.08); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
+.profile-hero { background: linear-gradient(160deg, rgba(99,102,241,0.28), rgba(168,85,247,0.14)); box-shadow: 0 18px 48px rgba(99,102,241,0.25), inset 0 1px 0 rgba(255,255,255,0.1); }
+.premium-content { background: linear-gradient(160deg, rgba(251,191,36,0.08), rgba(0,0,0,0.15)); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.msg { box-shadow: 0 6px 20px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.06); transition: transform 0.12s ease, box-shadow 0.2s ease; }
+.msg.me { background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 12px 32px rgba(99,102,241,0.38), inset 0 1px 0 rgba(255,255,255,0.22); }
+.msg.other { background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04)); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 6px 18px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.05); }
+.msg:hover { transform: translateY(-1px); }
+@keyframes msgSend { 0% { opacity: 0; transform: translateY(24px) scale(0.9); } 60% { opacity: 1; transform: translateY(-4px) scale(1.02); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+.msg-row.me { animation: msgSend 0.36s cubic-bezier(0.16,1,0.3,1); }
+.btn, .icon-btn, .send-btn, .mic-btn, .attach-btn, .sticker-btn, .setting-row, .chat-item, .theme-tile, .premium-cta { position: relative; overflow: hidden; }
+.ripple { position: absolute; border-radius: 50%; transform: scale(0); background: rgba(255,255,255,0.35); pointer-events: none; animation: rippleAnim 0.6s ease-out; }
+@keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+.logo { box-shadow: 0 28px 70px rgba(99,102,241,0.55), 0 0 0 1px rgba(255,255,255,0.12), inset 0 2px 0 rgba(255,255,255,0.35); animation: logoFloat 4s ease-in-out infinite, logoPulse 3.2s ease-in-out infinite; }
+@keyframes logoPulse { 0%, 100% { box-shadow: 0 28px 70px rgba(99,102,241,0.55), 0 0 0 1px rgba(255,255,255,0.12), inset 0 2px 0 rgba(255,255,255,0.35); } 50% { box-shadow: 0 28px 80px rgba(168,85,247,0.7), 0 0 0 1px rgba(255,255,255,0.2), inset 0 2px 0 rgba(255,255,255,0.45); } }
 </style>
 </head>
 <body data-theme="dark">
@@ -571,9 +588,9 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
       <h2 style="font-size:23px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:22px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">7.0.0</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">7.6.7</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
-        <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261219</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261220</span></div>
       </div>
       <div class="about-note">Сделано на Appwrite + vanilla JS.<br>Никаких трекеров. Только ты и собеседник.</div>
       <button class="btn secondary" onclick="Settings.hideAbout()">Закрыть</button>
@@ -652,6 +669,23 @@ function confirmToast(msg, onYes) {
     el.classList.remove('show'); setTimeout(function(){ el.remove(); }, 250);
   };
 }
+
+function initRipple() {
+  document.addEventListener('pointerdown', function(e) {
+    var el = e.target.closest('.btn, .icon-btn, .send-btn, .mic-btn, .attach-btn, .sticker-btn, .setting-row, .chat-item, .theme-tile, .premium-cta');
+    if (!el) return;
+    var rect = el.getBoundingClientRect();
+    var size = Math.max(rect.width, rect.height);
+    var r = document.createElement('span');
+    r.className = 'ripple';
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    el.appendChild(r);
+    setTimeout(function() { r.remove(); }, 650);
+  }, { passive: true });
+}
+initRipple();
 
 var THEMES = [
   { id: 'lavender', name: 'Lavender', premium: false },
@@ -2184,7 +2218,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v7.0.0', 'info');
+      this.log('Relay Dev Console v7.6.7', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
