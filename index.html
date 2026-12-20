@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<title>Relay — Premium Messenger</title>
+<meta name="application-version" content="9">
+<title>Relay — Premium Messenger v9</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
 <style>
@@ -1233,6 +1234,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   </div>
 </div>
 <script>
+const RELAY_VERSION = 9;
 const { Client, Account, TablesDB, Storage, ID, Query } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -3489,7 +3491,20 @@ var DevConsole = {
       UI.show('screenChats');
     }
   } catch (e) {
-    try { await account.deleteSession('current'); } catch (e2) {}
+    // Do not silently delete a valid session when a network/database request fails.
+    console.error('[Relay v' + RELAY_VERSION + '] initialization failed:', e);
+    try {
+      UI.show('screenAuth');
+      Auth._tab = 'login';
+      Auth.switchTab('login');
+    } catch (uiError) {
+      console.error('[Relay] could not show the authentication screen:', uiError);
+    }
+    try {
+      toast('Не удалось загрузить Relay: ' + (e && e.message ? e.message : 'неизвестная ошибка'), 'err');
+    } catch (toastError) {
+      console.error('[Relay] could not display the error message:', toastError);
+    }
   }
 })();
 
