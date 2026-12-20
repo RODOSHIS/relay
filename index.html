@@ -1371,8 +1371,11 @@ var Profile = {
     document.getElementById('profileViewCrown').style.display = prem ? 'flex' : 'none';
     var status = document.getElementById('profileViewStatus');
     if (status) status.style.display = (email === 'maksimharlov2025@gmail.com') ? 'inline-block' : 'none';
-    var writeBtn = document.getElementById('profileViewWriteBtn');
-    if (writeBtn) writeBtn.style.display = (userId === AppState.user.$id) ? 'none' : 'flex';
+var writeBtn = document.getElementById('profileViewWriteBtn');
+if (writeBtn) {
+  var isCurrentChat = (userId === AppState.currentChatId);
+  writeBtn.style.display = (userId === AppState.user.$id || isCurrentChat) ? 'none' : 'flex';
+}
     document.getElementById('modalProfile').classList.add('show');
   },
   hide: function() {
