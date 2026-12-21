@@ -393,7 +393,7 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
 .premium-badge-chat { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 10px; background: linear-gradient(135deg,#fbbf24,#f59e0b); color: #1a1a1a; font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgba(251,191,36,0.4); }
 .accent-preview { width: 32px; height: 32px; border-radius: 10px; background: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.3); flex-shrink: 0; }
 
-/* ===== UI UPGRADE 8.5.3 ===== */
+/* ===== UI UPGRADE 9 ===== */
 .settings-card { background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 8px 32px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.08); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
 .admin-stat { background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 8px 28px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.08); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); }
 .profile-hero { background: linear-gradient(160deg, rgba(99,102,241,0.28), rgba(168,85,247,0.14)); box-shadow: 0 18px 48px rgba(99,102,241,0.25), inset 0 1px 0 rgba(255,255,255,0.1); }
@@ -965,6 +965,37 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
+
+/* Relay v10 desktop layout fix: prevent the grid item from shrinking to its
+   min-content width when all .screen children are absolutely positioned. */
+@media (min-width: 700px) {
+  body {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100%;
+    min-height: 100dvh;
+    padding: 24px;
+  }
+  body > .app {
+    display: flex;
+    flex: 0 1 520px;
+    width: min(100%, 520px) !important;
+    min-width: 320px;
+    max-width: 520px;
+    height: min(92dvh, 900px);
+    min-height: min(600px, calc(100dvh - 48px));
+    max-height: calc(100dvh - 48px);
+    box-sizing: border-box;
+  }
+}
+@media (max-width: 699px) {
+  body > .app {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -1123,7 +1154,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       <div class="settings-card">
         <div class="setting-row" onclick="Profile.changeUsername()"><div class="setting-icon">✏️</div><div class="setting-info"><span class="setting-title">Сменить @username</span><span class="setting-desc">Новый никнейм</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" onclick="UI.show('screenChats')"><div class="setting-icon">💬</div><div class="setting-info"><span class="setting-title">Чаты</span><span class="setting-desc">Все диалоги</span></div><span class="setting-arrow">›</span></div>
-        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 8.5.3</span></div><span class="setting-arrow">›</span></div>
+        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 9</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()"><div class="setting-icon">🛡️</div><div class="setting-info"><span class="setting-title">Админ-панель</span><span class="setting-desc">Управление пользователями и сообщениями</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="devConsoleRow" style="display:none;" onclick="DevConsole.open()"><div class="setting-icon">🛠️</div><div class="setting-info"><span class="setting-title" id="devConsoleTitle">Консоль</span><span class="setting-desc" id="devConsoleDesc"></span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row setting-row-danger" onclick="Auth.logout()"><div class="setting-icon">🚪</div><div class="setting-info"><span class="setting-title" style="color:var(--danger);">Выйти</span><span class="setting-desc">Завершить сессию</span></div></div>
@@ -1161,7 +1192,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       <h2 style="font-size:23px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:22px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">8.5.3</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">9</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261220</span></div>
       </div>
@@ -1234,7 +1265,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   </div>
 </div>
 <script>
-const RELAY_VERSION = 9;
+const RELAY_VERSION = 10;
 const { Client, Account, TablesDB, Storage, ID, Query } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -1472,7 +1503,7 @@ var Notif = {
   totalUnread: function() { var sum = 0; Object.keys(AppState.unread).forEach(function(k){ sum += AppState.unread[k]; }); return sum; },
   updateTitle: function() {
     var n = Notif.badgeOn ? Notif.totalUnread() : 0;
-    document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 8.5.3 — Messenger';
+    document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 9 — Messenger';
     var fav = document.querySelector('link[rel="icon"]');
     if (fav) {
       if (n > 0) fav.href = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#6366f1"/><text x="32" y="42" font-size="34" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">' + n + '</text></svg>');
@@ -2114,7 +2145,7 @@ var Auth = {
     if (Chats.unsubscribeMessages) Chats.unsubscribeMessages();
     if (Typing.stop) Typing.stop();
     AppState = { user: null, username: '', email: '', isPremium: false, premiumExpire: 0, isTester: false, isBlocked: false, avatarUrl: '', bio: '', status: '', pinnedChats: [], archivedChats: [], chats: [], allChats: [], currentChatId: null, onlineUsers: {}, profileRowId: null, editingMsgId: null, unread: {}, searchMode: false, lastMsgs: {}, replyToMsg: null, typingChats: {} };
-    document.title = 'Relay 8.5.3 — Messenger';
+    document.title = 'Relay 9 — Messenger';
     Theme.load();
     Accent.reset(true);
     Premium.applyChatBg();
@@ -3210,7 +3241,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v8.5.3', 'info');
+      this.log('Relay Dev Console v9', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
