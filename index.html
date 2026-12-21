@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<meta name="application-version" content="9.3.0">
+<meta name="application-version" content="10.0.0">
 <title>Relay — Premium Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
@@ -1325,7 +1325,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 
 /* ==========================================================
-   RELAY 9.3.0 — VIOLET FINISH PASS
+   RELAY 10.0.0 — COSMIC WORKSPACE PASS
    Visual-only layer: preserves existing markup and JS actions.
    ========================================================== */
 :root {
@@ -1465,6 +1465,93 @@ body {
 }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+
+
+
+/* ==========================================================
+   RELAY 10.0.0 — COSMIC WORKSPACE
+   Stage 1: responsive desktop workspace + interaction polish.
+   Existing Appwrite flows and mobile screen navigation remain intact.
+   ========================================================== */
+:root {
+  --relay-rail-width: clamp(320px, 27vw, 390px);
+  --relay-glow: rgba(139,92,246,.18);
+  --relay-panel: rgba(17,15,31,.88);
+}
+html { color-scheme: dark; }
+body[data-theme="light"], body[data-theme="mint"], body[data-theme="peach"], body[data-theme="lavender"] { color-scheme: light; }
+button, input, textarea, select { font: inherit; }
+button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
+  outline: 2px solid #c4b5fd;
+  outline-offset: 3px;
+}
+::selection { background: rgba(167,139,250,.35); color: #fff; }
+
+@media (min-width: 900px) {
+  body > .app {
+    isolation: isolate;
+    background:
+      radial-gradient(ellipse at 82% 8%, rgba(124,58,237,.10), transparent 36%),
+      radial-gradient(ellipse at 12% 92%, rgba(79,70,229,.08), transparent 34%),
+      var(--bg);
+  }
+  #screenChats {
+    width: var(--relay-rail-width) !important;
+    background: linear-gradient(180deg, rgba(18,16,34,.98), rgba(11,11,22,.98));
+    border-right: 1px solid rgba(167,139,250,.18);
+    box-shadow: 12px 0 48px rgba(0,0,0,.12);
+  }
+  #screenChat {
+    left: var(--relay-rail-width) !important;
+    width: calc(100% - var(--relay-rail-width)) !important;
+    background: linear-gradient(155deg, rgba(15,14,27,.98), rgba(9,9,18,.99));
+  }
+  #screenChats::after {
+    left: var(--relay-rail-width) !important;
+    width: calc(100vw - var(--relay-rail-width)) !important;
+    background:
+      radial-gradient(ellipse at 52% 42%, rgba(139,92,246,.14), transparent 38%),
+      radial-gradient(ellipse at 78% 82%, rgba(99,102,241,.08), transparent 32%),
+      linear-gradient(145deg,#111020,#090912);
+  }
+  #screenChats > .header, #screenChat > .header {
+    border-bottom-color: rgba(167,139,250,.14);
+    background: rgba(13,12,25,.78);
+  }
+  #screenChats .search-wrap { margin-left: 16px; margin-right: 16px; }
+  #screenChats .chat-item { border: 1px solid transparent; }
+  #screenChats .chat-item:hover { border-color: rgba(167,139,250,.12); background: rgba(139,92,246,.075); }
+  #screenChats .chat-item:focus-visible { outline-offset: -2px; }
+  #screenChat .messages-area {
+    padding-left: clamp(34px, 6vw, 112px);
+    padding-right: clamp(34px, 6vw, 112px);
+  }
+  #screenChat .input-area {
+    max-width: 1180px;
+    width: calc(100% - clamp(48px, 10vw, 144px));
+    margin-left: auto;
+    margin-right: auto;
+    border: 1px solid rgba(167,139,250,.16);
+    background: rgba(19,17,34,.78);
+    box-shadow: 0 16px 48px rgba(0,0,0,.18);
+  }
+  #screenSettings, #screenAdmin { background: rgba(10,10,19,.98); }
+  #screenSettings .settings-scroll, #screenAdmin .settings-scroll { max-width: 1180px; }
+  #screenSettings .settings-card, #screenAdmin .settings-card {
+    border-color: rgba(167,139,250,.15);
+    box-shadow: 0 12px 36px rgba(0,0,0,.12);
+  }
+}
+@media (min-width: 1400px) {
+  :root { --relay-rail-width: clamp(360px, 25vw, 420px); }
+  #screenChat .messages-area { padding-left: clamp(80px, 9vw, 170px); padding-right: clamp(80px, 9vw, 170px); }
+}
+@media (max-width: 899px) {
+  #screenChats .chat-item { -webkit-user-select: none; user-select: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
 </style>
@@ -1736,7 +1823,7 @@ body {
   </div>
 </div>
 <script>
-const RELAY_VERSION = '9.3.0';
+const RELAY_VERSION = '10.0.0';
 const { Client, Account, TablesDB, Storage, ID, Query, Functions } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
