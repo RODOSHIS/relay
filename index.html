@@ -1359,8 +1359,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   </div>
 </div>
 <script>
-const RELAY_VERSION = '9.2.0';
-const { Client, Account, TablesDB, Storage, ID, Query } = Appwrite;
+const RELAY_VERSION = '9.3.0';
+const { Client, Account, TablesDB, Storage, ID, Query, Functions } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
 const DB_ID = '6b1aec8700388749720e';
@@ -2251,26 +2251,60 @@ var Auth = {
 
 var Premium = {
   buy: async function() {
+    if (!AppState.user) {
+      toast('Сначала войди в Relay, чтобы получить Premium.', 'err');
+      return;
+    }
+
     try {
-      const allUsers = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
-      var premCount = 0; allUsers.rows.forEach(function(u) { if (u.isPremium) premCount++; });
-      var days = 30;
-      if (premCount < 100) { days = 180; toast('🎁 Вы в первой сотне — Premium на 180 дней!', 'ok'); }
-      var expireDate = Date.now() + days * 24 * 60 * 60 * 1000;
-      if (!AppState.profileRowId) {
-        const r = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id), Query.limit(1)]);
-        if (r.total) AppState.profileRowId = r.rows[0].$id;
+      toast('⏳ Проверяем свободные места Founding 100...', 'info');
+      const functions = new Functions(client);
+      const execution = await functions.createExecution({
+        functionId: 'relay-founding-100',
+        body: '{}',
+        async: false,
+        xpath: '/',
+        method: 'POST'
+      });
+
+      let result;
+      try {
+        result = JSON.parse(execution.responseBody || '{}');
+      } catch (_) {
+        throw new Error('Сервер вернул непонятный ответ. Проверь Executions в Appwrite.');
       }
-      if (!AppState.profileRowId) throw new Error('Профиль не найден');
-      await tablesDB.updateRow(DB_ID, COL_USERS, AppState.profileRowId, { isPremium: true, premiumExpire: expireDate });
-      AppState.isPremium = true; AppState.premiumExpire = expireDate;
-      toast('👑 Premium активирован на ' + days + ' дней', 'ok');
+
+      if (!result.ok) {
+        if (result.error === 'SOLD_OUT') {
+          toast('Все 100 мест Founding 100 уже заняты. Спасибо, что с Relay!', 'err');
+          return;
+        }
+        if (result.error === 'AUTH_REQUIRED') {
+          toast('Сессия закончилась. Войди в Relay заново.', 'err');
+          return;
+        }
+        throw new Error(result.message || 'Не удалось активировать Premium.');
+      }
+
+      AppState.isPremium = true;
+      AppState.premiumExpire = Number(result.premiumExpire) || AppState.premiumExpire;
+      AppState.foundingMember = true;
+      AppState.foundingNumber = Number(result.foundingNumber) || 0;
+
+      const number = String(AppState.foundingNumber).padStart(3, '0');
+      toast(result.alreadyClaimed
+        ? '👑 Ты уже участник Relay Founding 100! Место #' + number
+        : '🎉 Поздравляем! Ты Founding Member #' + number + ' — Premium на 365 дней!', 'ok');
+
       Theme.applyLockStates();
       Theme.load();
       Accent.load();
       Premium.applyChatBg();
       UI.show('screenSettings');
-    } catch (e) { toast('Ошибка покупки: ' + e.message, 'err'); }
+    } catch (e) {
+      console.error('Relay Founding 100:', e);
+      toast('Ошибка получения Premium: ' + (e.message || 'неизвестная ошибка'), 'err');
+    }
   },
   check: function() { if (!AppState.isPremium) return false; if (Date.now() > AppState.premiumExpire) return false; return true; },
   chatBgOn: function() { return localStorage.getItem('relay_chatbg') !== '0'; },
