@@ -292,6 +292,9 @@ img, a, button { -webkit-touch-callout: none; }
 .admin-user-name { font-weight: 700; word-break: break-word; }
 .admin-user-mail { color: var(--text-muted); font-size: 11.5px; word-break: break-word; overflow-wrap: anywhere; }
 .admin-user-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.admin-directory-summary { display:flex; flex-wrap:wrap; gap:7px; padding:10px 12px; color:var(--text-muted); font-size:11.5px; }
+.admin-directory-summary span { background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:5px 9px; }
+.admin-user-actions button.copy-id { color:var(--primary); }
 .admin-user-actions button { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); font-size: 11.5px; padding: 5px 9px; border-radius: 10px; cursor: pointer; font-family: inherit; }
 .admin-user-actions button:active { transform: scale(0.92); }
 .admin-user-actions button.block { color: #ef4444; border-color: rgba(239,68,68,0.35); }
@@ -2103,6 +2106,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
           <button class="admin-filter" onclick="Admin.setFilter('tester')">✧ Тестеры</button>
           <button class="admin-filter" onclick="Admin.setFilter('blocked')">Заблокированные</button>
         </div>
+        <div class="admin-directory-summary" id="adminDirectorySummary" aria-live="polite"></div>
         <div class="settings-card admin-user-list" id="adminUsers"><div class="admin-loading">Загружаем список…</div></div>
       </section>
       <section class="admin-section">
@@ -4440,6 +4444,13 @@ var Admin = {
       if (f === 'tester' && !u.isTester) return false;
       return true;
     });
+    var summary = document.getElementById('adminDirectorySummary');
+    if (summary) {
+      var onlineCount = filtered.filter(function(u){ return Presence.isOnline(u.userId); }).length;
+      var premiumCount = filtered.filter(function(u){ return u.isPremium && Date.now() < (u.premiumExpire || 0); }).length;
+      var testerCount = filtered.filter(function(u){ return !!u.isTester; }).length;
+      summary.innerHTML = '<span>Найдено: <b>' + filtered.length + '</b></span><span>Онлайн: <b>' + onlineCount + '</b></span><span>Premium: <b>' + premiumCount + '</b></span><span>Тестеры: <b>' + testerCount + '</b></span>';
+    }
     if (!filtered.length) { usersEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Никого не найдено</div>'; return; }
     usersEl.innerHTML = filtered.map(function(u) {
       var initial = (u.username || '?').charAt(0).toUpperCase();
@@ -4458,10 +4469,11 @@ var Admin = {
         '<div class="admin-user-mail" title="Полный ID пользователя">ID: ' + escapeHTML(u.userId || '') + '</div>' +
         (userFlags.length ? '<div class="admin-user-mail">' + escapeHTML(userFlags.join(' · ')) + '</div>' : '') + '</div>' +
         '<div class="admin-user-actions">' +
-        '<button onclick="Admin.setPremium(\'' + u.userId + '\',true)">👑 +</button>' +
-        '<button onclick="Admin.setPremium(\'' + u.userId + '\',false)">👑 −</button>' +
-        '<button onclick="Admin.setTester(\'' + u.userId + '\',' + (!u.isTester) + ')">🧪 ' + (u.isTester ? '−' : '+') + '</button>' +
-        '<button class="block" onclick="Admin.setBlocked(\'' + u.userId + '\',' + (!u.blocked) + ')">' + (u.blocked ? '🔓' : '🚫') + '</button>' +
+        '<button class="copy-id" onclick="Admin.copyUserId(\'' + String(u.userId || '').replace(/[^a-zA-Z0-9._-]/g,'') + '\')">ID копировать</button>' +
+        '<button onclick="Admin.setPremium(\'' + String(u.userId || '').replace(/[^a-zA-Z0-9._-]/g,'') + '\',true)">👑 +</button>' +
+        '<button onclick="Admin.setPremium(\'' + String(u.userId || '').replace(/[^a-zA-Z0-9._-]/g,'') + '\',false)">👑 −</button>' +
+        '<button onclick="Admin.setTester(\'' + String(u.userId || '').replace(/[^a-zA-Z0-9._-]/g,'') + '\',' + (!u.isTester) + ')">🧪 ' + (u.isTester ? '−' : '+') + '</button>' +
+        '<button class="block" onclick="Admin.setBlocked(\'' + String(u.userId || '').replace(/[^a-zA-Z0-9._-]/g,'') + '\',' + (!u.blocked) + ')">' + (u.blocked ? '🔓' : '🚫') + '</button>' +
         '</div></div>';
     }).join('');
   },
@@ -4519,6 +4531,18 @@ var Admin = {
       Admin._adminMessages = Admin._adminMessages.filter(function(m) { return m.id !== messageId; });
       Admin.renderMessages();
     } catch (e) { toast(e.message, 'err'); }
+  },
+  copyUserId: async function(userId) {
+    if (!userId) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(userId);
+      else {
+        var field=document.createElement('textarea'); field.value=userId; field.style.position='fixed'; field.style.opacity='0';
+        document.body.appendChild(field); field.select(); var copied=document.execCommand('copy'); field.remove();
+        if (!copied) throw new Error('copy unavailable');
+      }
+      toast('ID пользователя скопирован','ok');
+    } catch(e) { prompt('Скопируй ID пользователя:',userId); }
   },
   setPremium: async function(userId, enabled) {
     try { await Admin._adminCall('setPremium', { userId: userId, value: enabled, days: 30 }); toast(enabled ? 'Premium выдан на 30 дней' : 'Premium отключён', 'success'); await Admin.load(); }
