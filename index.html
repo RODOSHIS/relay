@@ -5191,13 +5191,15 @@ var TesterConsole = {
       try { AppState.pinnedChats = JSON.parse(profile.pinnedChats || '[]'); } catch (e) { AppState.pinnedChats = []; }
       try { AppState.archivedChats = JSON.parse(profile.archivedChats || '[]'); } catch (e) { AppState.archivedChats = []; }
       if (AppState.isBlocked) { try { await account.deleteSession('current'); } catch(e){} UI.show('screenAuth'); return; }
-      await Chats.load();
+      // Show the authenticated app shell as soon as the account profile is ready.
+      // Chat list hydration runs in the background so slow list queries do not block startup.
       Presence.start();
       Calls.init();
       Theme.load();
       Accent.load();
       Premium.applyChatBg();
       UI.show('screenChats');
+      Chats.load();
     }
   } catch (e) {
     // A missing session is a normal guest state, not an initialization failure.
