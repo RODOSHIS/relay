@@ -3394,36 +3394,65 @@ var Chats = {
 
   search: async function(query) {
     var list = document.getElementById('chatList');
-    query = (query || '').trim().toLowerCase();
+    // Normalize @username input and ignore stale responses from earlier keystrokes.
+    query = String(query || '').trim().toLowerCase().replace(/^@+/, '');
+    Chats._searchSeq = (Chats._searchSeq || 0) + 1;
+    var searchSeq = Chats._searchSeq;
     if (!query) { Chats.renderList(AppState.chats); return; }
-    list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Поиск...</div>';
+    if (list) list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Поиск...</div>';
+
     try {
-      var res;
-      try { res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.search('username', query), Query.limit(50)]); }
-      catch (e) { res = { rows: [] }; }
-      // Query.search can return an empty result when the username column has no
-      // full-text index. Fall back to a small user-page and filter locally.
-      if (!res || !res.rows || res.rows.length === 0) {
-        res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
+      // Use the user profiles already loaded by Chats.load first. This avoids
+      // depending on a full-text index being configured in Appwrite.
+      var cached = Array.isArray(AppState.allChats) ? AppState.allChats : [];
+      var candidates = cached.filter(function(u) {
+        return u && !u._isGroup && u.username;
+      });
+
+      // Ask Appwrite as well, so newly registered users can appear without reload.
+      try {
+        var res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
+        if (res && Array.isArray(res.rows)) {
+          var seen = {};
+          candidates.concat(res.rows).forEach(function(u) {
+            if (!u) return;
+            var key = u.userId || u.$id;
+            if (key && !seen[key]) { seen[key] = true; candidates.push(u); }
+          });
+        }
+      } catch (fetchError) {
+        console.warn('[Relay Search] Appwrite user lookup failed; using cached profiles.', fetchError);
       }
-      // Never show the currently signed-in user's own profile in people search.
-      // Filter by both auth user ID and the locally known profile row ID.
+
+      if (searchSeq !== Chats._searchSeq) return;
       var myUserId = AppState.user && AppState.user.$id;
       var myProfileRowId = AppState.profileRowId;
-      var matches = (res.rows || []).filter(function(u) {
-        if (!u) return false;
+      var matches = candidates.filter(function(u) {
+        if (!u || !u.username) return false;
         if (myUserId && u.userId === myUserId) return false;
         if (myProfileRowId && u.$id === myProfileRowId) return false;
-        var name = String(u.username || '').toLowerCase();
-        return name.indexOf(query) !== -1;
+        return String(u.username).toLowerCase().replace(/^@+/, '').indexOf(query) !== -1;
       });
-      if (matches.length === 0) {
-        list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Никого не найдено 😕</div>';
+
+      // Remove duplicate profiles by auth user ID.
+      var unique = [];
+      var seenUsers = {};
+      matches.forEach(function(u) {
+        var key = u.userId || u.$id;
+        if (!key || !seenUsers[key]) {
+          if (key) seenUsers[key] = true;
+          unique.push(u);
+        }
+      });
+
+      if (!unique.length) {
+        if (list) list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Никого не найдено 😕</div>';
         return;
       }
-      Chats.renderList(matches.map(function(u){ return Object.assign({}, u, { _search: true }); }));
+      Chats.renderList(unique.map(function(u) { return Object.assign({}, u, { _search: true }); }));
     } catch (e) {
-      list.innerHTML = '<div style="color:var(--danger);padding:20px;">Ошибка поиска: ' + escapeHTML(e.message) + '</div>';
+      if (searchSeq !== Chats._searchSeq) return;
+      if (list) list.innerHTML = '<div style="color:var(--danger);padding:20px;">Ошибка поиска: ' + escapeHTML(e.message || 'Неизвестная ошибка') + '</div>';
     }
   },
 
