@@ -3722,15 +3722,35 @@ var Settings = {
 };
 
 var Admin = {
-  isAdmin: function() { return AppState.email === 'maksimharlov2025@gmail.com'; },
   _adminUsers: [], _adminFilter: 'all', _adminQuery: '',
+  _adminCall: async function(action, payload) {
+    const functions = new Functions(client);
+    const execution = await functions.createExecution({
+      functionId: 'relay-founding-100',
+      body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+      async: false,
+      xpath: '/',
+      method: 'POST'
+    });
+    let result;
+    try { result = JSON.parse(execution.responseBody || '{}'); }
+    catch (_) { throw new Error('Сервер вернул некорректный ответ.'); }
+    if (!result.ok) {
+      const messages = {
+        AUTH_REQUIRED: 'Сессия не найдена. Выйди и войди в Relay заново.',
+        FORBIDDEN: 'Сервер не подтвердил права администратора.',
+        PROFILE_NOT_FOUND: 'Профиль пользователя не найден.'
+      };
+      throw new Error(messages[result.error] || result.message || result.error || 'Ошибка сервера.');
+    }
+    return result;
+  },
+  isAdmin: function() { return !!AppState.user; },
   filter: function(val) { Admin._adminQuery = (val || '').toLowerCase(); Admin.renderUsers(); },
   setFilter: function(f) { Admin._adminFilter = f; Admin.renderUsers(); },
   renderUsers: function() {
     var usersEl = document.getElementById('adminUsers');
-    var rows = Admin._adminUsers || [];
-    var q = Admin._adminQuery;
-    var f = Admin._adminFilter;
+    var rows = Admin._adminUsers || [], q = Admin._adminQuery, f = Admin._adminFilter;
     var filtered = rows.filter(function(u) {
       if (q && (u.username || '').toLowerCase().indexOf(q) === -1 && (u.email || '').toLowerCase().indexOf(q) === -1) return false;
       if (f === 'premium' && !(u.isPremium && Date.now() < (u.premiumExpire || 0))) return false;
@@ -3738,86 +3758,56 @@ var Admin = {
       if (f === 'tester' && !u.isTester) return false;
       return true;
     });
-    if (filtered.length === 0) { usersEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Никого не найдено</div>'; return; }
+    if (!filtered.length) { usersEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Никого не найдено</div>'; return; }
     usersEl.innerHTML = filtered.map(function(u) {
       var initial = (u.username || '?').charAt(0).toUpperCase();
       var prem = u.isPremium && Date.now() < (u.premiumExpire || 0);
       var online = Presence.isOnline(u.userId);
-      var ownerBadge = (u.email === 'maksimharlov2025@gmail.com') ? ' ⚡ Владелец' : '';
       return '<div class="admin-user">' +
-        '<div class="avatar" style="background:' + (prem ? 'linear-gradient(135deg,#fbbf24,#f59e0b)' : 'var(--primary-grad)') + '">' +
-          (u.avatarUrl ? '<img src="' + u.avatarUrl + '" onerror="this.style.display=\'none\'">' : initial) +
-        '</div>' +
-        '<div class="admin-user-info">' +
-          '<div class="admin-user-name">@' + escapeHTML(u.username) + ownerBadge + (prem ? ' 👑' : '') + (u.isTester ? ' 🧪' : '') + (online ? ' 🟢' : '') + (u.blocked ? ' 🚫' : '') + '</div>' +
-          '<div class="admin-user-mail">' + escapeHTML(u.email || '') + '</div>' +
-        '</div>' +
+        '<div class="avatar" style="background:' + (prem ? 'linear-gradient(135deg,#fbbf24,#f59e0b)' : 'var(--primary-grad)') + '">' + initial + '</div>' +
+        '<div class="admin-user-info"><div class="admin-user-name">@' + escapeHTML(u.username || 'user') + (prem ? ' 👑' : '') + (u.isTester ? ' 🧪' : '') + (online ? ' 🟢' : '') + (u.blocked ? ' 🚫' : '') + '</div>' +
+        '<div class="admin-user-mail">' + escapeHTML(u.email || '') + '</div></div>' +
         '<div class="admin-user-actions">' +
-          '<button onclick="Admin.givePremium(\'' + u.$id + '\')">👑 +</button>' +
-          '<button onclick="Admin.revokePremium(\'' + u.$id + '\')">👑 −</button>' +
-          '<button onclick="Admin.makeTester(\'' + u.$id + '\')">🧪 +</button>' +
-          '<button onclick="Admin.removeTester(\'' + u.$id + '\')">🧪 −</button>' +
-          '<button class="block" onclick="Admin.toggleBlock(\'' + u.$id + '\', ' + (!u.blocked) + ')">' + (u.blocked ? '🔓' : '🚫') + '</button>' +
-          '<button onclick="Admin.deleteProfile(\'' + u.$id + '\')">🗑️</button>' +
-        '</div>' +
-      '</div>';
+        '<button onclick="Admin.setPremium(\'' + u.userId + '\',true)">👑 +</button>' +
+        '<button onclick="Admin.setPremium(\'' + u.userId + '\',false)">👑 −</button>' +
+        '<button onclick="Admin.setTester(\'' + u.userId + '\',' + (!u.isTester) + ')">🧪 ' + (u.isTester ? '−' : '+') + '</button>' +
+        '<button class="block" onclick="Admin.setBlocked(\'' + u.userId + '\',' + (!u.blocked) + ')">' + (u.blocked ? '🔓' : '🚫') + '</button>' +
+        '</div></div>';
     }).join('');
   },
   load: async function() {
-    if (!Admin.isAdmin()) { toast('Доступ запрещён', 'err'); return; }
     UI.show('screenAdmin');
-    var statsEl = document.getElementById('adminStats');
-    statsEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Загрузка...</div>';
+    var statsEl = document.getElementById('adminStats'), usersEl = document.getElementById('adminUsers'), msgEl = document.getElementById('adminMessages');
+    statsEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Проверяем права и загружаем данные…</div>';
+    usersEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Загрузка…</div>';
     try {
-      const [usersRes, msgsRes, chatsRes] = await Promise.all([
-        tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]),
-        tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.limit(1)]),
-        tablesDB.listRows(DB_ID, COL_CHATS, [Query.limit(100)])
-      ]);
-      var premCount = usersRes.rows.filter(function(u){ return u.isPremium; }).length;
-      var blockedCount = usersRes.rows.filter(function(u){ return u.blocked; }).length;
+      const data = await Admin._adminCall('adminOverview');
+      const c = data.counts || {};
       statsEl.innerHTML =
-        '<div class="admin-stat"><div class="admin-stat-value">' + usersRes.total + '</div><div class="admin-stat-label">Пользователей</div></div>' +
-        '<div class="admin-stat"><div class="admin-stat-value">' + msgsRes.total + '</div><div class="admin-stat-label">Сообщений</div></div>' +
-        '<div class="admin-stat"><div class="admin-stat-value">' + chatsRes.total + '</div><div class="admin-stat-label">Групп</div></div>' +
-        '<div class="admin-stat"><div class="admin-stat-value">' + premCount + '</div><div class="admin-stat-label">Premium</div></div>' +
-        '<div class="admin-stat"><div class="admin-stat-value">' + blockedCount + '</div><div class="admin-stat-label">Заблокировано</div></div>';
-    } catch (e) { statsEl.innerHTML = '<div style="color:var(--danger);">Ошибка: ' + escapeHTML(e.message) + '</div>'; }
-    var usersEl = document.getElementById('adminUsers');
-    usersEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Загрузка...</div>';
-    try {
-      const res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
-      Admin._adminUsers = res.rows; Admin.renderUsers();
-    } catch (e) { usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">Ошибка: ' + escapeHTML(e.message) + '</div>'; }
-    var msgEl = document.getElementById('adminMessages');
-    msgEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Загрузка...</div>';
-    try {
-      const res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.orderDesc('createdAt'), Query.limit(50)]);
-      if (res.total === 0) msgEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Нет сообщений</div>';
-      else msgEl.innerHTML = res.rows.map(function(m) {
-        return '<div class="admin-msg"><div class="admin-msg-text"><b>@' + escapeHTML(m.senderUsername || '?') + ':</b> ' + escapeHTML(m.text) + '<div class="admin-msg-meta">' + new Date(m.createdAt).toLocaleString() + '</div></div><button onclick="Admin.deleteMsg(\'' + m.$id + '\')">🗑️</button></div>';
-      }).join('');
-    } catch (e) { msgEl.innerHTML = '<div style="padding:16px;color:var(--danger);">Ошибка: ' + escapeHTML(e.message) + '</div>'; }
+        '<div class="admin-stat"><div class="admin-stat-value">' + (c.usersTotal || 0) + '</div><div class="admin-stat-label">Пользователей</div></div>' +
+        '<div class="admin-stat"><div class="admin-stat-value">' + (c.premiumTotal || 0) + '</div><div class="admin-stat-label">Premium</div></div>' +
+        '<div class="admin-stat"><div class="admin-stat-value">' + (c.testersTotal || 0) + '</div><div class="admin-stat-label">Тестеров</div></div>' +
+        '<div class="admin-stat"><div class="admin-stat-value">' + (c.blockedTotal || 0) + '</div><div class="admin-stat-label">Заблокировано</div></div>';
+      Admin._adminUsers = data.users || []; Admin.renderUsers();
+      if (msgEl) msgEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Последние сообщения пока не подключены к серверной админ-функции.</div>';
+    } catch (e) {
+      statsEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
+      usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
+      if (msgEl) msgEl.innerHTML = '';
+      console.error('Relay Admin Center:', e);
+    }
   },
-  givePremium: async function(rowId) { await tablesDB.updateRow(DB_ID, COL_USERS, rowId, { isPremium: true, premiumExpire: Date.now() + 30 * 86400000 }); Admin.load(); },
-  revokePremium: async function(rowId) { await tablesDB.updateRow(DB_ID, COL_USERS, rowId, { isPremium: false, premiumExpire: 0 }); Admin.load(); },
-  makeTester: async function(rowId) { await tablesDB.updateRow(DB_ID, COL_USERS, rowId, { isTester: true }); Admin.load(); },
-  removeTester: async function(rowId) { await tablesDB.updateRow(DB_ID, COL_USERS, rowId, { isTester: false }); Admin.load(); },
-  toggleBlock: async function(rowId, block) {
-    try { await tablesDB.updateRow(DB_ID, COL_USERS, rowId, { blocked: block }); Admin.load(); }
-    catch (e) { toast('Ошибка: ' + e.message, 'err'); }
+  setPremium: async function(userId, enabled) {
+    try { await Admin._adminCall('setPremium', { userId: userId, value: enabled, days: 30 }); toast(enabled ? 'Premium выдан на 30 дней' : 'Premium отключён', 'success'); await Admin.load(); }
+    catch (e) { toast(e.message, 'err'); }
   },
-  deleteProfile: function(rowId) {
-    confirmToast('Удалить профиль пользователя?', async function() {
-      try { await tablesDB.deleteRow(DB_ID, COL_USERS, rowId); Admin.load(); }
-      catch (e) { toast('Ошибка: ' + e.message, 'err'); }
-    });
+  setTester: async function(userId, enabled) {
+    try { await Admin._adminCall('setTester', { userId: userId, value: enabled }); toast(enabled ? 'Статус тестера выдан' : 'Статус тестера снят', 'success'); await Admin.load(); }
+    catch (e) { toast(e.message, 'err'); }
   },
-  deleteMsg: function(msgId) {
-    confirmToast('Удалить сообщение?', async function() {
-      try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, msgId); Admin.load(); }
-      catch (e) { toast('Ошибка: ' + e.message, 'err'); }
-    });
+  setBlocked: async function(userId, enabled) {
+    try { await Admin._adminCall('setBlocked', { userId: userId, value: enabled }); toast(enabled ? 'Пользователь заблокирован' : 'Блокировка снята', 'success'); await Admin.load(); }
+    catch (e) { toast(e.message, 'err'); }
   }
 };
 
