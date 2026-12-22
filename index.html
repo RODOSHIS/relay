@@ -2290,6 +2290,25 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .relay-translate-hero{border-color:rgba(125,211,252,.25)!important;background:linear-gradient(112deg,rgba(14,165,233,.17),rgba(99,102,241,.15) 52%,rgba(168,85,247,.16))!important}
 .relay-translate-reviewed{white-space:nowrap}
 @media(max-width:420px){.relay-ai-workspace-meta{margin-left:16px;margin-right:16px}.relay-ai-compose-meta{font-size:8px}}
+
+
+/* RELAY 10.1 COSMIC — unified application visual system */
+:root{--bg:#080812;--bg-2:#101022;--surface:rgba(255,255,255,.045);--surface-2:rgba(255,255,255,.075);--border:rgba(177,160,255,.12);--border-2:rgba(190,174,255,.22);--primary:#8b7cff;--primary-2:#c084fc;--primary-grad:linear-gradient(125deg,#7168ff 0%,#9868ff 52%,#cf75f5 100%);--text:#f7f5ff;--text-muted:#9a96b4;--shadow:0 28px 90px rgba(0,0,0,.48);--glass:rgba(19,17,39,.72);--glass-border:rgba(190,174,255,.16)}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transparent 38%),radial-gradient(ellipse at 88% 100%,rgba(189,93,255,.13),transparent 40%),#070710}
+.screen{background:linear-gradient(160deg,rgba(13,12,29,.985),rgba(8,8,18,.99))}
+.header{background:rgba(12,11,27,.76);border-bottom-color:rgba(181,163,255,.12);backdrop-filter:blur(26px) saturate(145%)}.header h1{letter-spacing:-.65px}
+.icon-btn{border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border-color:rgba(181,163,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}.icon-btn:hover{background:rgba(139,124,255,.15);border-color:rgba(190,174,255,.34)}
+.btn{background:var(--primary-grad);box-shadow:0 12px 30px rgba(119,99,255,.25)}.btn.secondary{background:rgba(255,255,255,.045);border-color:rgba(181,163,255,.16)}
+.input-group,.search-input{background:rgba(255,255,255,.035);border-color:rgba(181,163,255,.12)}.input-group:focus-within,.search-input:focus{border-color:rgba(157,139,255,.75);box-shadow:0 0 0 4px rgba(139,124,255,.13)}
+.chat-item{border:1px solid transparent;border-radius:18px;margin:3px 6px;padding:12px 13px}.chat-item:hover{background:linear-gradient(110deg,rgba(139,124,255,.11),rgba(255,255,255,.025));border-color:rgba(181,163,255,.12)}.chat-item::after{left:78px;right:13px;background:rgba(181,163,255,.1)}
+.chat-tabs,.auth-tabs{border:1px solid rgba(181,163,255,.12);background:rgba(255,255,255,.025);border-radius:16px;padding:4px}.chat-tab,.auth-tab{border-radius:12px;transition:background .2s,color .2s,box-shadow .2s}.chat-tab.active,.auth-tab.active{background:linear-gradient(120deg,rgba(116,104,255,.24),rgba(192,132,252,.14));box-shadow:inset 0 0 0 1px rgba(181,163,255,.15)}
+.msg{box-shadow:0 7px 22px rgba(0,0,0,.16)}.msg.other{background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.035));border-color:rgba(181,163,255,.12)}.msg.me{box-shadow:0 10px 28px rgba(105,91,255,.22)}
+.settings-card,.premium-card,.profile-hero,.setting-row,.admin-section,.tester-card{border-color:rgba(181,163,255,.13)!important;box-shadow:0 14px 36px rgba(0,0,0,.13)}.settings-card{background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border-radius:20px}.setting-row{transition:background .2s,border-color .2s,transform .2s}.setting-row:hover{background:rgba(139,124,255,.065)}.premium-card{border-radius:22px}.theme-tile{border-radius:15px;transition:transform .2s,border-color .2s,background .2s}.theme-tile:hover{transform:translateY(-2px);border-color:rgba(190,174,255,.35)}
+#screenRelayAI .header{border-bottom-color:rgba(181,163,255,.16)}#relayAIHistory{scrollbar-width:thin;scrollbar-color:rgba(160,145,255,.25) transparent}#relayAIHistory .relay-ai-bubble{box-shadow:0 9px 24px rgba(0,0,0,.14)}
+.modal,.modal-content{border-color:rgba(190,174,255,.18);box-shadow:0 30px 100px rgba(0,0,0,.55)}.toast{backdrop-filter:blur(18px)}
+@media(min-width:900px){body>.app{width:100vw;max-width:none;height:100dvh;border:0;border-radius:0;box-shadow:none}#screenChats{width:var(--relay-rail-width,360px)!important;background:linear-gradient(180deg,rgba(17,15,37,.985),rgba(10,10,23,.99));border-right:1px solid rgba(181,163,255,.14)}#screenChat{left:var(--relay-rail-width,360px)!important;width:calc(100% - var(--relay-rail-width,360px))!important;background:radial-gradient(ellipse at 50% 0%,rgba(107,91,255,.07),transparent 46%),#0b0a17}#screenChats .header{padding-left:22px;padding-right:20px}#screenChats .search-wrap{padding:14px 18px}#screenChat .header{padding-left:clamp(22px,3vw,48px);padding-right:clamp(22px,3vw,48px)}#screenChat .messages-area{padding-top:28px;padding-bottom:30px}#screenSettings .settings-scroll,#screenRelayAI .relay-ai-panel,#screenRelayAI .relay-translate-panel{max-width:1180px;width:100%;margin-left:auto;margin-right:auto}#screenAdmin .admin-dashboard{max-width:1500px}}
+@media(max-width:899px){#screenChats .header{padding-top:max(12px,env(safe-area-inset-top))}.chat-item{margin-left:2px;margin-right:2px}}
+@media(prefers-reduced-motion:reduce){.chat-item,.setting-row,.theme-tile,.icon-btn{transition:none!important}}
 </style>
 </head>
 <body data-theme="dark">
@@ -5649,7 +5668,24 @@ var TesterConsole = {
 
 var RelayAI = {
   _history: [], _lastTranslation: '', _busy: false, _tab: 'chat',
-  open: function(){ UI.show('screenRelayAI'); RelayAI.setTab('chat'); this.updateAssistantCount(); },
+  open: function(){ UI.show('screenRelayAI'); this.loadHistory(); RelayAI.setTab('chat'); this.updateAssistantCount(); },
+  loadHistory:function(){
+    if(!AppState.user)return;
+    var userId=String(AppState.user.$id||'');
+    if(this._loadedFor===userId)return;
+    this._loadedFor=userId;this._history=[];
+    try{
+      var saved=localStorage.getItem('relay_ai_history_v2_'+userId);
+      var parsed=saved?JSON.parse(saved):[];
+      if(Array.isArray(parsed))this._history=parsed.filter(function(item){return item&&['user','assistant'].includes(item.role)&&typeof item.content==='string';}).slice(-16).map(function(item){return {role:item.role,content:item.content.slice(0,4000)};});
+    }catch(e){this._history=[];}
+    var box=document.getElementById('relayAIHistory');if(box){box.textContent='';this._history.forEach(function(item){RelayAI.addBubble(item.role,item.content);});}
+    var status=document.getElementById('relayAIWorkspaceStatus');if(status)status.textContent=this._history.length?'Контекст диалога восстановлен':'Готов к работе';
+  },
+  saveHistory:function(){
+    if(!AppState.user)return;
+    try{localStorage.setItem('relay_ai_history_v2_'+String(AppState.user.$id||''),JSON.stringify(this._history.slice(-16)));}catch(e){console.warn('[Relay AI] local history could not be saved:',e);}
+  },
   setTab: function(tab){
     RelayAI._tab=tab;
     document.getElementById('relayAIChatPanel').style.display=tab==='chat'?'flex':'none';
@@ -5659,7 +5695,7 @@ var RelayAI = {
   },
   quickPrompt: function(text){var input=document.getElementById('relayAIInput');if(!input)return;input.value=text;input.focus();this.send();},
   clear: function(){
-    RelayAI._history=[]; var box=document.getElementById('relayAIHistory'); if(box) box.textContent='';
+    RelayAI._history=[]; if(AppState.user){try{localStorage.removeItem('relay_ai_history_v2_'+String(AppState.user.$id||''));}catch(e){}} var box=document.getElementById('relayAIHistory'); if(box) box.textContent='';
     var input=document.getElementById('relayAIInput'); if(input) input.value='';
     this.updateAssistantCount();
     toast('Новый диалог Relay AI','ok');
@@ -5711,7 +5747,7 @@ var RelayAI = {
     if(!text)return;
     input.value=''; this.updateAssistantCount(); RelayAI.addBubble('user',text);
     var workspaceStatus=document.getElementById('relayAIWorkspaceStatus');if(workspaceStatus)workspaceStatus.textContent='Генерирую ответ…';
-    RelayAI._history.push({role:'user',content:text});
+    RelayAI._history.push({role:'user',content:text}); RelayAI.saveHistory();
     RelayAI._busy=true; var btn=document.getElementById('relayAISend'); btn.disabled=true; btn.textContent='…';
     var pending=RelayAI.addBubble('assistant','Relay AI думает…');
     try{
@@ -5719,8 +5755,8 @@ var RelayAI = {
       pending.textContent=result.answer||'Пустой ответ от AI.';
       if(result.isOwner===true){var ownerBadge=document.getElementById('relayAIOwnerBadge');if(ownerBadge)ownerBadge.hidden=false;if(workspaceStatus)workspaceStatus.textContent='Владелец подтверждён';}
       RelayAI._history.push({role:'assistant',content:pending.textContent});
-      RelayAI._history=RelayAI._history.slice(-8);
-    }catch(e){input.value=text;pending.textContent='Не удалось получить ответ: '+e.message+'\n\nТвой запрос сохранён в поле ввода — можно отправить ещё раз.'; toast(e.message,'err');}
+      RelayAI._history=RelayAI._history.slice(-16); RelayAI.saveHistory();
+    }catch(e){input.value=text;RelayAI._history=RelayAI._history.slice(-16);RelayAI.saveHistory();pending.textContent='Не удалось получить ответ: '+e.message+'\n\nТвой запрос сохранён в поле ввода — можно отправить ещё раз.'; toast(e.message,'err');}
     finally{RelayAI._busy=false;btn.disabled=false;btn.textContent='➤';var workspaceStatus=document.getElementById('relayAIWorkspaceStatus');if(workspaceStatus)workspaceStatus.textContent='Готов к работе';}
   },
   updateAssistantCount:function(){
