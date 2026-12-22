@@ -3624,14 +3624,19 @@ var Calls = {
       }
       await Calls._jwtPromise;
     }
-    var functions = new Functions(client);
+    // Appwrite reserves x-appwrite-* headers. Authenticate the execution with
+    // the SDK client's JWT transport instead of passing the JWT as a custom header.
+    var callClient = new Client()
+      .setEndpoint(APPWRITE_ENDPOINT)
+      .setProject(APPWRITE_PROJECT_ID)
+      .setJWT(Calls._jwt);
+    var functions = new Functions(callClient);
     var execution = await functions.createExecution({
       functionId: Calls.FUNCTION_ID,
       body: JSON.stringify(Object.assign({ action: action }, payload || {})),
       async: false,
       xpath: '/',
-      method: 'POST',
-      headers: { 'x-appwrite-user-jwt': Calls._jwt }
+      method: 'POST'
     });
     var result;
     try { result = JSON.parse(execution.responseBody || '{}'); }
