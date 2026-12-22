@@ -5677,12 +5677,12 @@ var RelayAI = {
     var result;
     try{result=JSON.parse(execution.responseBody||'{}');}
     catch(_){throw new Error('Сервер Relay вернул некорректный ответ.');}
-    if(!result.ok) throw new Error(result.message||({
+    if(!result.ok){if(result.error==='AI_TIMEOUT'&&!payload.__relayRetry)return this.call(action,Object.assign({},payload,{__relayRetry:true}));throw new Error(result.message||({
       AUTH_REQUIRED:'Сессия истекла. Войди в Relay заново.',
       AI_NOT_CONFIGURED:'Relay AI пока не настроен.',
       TEXT_TOO_LONG:'Слишком длинный текст — максимум 4000 символов.',
       TEXT_REQUIRED:'Введи текст.'
-    }[result.error]||result.error||'Ошибка Relay AI.'));
+    }[result.error]||result.error||'Ошибка Relay AI.')));}
     return result;
   },
   send: async function(){
