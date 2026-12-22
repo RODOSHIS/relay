@@ -4434,7 +4434,7 @@ var Admin = {
     var usersEl = document.getElementById('adminUsers');
     var rows = Admin._adminUsers || [], q = Admin._adminQuery, f = Admin._adminFilter;
     var filtered = rows.filter(function(u) {
-      if (q && (u.username || '').toLowerCase().indexOf(q) === -1 && (u.email || '').toLowerCase().indexOf(q) === -1) return false;
+      if (q && (u.username || '').toLowerCase().indexOf(q) === -1 && (u.email || '').toLowerCase().indexOf(q) === -1 && (u.userId || '').toLowerCase().indexOf(q) === -1) return false;
       if (f === 'premium' && !(u.isPremium && Date.now() < (u.premiumExpire || 0))) return false;
       if (f === 'blocked' && !u.blocked) return false;
       if (f === 'tester' && !u.isTester) return false;
@@ -4445,10 +4445,18 @@ var Admin = {
       var initial = (u.username || '?').charAt(0).toUpperCase();
       var prem = u.isPremium && Date.now() < (u.premiumExpire || 0);
       var online = Presence.isOnline(u.userId);
+      var premiumUntil = prem ? new Date(u.premiumExpire).toLocaleString() : '';
+      var userFlags = [];
+      if (u.foundingMember) userFlags.push('🏅 Основатель' + (u.foundingNumber ? ' #' + u.foundingNumber : ''));
+      if (u.isTester) userFlags.push('🧪 Тестировщик');
+      if (u.blocked) userFlags.push('🚫 Заблокирован');
+      if (prem) userFlags.push('👑 Premium до ' + premiumUntil);
       return '<div class="admin-user">' +
         '<div class="avatar" style="background:' + (prem ? 'linear-gradient(135deg,#fbbf24,#f59e0b)' : 'var(--primary-grad)') + '">' + initial + '</div>' +
         '<div class="admin-user-info"><div class="admin-user-name">@' + escapeHTML(u.username || 'user') + (prem ? ' 👑' : '') + (u.isTester ? ' 🧪' : '') + (online ? ' 🟢' : '') + (u.blocked ? ' 🚫' : '') + '</div>' +
-        '<div class="admin-user-mail">' + escapeHTML(u.email || '') + '</div></div>' +
+        '<div class="admin-user-mail">' + escapeHTML(u.email || '') + '</div>' +
+        '<div class="admin-user-mail" title="Полный ID пользователя">ID: ' + escapeHTML(u.userId || '') + '</div>' +
+        (userFlags.length ? '<div class="admin-user-mail">' + escapeHTML(userFlags.join(' · ')) + '</div>' : '') + '</div>' +
         '<div class="admin-user-actions">' +
         '<button onclick="Admin.setPremium(\'' + u.userId + '\',true)">👑 +</button>' +
         '<button onclick="Admin.setPremium(\'' + u.userId + '\',false)">👑 −</button>' +
