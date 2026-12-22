@@ -1554,6 +1554,62 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
+
+/* Relay 10.0 Cosmic Admin Center refresh */
+#screenAdmin { background: radial-gradient(ellipse at 78% 0%,rgba(124,58,237,.16),transparent 38%),linear-gradient(160deg,#0b0a16,#080811 70%); }
+#screenAdmin .admin-topbar { border-bottom:1px solid rgba(167,139,250,.16); background:rgba(12,10,24,.82); backdrop-filter:blur(18px); }
+#screenAdmin .admin-topbar h1 { font-size:15px; font-weight:800; letter-spacing:.2px; }
+#screenAdmin .admin-dashboard { gap:22px; max-width:1120px; padding-top:24px; }
+.admin-welcome { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; min-height:150px; padding:26px 28px; border:1px solid rgba(167,139,250,.25); border-radius:25px; background:linear-gradient(115deg,rgba(109,40,217,.30),rgba(67,56,202,.15) 55%,rgba(255,255,255,.035)); box-shadow:0 20px 60px rgba(37,18,80,.22),inset 0 1px rgba(255,255,255,.08); }
+.admin-welcome:after { content:""; position:absolute; width:240px;height:240px;right:70px;top:-150px;border-radius:50%;background:rgba(168,85,247,.22);filter:blur(35px); }
+.admin-welcome-copy,.admin-shield { position:relative;z-index:1; }
+.admin-eyebrow,.admin-kicker { color:#b9a2ff;font-size:9px;font-weight:900;letter-spacing:1.6px; }
+.admin-eyebrow { display:flex;align-items:center;gap:8px; }
+.admin-live-dot { display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px rgba(52,211,153,.8); }
+.admin-welcome h2 { margin:12px 0 6px;font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.8px; }
+.admin-welcome p { margin:0;color:#aaa5bd;font-size:12px; }
+.admin-shield { width:68px;height:68px;display:grid;place-items:center;border-radius:22px;font-size:34px;color:#e9ddff;background:linear-gradient(145deg,rgba(192,132,252,.24),rgba(99,102,241,.12));border:1px solid rgba(216,180,254,.3);box-shadow:0 12px 32px rgba(0,0,0,.2); }
+.admin-section { display:flex;flex-direction:column;gap:13px; }
+.admin-section-head { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.admin-section-head h3 { margin:4px 0 0;font-size:17px;font-weight:800;letter-spacing:-.3px; }
+.admin-section-icon { width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(167,139,250,.18);border-radius:12px;color:#c4b5fd;background:rgba(139,92,246,.09); }
+.admin-count-label { color:var(--text-muted);font-size:11px; }
+#screenAdmin .admin-stats { grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+#screenAdmin .admin-stat { position:relative;text-align:left;padding:18px 18px 16px;border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(167,139,250,.17);box-shadow:0 12px 30px rgba(0,0,0,.15); }
+#screenAdmin .admin-stat:before { content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(#a78bfa,#6366f1); }
+#screenAdmin .admin-stat-value { font-size:28px;line-height:1.1;font-weight:850;letter-spacing:-1px; }
+#screenAdmin .admin-stat-label { margin-top:8px;font-size:11px;color:#aaa5bd; }
+#screenAdmin .admin-search { width:100%;height:46px;padding:0 16px;border-radius:14px;border:1px solid rgba(167,139,250,.17);background:rgba(255,255,255,.045); }
+.admin-filter-row { display:flex;gap:8px;flex-wrap:wrap; }
+.admin-filter { border:1px solid rgba(167,139,250,.16);background:rgba(255,255,255,.035);color:var(--text-muted);padding:9px 14px;border-radius:12px;font:600 11px inherit;cursor:pointer;transition:.18s; }
+.admin-filter.active,.admin-filter:focus { color:#fff;border-color:rgba(167,139,250,.5);background:linear-gradient(120deg,rgba(124,58,237,.3),rgba(99,102,241,.2)); }
+#screenAdmin .admin-user-list { overflow:hidden;border-radius:19px;border:1px solid rgba(167,139,250,.16);background:rgba(255,255,255,.025); }
+#screenAdmin .admin-user { padding:15px 17px;gap:13px;border-bottom-color:rgba(167,139,250,.10); }
+#screenAdmin .admin-user .avatar { flex:0 0 40px;border:1px solid rgba(255,255,255,.14);box-shadow:0 5px 16px rgba(0,0,0,.18); }
+#screenAdmin .admin-user-name { font-size:12.5px; }
+#screenAdmin .admin-user-mail { margin-top:4px;font-size:10.5px; }
+#screenAdmin .admin-user-actions button { min-width:34px;padding:7px 9px;border-radius:10px;background:rgba(139,92,246,.08);border-color:rgba(167,139,250,.17);color:#d8ccff; }
+#screenAdmin .admin-user-actions button.block { color:#fca5a5;border-color:rgba(248,113,113,.25);background:rgba(239,68,68,.07); }
+#screenAdmin .admin-messages-card { padding:18px;border-radius:17px;color:var(--text-muted);font-size:12px;border:1px solid rgba(167,139,250,.14);background:rgba(255,255,255,.025); }
+#screenAdmin .admin-refresh-btn { border:1px solid rgba(167,139,250,.22);background:rgba(139,92,246,.10);color:#d8ccff;border-radius:11px;padding:9px 13px;font:700 11px inherit;cursor:pointer;white-space:nowrap; }
+#screenAdmin .admin-message-list { display:flex;flex-direction:column;gap:10px; }
+#screenAdmin .admin-message { display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:start;padding:13px;border:1px solid rgba(167,139,250,.12);border-radius:15px;background:linear-gradient(135deg,rgba(139,92,246,.065),rgba(255,255,255,.018)); }
+#screenAdmin .admin-message-avatar { width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-size:14px;font-weight:800; }
+#screenAdmin .admin-message-main { min-width:0; }
+#screenAdmin .admin-message-top { display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px; }
+#screenAdmin .admin-message-author { color:var(--text);font-size:12px;font-weight:800; }
+#screenAdmin .admin-message-time { color:var(--text-muted);font-size:10px; }
+#screenAdmin .admin-message-text { color:var(--text);font-size:12px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap; }
+#screenAdmin .admin-message-meta { display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;color:var(--text-muted);font-size:9px; }
+#screenAdmin .admin-message-meta span { padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.045); }
+#screenAdmin .admin-message-delete { border:1px solid rgba(248,113,113,.24);background:rgba(239,68,68,.08);color:#fca5a5;border-radius:10px;padding:8px 10px;font:700 10px inherit;cursor:pointer; }
+#screenAdmin .admin-message-empty { padding:24px 12px;text-align:center;color:var(--text-muted);font-size:12px; }
+@media(max-width:520px) { #screenAdmin .admin-message { grid-template-columns:34px minmax(0,1fr); } #screenAdmin .admin-message-avatar { width:32px;height:32px; } #screenAdmin .admin-message-delete { grid-column:2;justify-self:start; } #screenAdmin .admin-refresh-btn { padding:8px 10px; } }
+.admin-loading { padding:18px;color:var(--text-muted);font-size:12px; }
+.admin-footer { display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 2px 4px;color:var(--text-muted);font-size:10px; }
+.admin-footer button { margin-left:auto;border:0;background:transparent;color:#c4b5fd;font:600 10px inherit;cursor:pointer; }
+@media(max-width:700px) { #screenAdmin .admin-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-welcome { min-height:130px;padding:21px 19px; } .admin-shield { width:52px;height:52px;font-size:26px;border-radius:17px; } #screenAdmin .admin-user { align-items:flex-start; } #screenAdmin .admin-user-actions { width:100%;padding-left:53px; } .admin-filter { flex:1 1 auto;text-align:center;padding:9px 10px; } }
+
 </style>
 </head>
 <body data-theme="dark">
@@ -1720,28 +1776,41 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
     </div>
   </div>
   <div class="screen hidden" id="screenAdmin">
-    <div class="header">
-      <button class="icon-btn" onclick="UI.show('screenSettings')">←</button>
-      <h1>Админ-панель</h1>
-      <div style="width:44px;"></div>
+    <div class="header admin-topbar">
+      <button class="icon-btn" onclick="UI.show('screenSettings')" aria-label="Назад">←</button>
+      <h1>Relay Control Center</h1>
+      <button class="icon-btn" onclick="Admin.load()" aria-label="Обновить панель">↻</button>
     </div>
-    <div class="settings-scroll">
-      <button class="btn" onclick="PullToRefresh.refresh()">🔄 Обновить приложение</button>
-      <div class="settings-section-title">Статистика</div>
-      <div class="admin-stats" id="adminStats"></div>
-      <div class="settings-section-title">Поиск</div>
-      <input class="search-input" id="adminSearch" placeholder="Поиск по username или email..." oninput="Admin.filter(this.value)">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn small secondary" onclick="Admin.setFilter('all')">Все</button>
-        <button class="btn small secondary" onclick="Admin.setFilter('premium')">👑 Premium</button>
-        <button class="btn small secondary" onclick="Admin.setFilter('blocked')">🚫 Заблокированные</button>
-        <button class="btn small secondary" onclick="Admin.setFilter('tester')">🧪 Тестеры</button>
-      </div>
-      <div class="settings-section-title">Пользователи</div>
-      <div class="settings-card" id="adminUsers"></div>
-      <div class="settings-section-title">Последние сообщения</div>
-      <div class="settings-card" id="adminMessages"></div>
-      <button class="btn secondary small" style="margin-top:12px;" onclick="Admin.load()">🔄 Обновить</button>
+    <div class="settings-scroll admin-dashboard">
+      <section class="admin-welcome">
+        <div class="admin-welcome-copy">
+          <div class="admin-eyebrow"><span class="admin-live-dot"></span> SECURE ADMIN WORKSPACE</div>
+          <h2>Управление Relay</h2>
+          <p>Пользователи, роли и состояние платформы — в одном месте.</p>
+        </div>
+        <div class="admin-shield" aria-hidden="true">✦</div>
+      </section>
+      <section class="admin-section">
+        <div class="admin-section-head"><div><span class="admin-kicker">OVERVIEW</span><h3>Статистика платформы</h3></div><span class="admin-section-icon">◈</span></div>
+        <div class="admin-stats" id="adminStats"><div class="admin-loading">Загрузка статистики…</div></div>
+      </section>
+      <section class="admin-section">
+        <div class="admin-section-head"><div><span class="admin-kicker">DIRECTORY</span><h3>Пользователи</h3></div><span class="admin-count-label">Управление аккаунтами</span></div>
+        <input class="search-input admin-search" id="adminSearch" placeholder="⌕  Поиск по username или email…" oninput="Admin.filter(this.value)">
+        <div class="admin-filter-row">
+          <button class="admin-filter active" onclick="Admin.setFilter('all')">Все</button>
+          <button class="admin-filter" onclick="Admin.setFilter('premium')">♛ Premium</button>
+          <button class="admin-filter" onclick="Admin.setFilter('tester')">✧ Тестеры</button>
+          <button class="admin-filter" onclick="Admin.setFilter('blocked')">Заблокированные</button>
+        </div>
+        <div class="settings-card admin-user-list" id="adminUsers"><div class="admin-loading">Загружаем список…</div></div>
+      </section>
+      <section class="admin-section">
+        <div class="admin-section-head"><div><span class="admin-kicker">MODERATION · LIVE</span><h3>Последние сообщения</h3><div class="admin-count-label" id="adminMessageCount">Последние 30 сообщений</div></div><button class="admin-refresh-btn" onclick="Admin.loadMessages()" title="Обновить сообщения">↻ Обновить</button></div>
+        <input class="search-input admin-search" id="adminMessageSearch" placeholder="⌕  Поиск по тексту, автору или ID чата…" oninput="Admin.filterMessages(this.value)">
+        <div class="settings-card admin-messages-card" id="adminMessages"><div class="admin-loading">Загрузка сообщений…</div></div>
+      </section>
+      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
     </div>
   </div>
   <div class="modal-overlay" id="modalAbout" onclick="if(event.target===this)Settings.hideAbout()">
@@ -3722,7 +3791,7 @@ var Settings = {
 };
 
 var Admin = {
-  _adminUsers: [], _adminFilter: 'all', _adminQuery: '',
+  _adminUsers: [], _adminMessages: [], _adminFilter: 'all', _adminQuery: '', _adminMessageQuery: '',
   _adminCall: async function(action, payload) {
     const functions = new Functions(client);
     const execution = await functions.createExecution({
@@ -3747,7 +3816,7 @@ var Admin = {
   },
   isAdmin: function() { return !!AppState.user; },
   filter: function(val) { Admin._adminQuery = (val || '').toLowerCase(); Admin.renderUsers(); },
-  setFilter: function(f) { Admin._adminFilter = f; Admin.renderUsers(); },
+  setFilter: function(f) { Admin._adminFilter = f; document.querySelectorAll('.admin-filter').forEach(function(b){ b.classList.toggle('active', (f === 'all' && b.textContent.trim() === 'Все') || (f === 'premium' && b.textContent.indexOf('Premium') !== -1) || (f === 'tester' && b.textContent.indexOf('Тестеры') !== -1) || (f === 'blocked' && b.textContent.indexOf('Заблокированные') !== -1)); }); Admin.renderUsers(); },
   renderUsers: function() {
     var usersEl = document.getElementById('adminUsers');
     var rows = Admin._adminUsers || [], q = Admin._adminQuery, f = Admin._adminFilter;
@@ -3784,17 +3853,78 @@ var Admin = {
       const data = await Admin._adminCall('adminOverview');
       const c = data.counts || {};
       statsEl.innerHTML =
-        '<div class="admin-stat"><div class="admin-stat-value">' + (c.usersTotal || 0) + '</div><div class="admin-stat-label">Пользователей</div></div>' +
-        '<div class="admin-stat"><div class="admin-stat-value">' + (c.premiumTotal || 0) + '</div><div class="admin-stat-label">Premium</div></div>' +
-        '<div class="admin-stat"><div class="admin-stat-value">' + (c.testersTotal || 0) + '</div><div class="admin-stat-label">Тестеров</div></div>' +
+        '<div class="admin-stat"><div class="admin-stat-value">' + (c.usersTotal || 0) + '</div><div class="admin-stat-label">Всего пользователей</div></div>' +
+        '<div class="admin-stat"><div class="admin-stat-value">' + (c.premiumTotal || 0) + '</div><div class="admin-stat-label">Premium-подписки</div></div>' +
+        '<div class="admin-stat"><div class="admin-stat-value">' + (c.testersTotal || 0) + '</div><div class="admin-stat-label">Команда тестирования</div></div>' +
         '<div class="admin-stat"><div class="admin-stat-value">' + (c.blockedTotal || 0) + '</div><div class="admin-stat-label">Заблокировано</div></div>';
       Admin._adminUsers = data.users || []; Admin.renderUsers();
-      if (msgEl) msgEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Последние сообщения пока не подключены к серверной админ-функции.</div>';
+      await Admin.loadMessages();
     } catch (e) {
       statsEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       if (msgEl) msgEl.innerHTML = '';
       console.error('Relay Admin Center:', e);
+    }
+  },
+  filterMessages: function(value) {
+    Admin._adminMessageQuery = (value || '').toLowerCase().trim();
+    Admin.renderMessages();
+  },
+  loadMessages: async function() {
+    var box = document.getElementById('adminMessages');
+    var count = document.getElementById('adminMessageCount');
+    if (!box) return;
+    box.innerHTML = '<div class="admin-loading">Загружаем последние сообщения…</div>';
+    try {
+      var result = await Admin._adminCall('adminListMessages');
+      Admin._adminMessages = result.messages || [];
+      if (count) count.textContent = 'Загружено: ' + Admin._adminMessages.length + ' · максимум 30';
+      Admin.renderMessages();
+    } catch (e) {
+      box.innerHTML = '<div class="admin-message-empty">Не удалось загрузить сообщения.<br>' + escapeHTML(e.message) + '</div>';
+      if (count) count.textContent = 'Ошибка загрузки';
+      console.error('Relay message moderation:', e);
+    }
+  },
+  renderMessages: function() {
+    var box = document.getElementById('adminMessages');
+    if (!box) return;
+    var q = Admin._adminMessageQuery || '';
+    var rows = (Admin._adminMessages || []).filter(function(m) {
+      var haystack = [m.text, m.senderUsername, m.senderId, m.chatId, m.fileName, m.id].join(' ').toLowerCase();
+      return !q || haystack.indexOf(q) !== -1;
+    });
+    if (!rows.length) {
+      box.innerHTML = '<div class="admin-message-empty">' + (q ? 'По запросу ничего не найдено.' : 'Сообщений пока нет.') + '</div>';
+      return;
+    }
+    box.innerHTML = '<div class="admin-message-list">' + rows.map(function(m) {
+      var id = String(m.id || '').replace(/[^A-Za-z0-9._-]/g, '');
+      var author = m.senderUsername ? '@' + m.senderUsername : (m.senderId || 'Неизвестный автор');
+      var content = m.text ? String(m.text) : (m.fileName ? '📎 Файл: ' + m.fileName : 'Сообщение без текста');
+      var date = m.createdAt ? new Date(m.createdAt).toLocaleString() : 'Дата неизвестна';
+      var chat = m.chatId || 'не указан';
+      return '<article class="admin-message">' +
+        '<div class="admin-message-avatar">' + escapeHTML((m.senderUsername || m.senderId || '?').charAt(0).toUpperCase()) + '</div>' +
+        '<div class="admin-message-main"><div class="admin-message-top"><span class="admin-message-author">' + escapeHTML(author) + '</span><span class="admin-message-time">' + escapeHTML(date) + '</span></div>' +
+        '<div class="admin-message-text">' + escapeHTML(content) + '</div>' +
+        '<div class="admin-message-meta"><span>Чат: ' + escapeHTML(chat) + '</span><span>ID: ' + escapeHTML(id || '—') + '</span></div></div>' +
+        '<button class="admin-message-delete" onclick="Admin.deleteMessage(\'' + id + '\')" ' + (!id ? 'disabled' : '') + '>Удалить</button>' +
+        '</article>';
+    }).join('') + '</div>';
+  },
+  deleteMessage: async function(messageId) {
+    if (!messageId) return;
+    if (!confirm('Удалить это сообщение без возможности восстановления?')) return;
+    try {
+      await Admin._adminCall('adminDeleteMessage', { messageId: messageId });
+      Admin._adminMessages = (Admin._adminMessages || []).filter(function(m) { return String(m.id) !== String(messageId); });
+      var count = document.getElementById('adminMessageCount');
+      if (count) count.textContent = 'Загружено: ' + Admin._adminMessages.length + ' · максимум 30';
+      Admin.renderMessages();
+      toast('Сообщение удалено', 'success');
+    } catch (e) {
+      toast(e.message || 'Не удалось удалить сообщение', 'err');
     }
   },
   setPremium: async function(userId, enabled) {
