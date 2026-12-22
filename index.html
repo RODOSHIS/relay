@@ -2132,6 +2132,37 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .call-overlay.video-active .call-identity .call-duration{margin-left:auto}
 @media(max-width:520px){.call-overlay.video-active .call-identity{gap:8px}.call-overlay.video-active .call-identity .call-duration{margin-left:auto}.call-video-hint{display:none}}
 
+
+
+/* Relay 10.0 — Cosmic visual foundation */
+:root{--relay-violet:#8b5cf6;--relay-blue:#38bdf8;--relay-pink:#d946ef;--relay-glow:0 0 34px rgba(139,92,246,.18)}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(91,33,182,.18),transparent 34%),radial-gradient(ellipse at 88% 82%,rgba(29,78,216,.14),transparent 38%),#05050b}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.34;background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9) 50%,transparent 100%),radial-gradient(1px 1px at 72% 28%,rgba(196,181,253,.8) 50%,transparent 100%),radial-gradient(1px 1px at 42% 76%,rgba(125,211,252,.75) 50%,transparent 100%),radial-gradient(2px 2px at 88% 62%,rgba(255,255,255,.65) 50%,transparent 100%);background-size:190px 190px,260px 260px,310px 310px,390px 390px}
+.app{isolation:isolate;background:linear-gradient(155deg,rgba(13,11,27,.98),rgba(5,7,17,.99) 58%,rgba(10,8,24,.98))}
+.screen{background:linear-gradient(160deg,rgba(13,11,27,.985),rgba(6,7,17,.99) 65%,rgba(10,8,24,.99))}
+.header{background:linear-gradient(110deg,rgba(12,10,26,.92),rgba(8,10,22,.86));border-bottom-color:rgba(167,139,250,.13);box-shadow:0 10px 32px rgba(0,0,0,.12)}
+.header h1{letter-spacing:-.7px;text-shadow:0 0 22px rgba(167,139,250,.12)}
+.logo{position:relative;border:1px solid rgba(221,214,254,.35);background:radial-gradient(circle at 30% 20%,#c4b5fd 0,#8b5cf6 32%,#4f46e5 68%,#172554 100%);box-shadow:0 0 0 7px rgba(139,92,246,.07),0 22px 65px rgba(99,102,241,.42),inset 0 2px 0 rgba(255,255,255,.42);font-size:68px;font-weight:900;font-style:italic;letter-spacing:-8px;padding-right:8px;text-shadow:0 3px 0 rgba(30,27,75,.35),0 0 24px rgba(255,255,255,.45)}
+.logo::before{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.18);border-radius:27px;pointer-events:none}
+.auth-kicker{color:#c4b5fd;letter-spacing:.18em}.auth-kicker-dot{box-shadow:0 0 12px #a78bfa}
+.icon-btn{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(139,92,246,.055));border-color:rgba(196,181,253,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.055);transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.icon-btn:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.45);box-shadow:0 8px 22px rgba(91,33,182,.16)}
+.chat-item{border:1px solid transparent;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+.chat-item:hover{background:linear-gradient(100deg,rgba(139,92,246,.10),rgba(56,189,248,.035));border-color:rgba(167,139,250,.12);box-shadow:0 8px 26px rgba(0,0,0,.12)}
+.avatar{box-shadow:0 5px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.22)}
+.search-input,.input-group,.settings-card,.premium-card,.modal-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 12px 35px rgba(0,0,0,.12)}
+.search-input:focus,.input-group:focus-within{border-color:rgba(167,139,250,.52)!important;box-shadow:0 0 0 4px rgba(139,92,246,.10),0 12px 30px rgba(0,0,0,.14)}
+.settings-card{border-color:rgba(196,181,253,.14);background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(139,92,246,.025))}
+.setting-row:hover{background:rgba(139,92,246,.065)}
+.premium-card{border-color:rgba(196,181,253,.28);background:radial-gradient(ellipse at 90% 10%,rgba(56,189,248,.19),transparent 42%),linear-gradient(125deg,#211344,#111a3d 58%,#101b34)}
+.premium-title{text-shadow:0 0 18px rgba(196,181,253,.28)}
+.btn{background:linear-gradient(115deg,#6d5dfc,#9b5de5 52%,#4778ee);box-shadow:0 12px 32px rgba(109,93,252,.28),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn:hover{box-shadow:0 16px 38px rgba(109,93,252,.38),inset 0 1px 0 rgba(255,255,255,.28)}
+.chat-tab{transition:background .2s,border-color .2s,color .2s,transform .2s}
+.chat-tab:active,.icon-btn:active{transform:scale(.96)}
+.toast{backdrop-filter:blur(18px);border:1px solid rgba(196,181,253,.18);box-shadow:0 16px 42px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){.logo{animation:none!important}.icon-btn,.chat-item,.chat-tab,.btn{transition:none!important}}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -2139,7 +2170,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   <div class="screen active" id="screenAuth">
     <div class="content">
       <div class="auth-kicker"><span class="auth-kicker-dot"></span> RELAY 10.0 · PRIVATE MESSENGER</div>
-      <div class="logo">💬</div>
+      <div class="logo" aria-label="Relay">R</div>
       <h1 class="title">Relay</h1>
       <p class="subtitle" id="authSubtitle">Ваше пространство для общения</p>
       <div class="auth-tabs">
