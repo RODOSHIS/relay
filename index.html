@@ -355,6 +355,11 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
   .premium-cta:hover { filter: brightness(1.08); }
   .setting-row, .chat-item, .icon-btn, .btn, .theme-tile, .msg-actions button, .reaction-chip, .premium-cta { cursor: pointer; }
 }
+
+.admin-message-row{padding:13px 14px;border-bottom:1px solid var(--border)}.admin-message-row:last-child{border-bottom:0}.admin-message-meta,.admin-message-foot{display:flex;justify-content:space-between;gap:12px;align-items:center}.admin-message-meta{font-size:12px}.admin-message-meta span,.admin-message-foot span{color:var(--text-muted);font-size:11px}.admin-message-text{font-size:13px;line-height:1.45;margin:9px 0;overflow-wrap:anywhere;color:var(--text)}.admin-delete-message{border:1px solid rgba(248,113,113,.3);background:rgba(248,113,113,.1);color:#fca5a5;border-radius:9px;padding:6px 10px;font:inherit;font-size:11px;cursor:pointer}
+.tester-dashboard{padding:18px 20px 34px;max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box}.tester-welcome{margin-bottom:18px}.tester-nav{display:flex;gap:8px;overflow-x:auto;padding:4px 1px 14px;scrollbar-width:none}.tester-nav::-webkit-scrollbar{display:none}.tester-tab{white-space:nowrap;border:1px solid var(--border);background:rgba(255,255,255,.035);color:var(--text-muted);border-radius:12px;padding:10px 14px;font:inherit;font-size:12px;cursor:pointer}.tester-tab.active{background:rgba(157,129,255,.16);border-color:rgba(167,139,250,.42);color:var(--text)}.tester-pane{display:block}.tester-pane.hidden{display:none}.tester-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.tester-stat{border:1px solid var(--border);border-radius:16px;background:rgba(255,255,255,.035);padding:16px;display:flex;flex-direction:column;gap:5px}.tester-stat b{font-size:23px;color:var(--text)}.tester-stat span,.tester-note{font-size:12px;color:var(--text-muted)}.tester-card{padding:18px;margin-bottom:14px}.tester-card h3{margin:0 0 8px;font-size:17px}.tester-card p{color:var(--text-muted);font-size:13px;line-height:1.5}.tester-label{display:block;margin:14px 0 6px;font-size:12px;color:var(--text-muted)}.tester-textarea{min-height:88px;resize:vertical;padding:12px!important}.tester-check{display:flex;gap:10px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--border);font-size:13px}.tester-check input{accent-color:#a78bfa;margin-top:3px}.tester-profile-line{display:flex;gap:13px;align-items:center;margin:15px 0}.tester-lab-badge{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.32);font-size:23px}.tester-profile-line p{margin:3px 0}.tester-draft{padding:12px;margin-top:10px;border:1px solid var(--border);border-radius:12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.premium-message-effects .msg-row{animation:premiumMsgIn .42s cubic-bezier(.16,1,.3,1)}@keyframes premiumMsgIn{from{opacity:0;transform:translateY(9px) scale(.985);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}.premium-profile-glow #profileAvatar,.premium-profile-glow #profileViewAvatar{box-shadow:0 0 0 2px rgba(167,139,250,.65),0 0 22px rgba(139,92,246,.35)}
+@media(max-width:600px){.tester-dashboard{padding:12px}.tester-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.tester-stat{padding:11px 9px}.tester-stat b{font-size:19px}.tester-stat span{font-size:10px}}
+
 #devConsole { position: absolute; bottom: 0; left: 0; right: 0; background: #000; color: #0f0; font-family: ui-monospace, 'JetBrains Mono', monospace; height: 240px; display: none; flex-direction: column; z-index: 300; border-top: 1px solid #0f0; box-shadow: 0 -8px 32px rgba(0,255,0,0.15); }
 #devConsole.show { display: flex; }
 .dev-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #0a0a0a; border-bottom: 1px solid #1a3a1a; font-size: 12px; color: #0f0; font-weight: 700; letter-spacing: 0.5px; }
@@ -2042,6 +2047,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       <div class="settings-card">
         <div class="setting-row" onclick="Accent.pick()"><div class="setting-icon">🎨</div><div class="setting-info"><span class="setting-title">Кастомный акцент 👑</span><span class="setting-desc">Свой цвет кнопок и акцентов</span></div><div class="accent-preview" id="accentPreview"></div></div>
         <div class="setting-row" onclick="Premium.toggleChatBg()"><div class="setting-icon">✨</div><div class="setting-info"><span class="setting-title">Анимированный фон чата 👑</span><span class="setting-desc">Живой градиент в сообщениях</span></div><div class="toggle" id="toggleChatBg"></div></div>
+        <div class="setting-row" onclick="Premium.chooseChatWallpaper()"><div class="setting-icon">🌌</div><div class="setting-info"><span class="setting-title">Обои чата 👑</span><span class="setting-desc" id="chatWallpaperDesc">Выбрать оформление переписки</span></div><span class="setting-arrow">›</span></div>
+        <div class="setting-row" onclick="Premium.toggleMessageEffects()"><div class="setting-icon">💫</div><div class="setting-info"><span class="setting-title">Эффекты сообщений 👑</span><span class="setting-desc">Плавное появление и свечение</span></div><div class="toggle" id="toggleMessageEffects"></div></div>
+        <div class="setting-row" onclick="Premium.toggleProfileGlow()"><div class="setting-icon">💎</div><div class="setting-info"><span class="setting-title">Сияние профиля 👑</span><span class="setting-desc">Премиальная рамка аватара</span></div><div class="toggle" id="toggleProfileGlow"></div></div>
       </div>
       <div class="settings-section-title">Устройство</div>
       <div class="settings-card">
@@ -2062,7 +2070,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         <div class="setting-row" onclick="UI.show('screenChats')"><div class="setting-icon">💬</div><div class="setting-info"><span class="setting-title">Чаты</span><span class="setting-desc">Все диалоги</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 10.0.0</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()"><div class="setting-icon">🛡️</div><div class="setting-info"><span class="setting-title">Админ-панель</span><span class="setting-desc">Управление пользователями и сообщениями</span></div><span class="setting-arrow">›</span></div>
-        <div class="setting-row" id="devConsoleRow" style="display:none;" onclick="DevConsole.open()"><div class="setting-icon">🛠️</div><div class="setting-info"><span class="setting-title" id="devConsoleTitle">Консоль</span><span class="setting-desc" id="devConsoleDesc"></span></div><span class="setting-arrow">›</span></div>
+        <div class="setting-row" id="devConsoleRow" style="display:none;" onclick="DevConsole.getRole()==='tester'?TesterConsole.open():DevConsole.open()"><div class="setting-icon">🛠️</div><div class="setting-info"><span class="setting-title" id="devConsoleTitle">Консоль</span><span class="setting-desc" id="devConsoleDesc"></span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row setting-row-danger" onclick="Auth.logout()"><div class="setting-icon">🚪</div><div class="setting-info"><span class="setting-title" style="color:var(--danger);">Выйти</span><span class="setting-desc">Завершить сессию</span></div></div>
       </div>
     </div>
@@ -2099,9 +2107,35 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       </section>
       <section class="admin-section">
         <div class="admin-section-head"><div><span class="admin-kicker">MODERATION</span><h3>Последние сообщения</h3></div><span class="admin-section-icon">⌁</span></div>
-        <div class="settings-card admin-messages-card" id="adminMessages">Сообщения пока не подключены к серверной админ-функции.</div>
+        <input class="search-input admin-search" id="adminMessageSearch" placeholder="⌕  Поиск по тексту, автору или ID чата…" oninput="Admin.filterMessages(this.value)">
+        <div class="settings-card admin-messages-card" id="adminMessages"><div class="admin-loading">Загружаем сообщения…</div></div>
       </section>
       <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
+    </div>
+  </div>
+  <div class="screen hidden" id="screenTester">
+    <div class="header admin-topbar">
+      <button class="icon-btn" onclick="UI.show('screenSettings')" aria-label="Назад">←</button>
+      <h1>Relay Tester Console</h1>
+      <button class="icon-btn" onclick="TesterConsole.refresh()" aria-label="Обновить">↻</button>
+    </div>
+    <div class="settings-scroll tester-dashboard">
+      <section class="admin-welcome tester-welcome">
+        <div class="admin-welcome-copy"><div class="admin-eyebrow"><span class="admin-live-dot"></span> TESTER WORKSPACE</div><h2>Привет, тестировщик 🧪</h2><p>Проверяй Relay, фиксируй проблемы и помогай делать приложение лучше.</p></div><div class="admin-shield">🧪</div>
+      </section>
+      <div class="tester-nav" id="testerNav">
+        <button class="tester-tab active" onclick="TesterConsole.tab('home',this)">Главная</button><button class="tester-tab" onclick="TesterConsole.tab('tests',this)">Тестирование</button><button class="tester-tab" onclick="TesterConsole.tab('errors',this)">Ошибки</button><button class="tester-tab" onclick="TesterConsole.tab('ideas',this)">Предложения</button><button class="tester-tab" onclick="TesterConsole.tab('profile',this)">Профиль</button><button class="tester-tab" onclick="TesterConsole.tab('history',this)">История тестов</button>
+      </div>
+      <section class="tester-pane" id="testerPaneHome">
+        <div class="tester-stats"><div class="tester-stat"><b id="testerDoneCount">0</b><span>Проверок выполнено</span></div><div class="tester-stat"><b id="testerIssueCount">0</b><span>Черновиков ошибок</span></div><div class="tester-stat"><b>🧪</b><span>Статус тестера</span></div></div>
+        <div class="settings-card tester-card"><h3>Текущая миссия</h3><p>Проверь основные сценарии Relay и отметь результат во вкладке «Тестирование».</p><button class="premium-cta" onclick="TesterConsole.tab('tests')">Начать проверку →</button></div>
+      </section>
+      <section class="tester-pane hidden" id="testerPaneTests"><div class="settings-card tester-card"><h3>Чек-лист проверки</h3><p class="tester-note">Отметки сохраняются на этом устройстве.</p><div id="testerChecklist"></div></div></section>
+      <section class="tester-pane hidden" id="testerPaneErrors"><div class="settings-card tester-card"><h3>Сообщить об ошибке</h3><label class="tester-label">Краткое название</label><input id="testerBugTitle" class="search-input" placeholder="Например: не отправляется сообщение"><label class="tester-label">Где возникла ошибка?</label><select id="testerBugArea" class="search-input"><option>Чаты и сообщения</option><option>Файлы</option><option>Звонки и видеосвязь</option><option>Уведомления</option><option>Профиль</option><option>Вход и регистрация</option><option>Другое</option></select><label class="tester-label">Шаги воспроизведения</label><textarea id="testerBugSteps" class="search-input tester-textarea" placeholder="1. Открыл чат…&#10;2. Нажал…"></textarea><label class="tester-label">Что произошло?</label><textarea id="testerBugActual" class="search-input tester-textarea" placeholder="Опиши фактический результат"></textarea><button class="premium-cta" onclick="TesterConsole.saveBugDraft()">Сохранить черновик</button><p class="tester-note">Черновик пока хранится локально. Отправка на сервер будет включена после настройки таблицы отчётов Appwrite.</p><div id="testerBugDrafts"></div></div></section>
+      <section class="tester-pane hidden" id="testerPaneIdeas"><div class="settings-card tester-card"><h3>Предложить улучшение</h3><textarea id="testerIdeaText" class="search-input tester-textarea" placeholder="Как сделать Relay удобнее?"></textarea><button class="premium-cta" onclick="TesterConsole.saveIdeaDraft()">Сохранить предложение</button><p class="tester-note">Предложение сохранится как локальный черновик, не будет отправлено разработчику автоматически.</p><div id="testerIdeaDrafts"></div></div></section>
+      <section class="tester-pane hidden" id="testerPaneProfile"><div class="settings-card tester-card"><h3>Профиль тестировщика</h3><div class="tester-profile-line"><span class="tester-lab-badge">🧪 ✓</span><div><b id="testerProfileName">Тестировщик Relay</b><p>Участник команды тестирования</p></div></div><p id="testerProfileStats" class="tester-note">Выполнено проверок: 0</p></div></section>
+      <section class="tester-pane hidden" id="testerPaneHistory"><div class="settings-card tester-card"><h3>История тестов</h3><div id="testerHistoryList" class="tester-note">Пока нет выполненных проверок.</div></div></section>
+      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · Tester workspace</div>
     </div>
   </div>
   <div class="modal-overlay" id="modalAbout" onclick="if(event.target===this)Settings.hideAbout()">
@@ -2711,10 +2745,11 @@ var UI = {
         crown.style.display = 'none'; card.classList.remove('hidden-card');
         desc.innerText = 'Безлимит сообщений, эксклюзивные темы';
       }
+      document.body.classList.toggle('premium-profile-glow',Premium.check()&&Premium.profileGlowOn());
       var statusEl = document.getElementById('profileStatus');
       if (statusEl) statusEl.style.display = (AppState.email === 'maksimharlov2025@gmail.com') ? 'inline-block' : 'none';
       var adminRow = document.getElementById('adminPanelRow');
-      if (adminRow) adminRow.style.display = (AppState.email === 'maksimharlov2025@gmail.com') ? 'flex' : 'none';
+      if (adminRow) adminRow.style.display = (DevConsole.getRole() === 'owner') ? 'flex' : 'none';
       var devRow = document.getElementById('devConsoleRow');
       var role = DevConsole.getRole();
       if (role === 'owner') {
@@ -2732,6 +2767,9 @@ var UI = {
       Accent.load();
       var bgToggle = document.getElementById('toggleChatBg');
       if (bgToggle) bgToggle.classList.toggle('on', Premium.check() && Premium.chatBgOn());
+      var effectsToggle=document.getElementById('toggleMessageEffects'); if(effectsToggle) effectsToggle.classList.toggle('on',Premium.check()&&Premium.messageEffectsOn());
+      var glowToggle=document.getElementById('toggleProfileGlow'); if(glowToggle) glowToggle.classList.toggle('on',Premium.check()&&Premium.profileGlowOn());
+      var wallpaperDesc=document.getElementById('chatWallpaperDesc'); if(wallpaperDesc) wallpaperDesc.textContent='Выбрано: '+(localStorage.getItem('relay_chat_wallpaper')||'cosmic');
       var sd = document.getElementById('soundDesc');
       if (sd) sd.innerText = { ding: 'Динь', pop: 'Поп', bell: 'Колокол', silent: 'Тихий' }[Notif.soundType] || 'Динь';
       var bio = document.getElementById('profileBioDesc');
@@ -3141,12 +3179,31 @@ var Premium = {
     var t = document.getElementById('toggleChatBg');
     if (t) t.classList.toggle('on', !on);
   },
+  chooseChatWallpaper: function() {
+    if (!Premium.check()) { toast('👑 Обои чата доступны в Premium', 'err'); return; }
+    var options = ['cosmic','aurora','nebula','ocean','sunset'];
+    var current = localStorage.getItem('relay_chat_wallpaper') || 'cosmic';
+    var choice = prompt('Выбери обои: cosmic / aurora / nebula / ocean / sunset', current);
+    if (!choice) return;
+    choice = choice.trim().toLowerCase();
+    if (options.indexOf(choice) === -1) { toast('Такого оформления нет в списке', 'err'); return; }
+    localStorage.setItem('relay_chat_wallpaper', choice); Premium.applyChatBg();
+    var desc=document.getElementById('chatWallpaperDesc'); if(desc) desc.textContent='Выбрано: '+choice;
+    toast('Обои чата обновлены','ok');
+  },
+  messageEffectsOn: function(){return localStorage.getItem('relay_message_effects')==='1';},
+  toggleMessageEffects: function(){if(!Premium.check()){toast('👑 Эффекты сообщений — Premium','err');return;}var on=!Premium.messageEffectsOn();localStorage.setItem('relay_message_effects',on?'1':'0');var area=document.getElementById('messagesArea');if(area)area.classList.toggle('premium-message-effects',on);var t=document.getElementById('toggleMessageEffects');if(t)t.classList.toggle('on',on);toast(on?'Эффекты сообщений включены':'Эффекты сообщений выключены','ok');},
+  profileGlowOn: function(){return localStorage.getItem('relay_profile_glow')==='1';},
+  toggleProfileGlow: function(){if(!Premium.check()){toast('👑 Сияние профиля — Premium','err');return;}var on=!Premium.profileGlowOn();localStorage.setItem('relay_profile_glow',on?'1':'0');document.body.classList.toggle('premium-profile-glow',on);var t=document.getElementById('toggleProfileGlow');if(t)t.classList.toggle('on',on);toast(on?'Сияние профиля включено':'Сияние профиля выключено','ok');},
   applyChatBg: function() {
     var area = document.getElementById('messagesArea');
     if (!area) return;
     var on = Premium.check() && Premium.chatBgOn();
-    if (on) area.classList.add('premium-bg');
-    else area.classList.remove('premium-bg');
+    if (on) area.classList.add('premium-bg'); else area.classList.remove('premium-bg');
+    var wallpaper=localStorage.getItem('relay_chat_wallpaper')||'cosmic';
+    var backgrounds={cosmic:'radial-gradient(circle at 20% 20%,rgba(99,102,241,.22),transparent 45%),radial-gradient(circle at 80% 80%,rgba(168,85,247,.22),transparent 45%)',aurora:'radial-gradient(ellipse at 10% 10%,rgba(45,212,191,.2),transparent 48%),radial-gradient(ellipse at 90% 80%,rgba(99,102,241,.22),transparent 48%)',nebula:'radial-gradient(ellipse at 20% 80%,rgba(217,70,239,.22),transparent 48%),radial-gradient(ellipse at 80% 20%,rgba(124,58,237,.25),transparent 48%)',ocean:'radial-gradient(ellipse at 15% 15%,rgba(14,165,233,.22),transparent 48%),radial-gradient(ellipse at 85% 85%,rgba(6,182,212,.18),transparent 48%)',sunset:'radial-gradient(ellipse at 15% 20%,rgba(249,115,22,.2),transparent 48%),radial-gradient(ellipse at 85% 85%,rgba(236,72,153,.2),transparent 48%)'};
+    area.style.backgroundImage=on?backgrounds[wallpaper]:'';
+    area.classList.toggle('premium-message-effects',Premium.check()&&Premium.messageEffectsOn());
   }
 };
 
@@ -4352,13 +4409,45 @@ var Admin = {
         '<div class="admin-stat"><div class="admin-stat-value">' + (c.testersTotal || 0) + '</div><div class="admin-stat-label">Команда тестирования</div></div>' +
         '<div class="admin-stat"><div class="admin-stat-value">' + (c.blockedTotal || 0) + '</div><div class="admin-stat-label">Заблокировано</div></div>';
       Admin._adminUsers = data.users || []; Admin.renderUsers();
-      if (msgEl) msgEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Последние сообщения пока не подключены к серверной админ-функции.</div>';
+      if (msgEl) await Admin.loadMessages();
     } catch (e) {
       statsEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       if (msgEl) msgEl.innerHTML = '';
       console.error('Relay Admin Center:', e);
     }
+  },
+  _adminMessages: [], _adminMessageQuery: '',
+  filterMessages: function(value) { Admin._adminMessageQuery = String(value || '').toLowerCase(); Admin.renderMessages(); },
+  loadMessages: async function() {
+    var el = document.getElementById('adminMessages');
+    if (!el) return;
+    el.innerHTML = '<div class="admin-loading">Загружаем последние сообщения…</div>';
+    try {
+      var data = await Admin._adminCall('adminMessages');
+      Admin._adminMessages = data.messages || [];
+      Admin.renderMessages();
+    } catch (e) { el.innerHTML = '<div style="padding:14px;color:var(--danger);">' + escapeHTML(e.message) + '</div>'; }
+  },
+  renderMessages: function() {
+    var el = document.getElementById('adminMessages'); if (!el) return;
+    var q = Admin._adminMessageQuery;
+    var rows = (Admin._adminMessages || []).filter(function(m) { return !q || (m.text+' '+m.senderUsername+' '+m.chatId+' '+m.id).toLowerCase().includes(q); });
+    if (!rows.length) { el.innerHTML = '<div style="padding:14px;color:var(--text-muted);">Сообщения не найдены.</div>'; return; }
+    el.innerHTML = rows.map(function(m) {
+      var preview = m.text || (m.hasAttachment ? '📎 ' + (m.fileName || 'Вложение') : 'Сообщение без текста');
+      var date = m.createdAt ? new Date(m.createdAt).toLocaleString() : 'Дата неизвестна';
+      return '<article class="admin-message-row"><div class="admin-message-meta"><b>@' + escapeHTML(m.senderUsername || 'unknown') + '</b><span>' + escapeHTML(date) + '</span></div><div class="admin-message-text">' + escapeHTML(preview).slice(0,900) + '</div><div class="admin-message-foot"><span>Чат: ' + escapeHTML(m.chatId || '—') + '</span><button class="admin-delete-message" onclick="Admin.deleteMessage(\'' + String(m.id).replace(/[^a-zA-Z0-9._-]/g,'') + '\')">Удалить</button></div></article>';
+    }).join('');
+  },
+  deleteMessage: async function(messageId) {
+    if (!messageId || !confirm('Удалить это сообщение без возможности восстановления?')) return;
+    try {
+      await Admin._adminCall('adminDeleteMessage', { messageId: messageId });
+      toast('Сообщение удалено', 'ok');
+      Admin._adminMessages = Admin._adminMessages.filter(function(m) { return m.id !== messageId; });
+      Admin.renderMessages();
+    } catch (e) { toast(e.message, 'err'); }
   },
   setPremium: async function(userId, enabled) {
     try { await Admin._adminCall('setPremium', { userId: userId, value: enabled, days: 30 }); toast(enabled ? 'Premium выдан на 30 дней' : 'Premium отключён', 'success'); await Admin.load(); }
@@ -4447,7 +4536,7 @@ var DevConsole = {
     users: 'список пользователей', stats: 'статистика', find: 'найти пользователя',
     givepremiumall: 'премиум всем', revokepremiumall: 'снять премиум у всех',
     clearusers: 'удалить всех кроме владельца', clearmessages: 'удалить все сообщения', clearchats: 'удалить все группы',
-    admin: 'открыть админ-панель', reload: 'перезагрузить чаты', logout: 'выйти',
+    admin: 'открыть админ-панель', messages: 'последние сообщения', deletemessage: 'удалить сообщение по ID', reload: 'перезагрузить чаты', logout: 'выйти',
     online: 'кто онлайн', premium: 'список premium'
   },
   commands: {
@@ -4617,6 +4706,19 @@ var DevConsole = {
       this.log('✅ Удалено ' + n + ' групп', 'ok');
     },
     admin: function() { DevConsole.close(); Admin.load(); },
+    messages: async function() {
+      var result = await Admin._adminCall('adminMessages');
+      var rows = result.messages || [];
+      if (!rows.length) return this.log('Сообщений пока нет', 'warn');
+      this.log('Последние сообщения (' + rows.length + '):', 'info');
+      rows.slice(0,20).forEach(function(m){ DevConsole.log('ID: '+m.id+' | @'+(m.senderUsername||'unknown')+' | '+(m.text|| (m.hasAttachment?'[вложение]':'[пусто]')).slice(0,120), 'ok'); });
+    },
+    deletemessage: async function(args) {
+      if (!args[0]) return this.log('Использование: deletemessage <messageId>', 'warn');
+      if (!confirm('Удалить сообщение '+args[0]+' без возможности восстановления?')) return;
+      await Admin._adminCall('adminDeleteMessage',{messageId:args[0]});
+      this.log('Сообщение удалено: '+args[0],'ok');
+    },
     reload: async function() { this.log('Загрузка чатов...', 'info'); await Chats.load(); this.log('✅ Готово', 'ok'); },
     logout: async function() { this.log('Выход...', 'warn'); await Auth.logout(); this.close(); }
   },
@@ -4625,18 +4727,54 @@ var DevConsole = {
     clear: function() { this.clear(); },
     whoami: function() { DevConsole.commands.whoami.call(this); },
     theme: function(args) { DevConsole.commands.theme.call(this, args); },
-    state: function() { DevConsole.commands.state.call(this); },
-    reload: function() { DevConsole.commands.reload.call(this); },
-    testers: function() { DevConsole.commands.testers.call(this); },
-    stats: function() { DevConsole.commands.stats.call(this); },
-    find: function(args) { DevConsole.commands.find.call(this, args); },
-    users: function() { DevConsole.commands.users.call(this); },
-    online: function() { DevConsole.commands.online.call(this); },
-    premium: function() { DevConsole.commands.premium.call(this); },
-    givepremium: function(args) { DevConsole.commands.givepremium.call(this, args); },
-    revokepremium: function(args) { DevConsole.commands.revokepremium.call(this, args); },
+    reload: async function() { this.log('Обновляю список чатов…', 'info'); await Chats.load(); this.log('Готово', 'ok'); },
     logout: function() { DevConsole.commands.logout.call(this); }
   }
+};
+
+var TesterConsole = {
+  checks: ['Вход и выход из аккаунта','Открытие личного чата','Отправка и получение текста','Ответ на сообщение и реакции','Отправка изображения и файла','Воспроизведение голосового сообщения','Звонок и видеосвязь','Получение уведомлений','Поиск пользователей','Отображение интерфейса на телефоне'],
+  open: function() {
+    if (DevConsole.getRole() !== 'tester') { toast('Нет доступа к Tester Console', 'err'); return; }
+    UI.show('screenTester'); this.render();
+  },
+  tab: function(name, button) {
+    document.querySelectorAll('.tester-pane').forEach(function(p){p.classList.add('hidden');});
+    var pane = document.getElementById('testerPane' + name.charAt(0).toUpperCase() + name.slice(1));
+    if (pane) pane.classList.remove('hidden');
+    document.querySelectorAll('.tester-tab').forEach(function(b){b.classList.toggle('active', button ? b===button : b.textContent.trim()===({home:'Главная',tests:'Тестирование',errors:'Ошибки',ideas:'Предложения',profile:'Профиль',history:'История тестов'}[name]));});
+    if (name === 'home' || name === 'profile' || name === 'history') this.render();
+  },
+  readChecks: function() { try { return JSON.parse(localStorage.getItem('relay_tester_checks') || '{}'); } catch (_) { return {}; } },
+  render: function() {
+    var self=this, checks=this.readChecks(), done=Object.keys(checks).filter(function(k){return checks[k];}).length;
+    var doneEl=document.getElementById('testerDoneCount'); if(doneEl) doneEl.textContent=done;
+    var profileName=document.getElementById('testerProfileName'); if(profileName) profileName.textContent='@'+(AppState.username || 'tester');
+    var profileStats=document.getElementById('testerProfileStats'); if(profileStats) profileStats.textContent='Выполнено проверок: '+done+' из '+this.checks.length;
+    var list=document.getElementById('testerChecklist');
+    if(list) list.innerHTML=this.checks.map(function(label,i){var checked=!!checks[i];return '<label class="tester-check"><input type="checkbox" '+(checked?'checked':'')+' onchange="TesterConsole.setCheck('+i+',this.checked)"><span>'+escapeHTML(label)+'</span></label>';}).join('');
+    var history=document.getElementById('testerHistoryList'); if(history) history.textContent=done ? 'Выполнено проверок: '+done+'. Последние отметки сохранены на этом устройстве.' : 'Пока нет выполненных проверок.';
+    this.renderDrafts();
+  },
+  setCheck: function(index, value) { var checks=this.readChecks(); checks[index]=!!value; localStorage.setItem('relay_tester_checks',JSON.stringify(checks)); this.render(); },
+  saveBugDraft: function() {
+    var title=document.getElementById('testerBugTitle').value.trim(), area=document.getElementById('testerBugArea').value, steps=document.getElementById('testerBugSteps').value.trim(), actual=document.getElementById('testerBugActual').value.trim();
+    if(!title || !steps || !actual){toast('Заполни название, шаги и результат ошибки','err');return;}
+    var drafts=[];try{drafts=JSON.parse(localStorage.getItem('relay_tester_bugs')||'[]');}catch(_){}
+    drafts.unshift({title:title,area:area,steps:steps,actual:actual,date:Date.now()});localStorage.setItem('relay_tester_bugs',JSON.stringify(drafts.slice(0,30)));
+    document.getElementById('testerBugTitle').value='';document.getElementById('testerBugSteps').value='';document.getElementById('testerBugActual').value='';toast('Черновик ошибки сохранён на этом устройстве','ok');this.renderDrafts();
+  },
+  saveIdeaDraft: function() {
+    var value=document.getElementById('testerIdeaText').value.trim();if(!value){toast('Напиши предложение','err');return;}
+    var drafts=[];try{drafts=JSON.parse(localStorage.getItem('relay_tester_ideas')||'[]');}catch(_){}drafts.unshift({text:value,date:Date.now()});localStorage.setItem('relay_tester_ideas',JSON.stringify(drafts.slice(0,30)));document.getElementById('testerIdeaText').value='';toast('Предложение сохранено локально','ok');this.renderDrafts();
+  },
+  renderDrafts: function() {
+    var bugs=[],ideas=[];try{bugs=JSON.parse(localStorage.getItem('relay_tester_bugs')||'[]');}catch(_){}try{ideas=JSON.parse(localStorage.getItem('relay_tester_ideas')||'[]');}catch(_){}
+    var issue=document.getElementById('testerIssueCount');if(issue)issue.textContent=bugs.length;
+    var b=document.getElementById('testerBugDrafts');if(b)b.innerHTML=bugs.map(function(x){return '<div class="tester-draft"><b>'+escapeHTML(x.title)+'</b> · '+escapeHTML(x.area)+'<div>'+escapeHTML(x.actual)+'</div><small>'+new Date(x.date).toLocaleString()+'</small></div>';}).join('') || '<p class="tester-note">Сохранённых черновиков ошибок пока нет.</p>';
+    var i=document.getElementById('testerIdeaDrafts');if(i)i.innerHTML=ideas.map(function(x){return '<div class="tester-draft">'+escapeHTML(x.text)+'<div><small>'+new Date(x.date).toLocaleString()+'</small></div></div>';}).join('');
+  },
+  refresh: function(){this.render();toast('Данные тестера обновлены','ok');}
 };
 
 (async function init() {
