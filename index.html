@@ -435,7 +435,9 @@ body:not([data-device]) .app { max-width: 480px; height: 92dvh; border-radius: 3
 .scroll-top-btn { position: absolute; right: 20px; bottom: 20px; width: 46px; height: 46px; border-radius: 50%; background: var(--primary-grad); border: none; color: #fff; font-size: 19px; cursor: pointer; align-items: center; justify-content: center; z-index: 30; box-shadow: 0 12px 30px rgba(99,102,241,0.5); }
 
 /* ===== CHAT TABS ===== */
-.chat-tabs { display: flex; gap: 6px; padding: 0 18px 10px; flex-shrink: 0; }
+.chat-tabs { display: flex; gap: 6px; padding: 0 18px 10px; flex-shrink: 0; overflow-x: auto; scrollbar-width: none; }
+.chat-tabs::-webkit-scrollbar { display: none; }
+.chat-tabs .chat-tab { flex: 0 0 auto; white-space: nowrap; }
 .chat-tab { flex: 1; padding: 10px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; transition: background 0.2s, color 0.2s; }
 .chat-tab.active { background: var(--primary-grad); color: #fff; border-color: transparent; }
 
@@ -1650,6 +1652,8 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
     <div class="search-wrap"><input class="search-input" id="chatSearch" placeholder="Поиск по @username..." oninput="Chats.onSearchInput(this.value)"></div>
     <div class="chat-tabs" id="chatTabs">
       <button class="chat-tab active" data-tab="all" onclick="Chats.setTab('all')">Все</button>
+      <button class="chat-tab" data-tab="pinned" onclick="Chats.setTab('pinned')">📌 Закреплённые</button>
+      <button class="chat-tab" data-tab="unread" onclick="Chats.setTab('unread')">Непрочитанные</button>
       <button class="chat-tab" data-tab="private" onclick="Chats.setTab('private')">Личные</button>
       <button class="chat-tab" data-tab="groups" onclick="Chats.setTab('groups')">Группы</button>
     </div>
@@ -3333,11 +3337,18 @@ var Chats = {
     var tab = Chats._tab || 'all';
     var tabRows = rows.filter(function(u) {
       if (tab === 'private') return !u._isGroup;
-      if (tab === 'groups') return u._isGroup;
+      if (tab === 'groups') return !!u._isGroup;
+      if (tab === 'pinned') return Chats.isPinned(u.userId);
+      if (tab === 'unread') return (AppState.unread[u.userId] || 0) > 0;
       return true;
     });
     var visibleRows = tabRows.filter(function(u) { return !Chats.isArchived(u.userId); });
     var archivedRows = tabRows.filter(function(u) { return Chats.isArchived(u.userId); });
+    if (!tabRows.length) {
+      var emptyText = tab === 'pinned' ? 'Пока нет закреплённых чатов 📌' : (tab === 'unread' ? 'Нет непрочитанных сообщений 🎉' : 'В этой папке пока пусто');
+      list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">' + emptyText + '</div>';
+      return;
+    }
     var sortedVisible = visibleRows.slice().sort(function(a, b) {
       var pa = Chats.isPinned(a.userId) ? 0 : 1;
       var pb = Chats.isPinned(b.userId) ? 0 : 1;
@@ -3362,11 +3373,22 @@ var Chats = {
       var res;
       try { res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.search('username', query), Query.limit(20)]); }
       catch (e) { res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', query), Query.limit(20)]); }
-      if (res.total === 0) {
+      // Never show the currently signed-in user's own profile in people search.
+      // Filter by both auth user ID and the locally known profile row ID.
+      var myUserId = AppState.user && AppState.user.$id;
+      var myProfileRowId = AppState.profileRowId;
+      var matches = (res.rows || []).filter(function(u) {
+        if (!u) return false;
+        if (myUserId && u.userId === myUserId) return false;
+        if (myProfileRowId && u.$id === myProfileRowId) return false;
+        var name = String(u.username || '').toLowerCase();
+        return name.indexOf(query) !== -1;
+      });
+      if (matches.length === 0) {
         list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Никого не найдено 😕</div>';
         return;
       }
-      Chats.renderList(res.rows.map(function(u){ return Object.assign({}, u, { _search: true }); }));
+      Chats.renderList(matches.map(function(u){ return Object.assign({}, u, { _search: true }); }));
     } catch (e) {
       list.innerHTML = '<div style="color:var(--danger);padding:20px;">Ошибка поиска: ' + escapeHTML(e.message) + '</div>';
     }
