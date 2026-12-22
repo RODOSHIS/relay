@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<meta name="application-version" content="10.0.0">
+<meta name="application-version" content="11.0.0">
 <title>Relay — Premium Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
@@ -2309,13 +2309,19 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
 @media(min-width:900px){body>.app{width:100vw;max-width:none;height:100dvh;border:0;border-radius:0;box-shadow:none}#screenChats{width:var(--relay-rail-width,360px)!important;background:linear-gradient(180deg,rgba(17,15,37,.985),rgba(10,10,23,.99));border-right:1px solid rgba(181,163,255,.14)}#screenChat{left:var(--relay-rail-width,360px)!important;width:calc(100% - var(--relay-rail-width,360px))!important;background:radial-gradient(ellipse at 50% 0%,rgba(107,91,255,.07),transparent 46%),#0b0a17}#screenChats .header{padding-left:22px;padding-right:20px}#screenChats .search-wrap{padding:14px 18px}#screenChat .header{padding-left:clamp(22px,3vw,48px);padding-right:clamp(22px,3vw,48px)}#screenChat .messages-area{padding-top:28px;padding-bottom:30px}#screenSettings .settings-scroll,#screenRelayAI .relay-ai-panel,#screenRelayAI .relay-translate-panel{max-width:1180px;width:100%;margin-left:auto;margin-right:auto}#screenAdmin .admin-dashboard{max-width:1500px}}
 @media(max-width:899px){#screenChats .header{padding-top:max(12px,env(safe-area-inset-top))}.chat-item{margin-left:2px;margin-right:2px}}
 @media(prefers-reduced-motion:reduce){.chat-item,.setting-row,.theme-tile,.icon-btn{transition:none!important}}
+
+/* RELAY 11.0 — INTELLIGENT MESSENGER launch surface */
+.relay-intelligence-launch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px 16px 12px;padding:17px 18px;border:1px solid rgba(169,146,255,.2);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 8% 0%,rgba(119,103,255,.2),transparent 58%),linear-gradient(115deg,rgba(28,24,58,.94),rgba(17,15,37,.9));box-shadow:0 12px 34px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.045)}
+.relay-intelligence-launch:after{content:"✦";position:absolute;right:34%;top:-31px;font-size:112px;line-height:1;color:rgba(192,168,255,.045);pointer-events:none}
+.relay-intelligence-copy{min-width:0;position:relative;z-index:1}.relay-intelligence-eyebrow{display:flex;align-items:center;gap:7px;color:#c5b7ff;font-size:9px;font-weight:900;letter-spacing:1.35px}.relay-intelligence-eyebrow span:last-child{color:#8e87b4;font-weight:700;letter-spacing:1px}.relay-intelligence-spark{font-size:14px;color:#e0c7ff}.relay-intelligence-title{margin-top:5px;color:#fbfaff;font-size:17px;font-weight:850;letter-spacing:-.45px}.relay-intelligence-subtitle{margin-top:3px;color:#aaa4c8;font-size:11px;line-height:1.45}.relay-intelligence-actions{position:relative;z-index:2;display:flex;align-items:center;gap:8px;flex-shrink:0}.relay-intelligence-actions button{min-height:36px;padding:0 12px;border-radius:12px;font:700 11px Inter,sans-serif;cursor:pointer;transition:transform .18s,background .18s}.relay-intelligence-actions button:hover{transform:translateY(-1px)}.relay-intelligence-primary{border:0;color:white;background:linear-gradient(120deg,#766aff,#b16bfa);box-shadow:0 7px 18px rgba(124,101,255,.22)}.relay-intelligence-secondary{color:#ddd5ff;background:rgba(255,255,255,.045);border:1px solid rgba(190,174,255,.18)}
+@media(max-width:520px){.relay-intelligence-launch{align-items:flex-start;flex-direction:column;gap:12px;margin:10px 12px;padding:14px;border-radius:17px}.relay-intelligence-actions{width:100%}.relay-intelligence-actions button{flex:1}.relay-intelligence-title{font-size:16px}.relay-intelligence-eyebrow{font-size:8px}}
 </style>
 </head>
 <body data-theme="dark">
 <div class="app">
   <div class="screen active" id="screenAuth">
     <div class="content">
-      <div class="auth-kicker"><span class="auth-kicker-dot"></span> RELAY 10.0 · PRIVATE MESSENGER</div>
+      <div class="auth-kicker"><span class="auth-kicker-dot"></span> RELAY 11.0 · INTELLIGENT MESSENGER</div>
       <div class="logo" aria-label="Relay">R</div>
       <h1 class="title">Relay</h1>
       <p class="subtitle" id="authSubtitle">Ваше пространство для общения</p>
@@ -2354,6 +2360,17 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
         <button class="icon-btn" onclick="UI.show('screenSettings')">⚙️</button>
       </div>
     </div>
+    <section class="relay-intelligence-launch" aria-label="Relay 11.0 Intelligent Messenger">
+      <div class="relay-intelligence-copy">
+        <div class="relay-intelligence-eyebrow"><span class="relay-intelligence-spark">✦</span> RELAY 11.0 <span>INTELLIGENT MESSENGER</span></div>
+        <div class="relay-intelligence-title">Общение стало умнее</div>
+        <div class="relay-intelligence-subtitle">AI-помощник и перевод — прямо внутри Relay.</div>
+      </div>
+      <div class="relay-intelligence-actions">
+        <button type="button" class="relay-intelligence-primary" onclick="RelayAI.open()">✦ Открыть AI</button>
+        <button type="button" class="relay-intelligence-secondary" onclick="RelayAI.open();RelayAI.setTab('translate')">🌐 Перевести</button>
+      </div>
+    </section>
     <div class="search-wrap"><input class="search-input" id="chatSearch" placeholder="Поиск по @username..." oninput="Chats.onSearchInput(this.value)"></div>
     <div class="chat-tabs" id="chatTabs">
       <button class="chat-tab active" data-tab="all" onclick="Chats.setTab('all')">Все</button>
@@ -2533,8 +2550,8 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
     </div>
     <div class="relay-ai-workspace-meta"><span><i></i> RELAY INTELLIGENCE <b id="relayAIOwnerBadge" hidden>✦ ВЛАДЕЛЕЦ</b></span><span id="relayAIWorkspaceStatus">Готов к работе</span></div>
     <section id="relayAIChatPanel" class="relay-ai-panel">
-      <div class="relay-ai-welcome"><div class="relay-ai-orb">✦</div><div class="relay-ai-welcome-tag">PERSONAL AI · RELAY</div><h2>Привет! Я Relay AI</h2><p>Твой интеллектуальный помощник для идей, объяснений, учёбы, текстов и повседневных задач.</p><div class="relay-ai-capabilities"><span>✦ Умные ответы</span><span>⌁ Работа с текстом</span><span>◈ Пошаговые решения</span></div></div>
-      <div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами и приведи пример.')">✦ Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать красивый и грамотный текст.')">✎ Написать текст</button><button type="button" onclick="RelayAI.quickPrompt('Предложи несколько интересных идей для проекта.')">◇ Найти идеи</button><button type="button" onclick="RelayAI.quickPrompt('Составь пошаговый план для решения моей задачи.')">☷ Составить план</button></div>
+      <div class="relay-ai-welcome"><div class="relay-ai-orb">✦</div><div class="relay-ai-welcome-tag">PERSONAL AI · RELAY</div><h2>Привет! Я Relay AI</h2><p>Твой интеллектуальный помощник внутри Relay: помогает общаться, переводить, писать тексты и разбираться в функциях мессенджера. Не создаёт приложения и программы.</p><div class="relay-ai-capabilities"><span>✦ Умные ответы</span><span>⌁ Работа с текстом</span><span>◈ Пошаговые решения</span></div></div>
+      <div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами и приведи пример.')">✦ Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать красивый и грамотный текст.')">✎ Написать текст</button><button type="button" onclick="RelayAI.quickPrompt('Предложи идеи для общения, организации задач и повседневных дел внутри Relay.')">◇ Найти идеи</button><button type="button" onclick="RelayAI.quickPrompt('Составь пошаговый план для решения моей задачи.')">☷ Составить план</button></div>
       <div id="relayAIHistory" class="relay-ai-history" aria-live="polite"></div>
       <div class="relay-ai-compose-wrap"><div class="relay-ai-compose"><textarea id="relayAIInput" maxlength="4000" placeholder="Спроси что-нибудь у Relay AI…" oninput="RelayAI.updateAssistantCount()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();RelayAI.send();}"></textarea><button class="relay-ai-send" id="relayAISend" onclick="RelayAI.send()" aria-label="Отправить">➤</button></div><div class="relay-ai-compose-meta"><span>Enter — отправить · Shift + Enter — новая строка</span><span id="relayAIInputCount">0 / 4 000</span></div></div>
       <div class="relay-ai-note">Relay AI может ошибаться — проверяй важные факты. Не отправляй пароли и секретные данные.</div>
@@ -2753,7 +2770,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
   </div>
 </div>
 <script>
-const RELAY_VERSION = '10.0.0';
+const RELAY_VERSION = '11.0.0';
 const { Client, Account, TablesDB, Storage, ID, Query, Functions, Permission, Role } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
