@@ -2163,6 +2163,18 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .toast{backdrop-filter:blur(18px);border:1px solid rgba(196,181,253,.18);box-shadow:0 16px 42px rgba(0,0,0,.35)}
 @media(prefers-reduced-motion:reduce){.logo{animation:none!important}.icon-btn,.chat-item,.chat-tab,.btn{transition:none!important}}
 
+
+/* Relay 10.0 — message search */
+.relay-search-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 4px 16px;color:var(--text)}
+.relay-search-heading b{font-size:15px}.relay-search-heading span{font-size:12px;color:var(--text-muted);flex:1}
+.relay-search-heading button{border:1px solid var(--border);border-radius:12px;padding:8px 11px;color:var(--text);background:var(--surface);font:600 12px inherit}
+.relay-search-result{display:flex;flex-direction:column;align-items:flex-start;gap:7px;position:relative;width:100%;margin:0 0 9px;padding:14px 42px 14px 15px;border:1px solid var(--border);border-radius:17px;background:linear-gradient(120deg,rgba(139,92,246,.10),rgba(255,255,255,.025));color:var(--text);text-align:left;cursor:pointer}
+.relay-search-result:hover{border-color:var(--border-2);background:var(--surface-2)}
+.relay-search-result-meta{font-size:11px;color:var(--text-muted)}
+.relay-search-result-text{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.relay-search-result-arrow{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--primary-2);font-size:19px}
+.relay-search-highlight .msg{outline:2px solid #c4b5fd;box-shadow:0 0 0 6px rgba(139,92,246,.16),0 0 32px rgba(139,92,246,.24)!important}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -2225,6 +2237,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
       <div style="display:flex;gap:6px;">
         <button class="icon-btn call-header-btn" id="voiceCallBtn" title="Голосовой звонок" onclick="Calls.start('audio')" style="display:none;">📞</button>
         <button class="icon-btn call-header-btn" id="videoCallBtn" title="Видеозвонок" onclick="Calls.start('video')" style="display:none;">📹</button>
+        <button class="icon-btn" onclick="Chats.searchMessages()" title="Поиск по переписке" aria-label="Поиск по переписке">⌕</button>
         <button class="icon-btn" onclick="Chats.openGallery()">📷</button>
         <button class="icon-btn" onclick="Chats.openMenu()">⋯</button>
       </div>
@@ -4763,23 +4776,61 @@ var Chats = {
     });
   },
   searchMessages: async function() {
+    if (!AppState.currentChatId) return;
     var q = prompt('Поиск по тексту сообщений:', '');
-    if (!q) return;
+    if (q === null || !q.trim()) return;
     q = q.trim().toLowerCase();
     try {
+      toast('Ищем в переписке…', 'info');
       const chatId = Chats.resolveChatId(AppState.currentChatId);
-      const res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', chatId), Query.orderDesc('createdAt'), Query.limit(200)]);
-      var found = res.rows.filter(function(m){ return (m.text || '').toLowerCase().indexOf(q) !== -1; });
+      var rows = [];
+      if (String(chatId).indexOf('group_') === 0) {
+        const res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [
+          Query.equal('chatId', chatId), Query.orderDesc('createdAt'), Query.limit(200)
+        ]);
+        rows = res.rows || [];
+      } else {
+        const chatFunctions = new Functions(client);
+        const execution = await chatFunctions.createExecution({
+          functionId: 'relay-founding-100',
+          body: JSON.stringify({ action: 'getPrivateMessages', peerId: String(AppState.currentChatId), chatId: chatId }),
+          async: false, xpath: '/', method: 'POST'
+        });
+        var result;
+        try { result = JSON.parse(execution.responseBody || '{}'); }
+        catch (_) { throw new Error('Сервер поиска вернул некорректный ответ.'); }
+        if (!result.ok) throw new Error(result.message || result.error || 'Не удалось выполнить поиск.');
+        rows = Array.isArray(result.rows) ? result.rows : [];
+      }
+      var found = rows.filter(function(m){ return (m.text || '').toLowerCase().indexOf(q) !== -1; })
+        .sort(function(a,b){ return Number(b.createdAt || 0) - Number(a.createdAt || 0); });
       var area = document.getElementById('messagesArea');
       if (!found.length) { toast('Ничего не найдено', 'info'); return; }
-      area.innerHTML = found.map(function(m) {
-        var who = m.senderId === AppState.user.$id ? 'Я' : ('@' + (m.senderUsername || '?'));
-        return '<div class="msg-row ' + (m.senderId === AppState.user.$id ? 'me' : 'other') + '">' +
-          '<div class="msg-author">' + escapeHTML(who) + ' · ' + new Date(m.createdAt).toLocaleString() + '</div>' +
-          '<div class="msg ' + (m.senderId === AppState.user.$id ? 'me' : 'other') + '">' + escapeHTML(m.text) + '</div>' +
-        '</div>';
-      }).join('');
+      area.dataset.lastHtml = '';
+      area.innerHTML = '<div class="relay-search-heading"><b>Результаты поиска</b><span>' + found.length + ' найдено · «' + escapeHTML(q) + '»</span><button type="button" onclick="Chats.loadMessages()">Вернуться к чату</button></div>' +
+        found.map(function(m) {
+          var who = m.senderId === AppState.user.$id ? 'Вы' : ('@' + (m.senderUsername || 'пользователь'));
+          var id = String(m.$id || '').replace(/[^a-zA-Z0-9._-]/g, '');
+          var date = new Date(Number(m.createdAt) || Date.now()).toLocaleString();
+          return '<button type="button" class="relay-search-result" onclick="Chats.searchJump(\'' + id + '\')">' +
+            '<span class="relay-search-result-meta">' + escapeHTML(who) + ' · ' + escapeHTML(date) + '</span>' +
+            '<span class="relay-search-result-text">' + escapeHTML(m.text || '') + '</span><span class="relay-search-result-arrow">↗</span></button>';
+        }).join('');
+      toast('Найдено: ' + found.length, 'ok');
     } catch (e) { toast('Ошибка поиска: ' + e.message, 'err'); }
+  },
+  searchJump: async function(messageId) {
+    await Chats.loadMessages();
+    requestAnimationFrame(function() {
+      var row = document.querySelector('.msg-row[data-id="' + String(messageId).replace(/[^a-zA-Z0-9._-]/g, '') + '"]');
+      if (row) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        row.classList.add('relay-search-highlight');
+        setTimeout(function(){ row.classList.remove('relay-search-highlight'); }, 1800);
+      } else {
+        toast('Сообщение не входит в загруженный фрагмент истории', 'info');
+      }
+    });
   },
   scrollToTop: function() {
     var list = document.getElementById('chatList');
