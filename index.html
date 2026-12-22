@@ -3394,7 +3394,6 @@ var Chats = {
 
   search: async function(query) {
     var list = document.getElementById('chatList');
-    // Normalize @username input and ignore stale responses from earlier keystrokes.
     query = String(query || '').trim().toLowerCase().replace(/^@+/, '');
     Chats._searchSeq = (Chats._searchSeq || 0) + 1;
     var searchSeq = Chats._searchSeq;
@@ -3402,26 +3401,42 @@ var Chats = {
     if (list) list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Поиск...</div>';
 
     try {
-      // Use the user profiles already loaded by Chats.load first. This avoids
-      // depending on a full-text index being configured in Appwrite.
-      var cached = Array.isArray(AppState.allChats) ? AppState.allChats : [];
-      var candidates = cached.filter(function(u) {
-        return u && !u._isGroup && u.username;
-      });
+      var candidates = [];
+      var seenRows = {};
+      function addRows(rows) {
+        (rows || []).forEach(function(u) {
+          if (!u || !u.username) return;
+          var key = u.$id || u.userId || String(u.username).toLowerCase();
+          if (!seenRows[key]) {
+            seenRows[key] = true;
+            candidates.push(u);
+          }
+        });
+      }
 
-      // Ask Appwrite as well, so newly registered users can appear without reload.
-      try {
-        var res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
-        if (res && Array.isArray(res.rows)) {
-          var seen = {};
-          candidates.concat(res.rows).forEach(function(u) {
-            if (!u) return;
-            var key = u.userId || u.$id;
-            if (key && !seen[key]) { seen[key] = true; candidates.push(u); }
-          });
-        }
-      } catch (fetchError) {
-        console.warn('[Relay Search] Appwrite user lookup failed; using cached profiles.', fetchError);
+      // Include cached profiles first, but never rely on the cache being complete.
+      addRows(AppState.allChats || []);
+
+      // Read the entire users directory in pages. Appwrite's default page is
+      // limited, so a valid username can be missed if it is beyond the first page.
+      var offset = 0;
+      var pageSize = 100;
+      var total = Infinity;
+      var pageCount = 0;
+      while (offset < total && pageCount < 100) {
+        var res = await tablesDB.listRows(DB_ID, COL_USERS, [
+          Query.limit(pageSize),
+          Query.offset(offset)
+        ]);
+        if (searchSeq !== Chats._searchSeq) return;
+        var rows = res && Array.isArray(res.rows) ? res.rows : [];
+        total = Number(res && res.total);
+        if (!Number.isFinite(total)) total = offset + rows.length;
+        addRows(rows);
+        if (!rows.length) break;
+        offset += rows.length;
+        pageCount++;
+        if (rows.length < pageSize) break;
       }
 
       if (searchSeq !== Chats._searchSeq) return;
@@ -3429,12 +3444,12 @@ var Chats = {
       var myProfileRowId = AppState.profileRowId;
       var matches = candidates.filter(function(u) {
         if (!u || !u.username) return false;
-        if (myUserId && u.userId === myUserId) return false;
-        if (myProfileRowId && u.$id === myProfileRowId) return false;
-        return String(u.username).toLowerCase().replace(/^@+/, '').indexOf(query) !== -1;
+        if (myUserId && String(u.userId || '') === String(myUserId)) return false;
+        if (myProfileRowId && String(u.$id || '') === String(myProfileRowId)) return false;
+        return String(u.username).trim().toLowerCase().replace(/^@+/, '').indexOf(query) !== -1;
       });
 
-      // Remove duplicate profiles by auth user ID.
+      // Collapse duplicate profiles for the same authenticated account.
       var unique = [];
       var seenUsers = {};
       matches.forEach(function(u) {
@@ -3452,7 +3467,8 @@ var Chats = {
       Chats.renderList(unique.map(function(u) { return Object.assign({}, u, { _search: true }); }));
     } catch (e) {
       if (searchSeq !== Chats._searchSeq) return;
-      if (list) list.innerHTML = '<div style="color:var(--danger);padding:20px;">Ошибка поиска: ' + escapeHTML(e.message || 'Неизвестная ошибка') + '</div>';
+      console.error('[Relay Search] Directory search failed:', e);
+      if (list) list.innerHTML = '<div style="color:var(--danger);padding:20px;">Не удалось загрузить пользователей из Appwrite: ' + escapeHTML(e.message || 'Проверь доступ к таблице users') + '</div>';
     }
   },
 
