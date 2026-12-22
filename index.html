@@ -3944,33 +3944,59 @@ var Chats = {
       AppState.allChats = all.rows.slice();
       all.rows.forEach(function(u) { if (u.lastSeen) AppState.onlineUsers[u.userId] = u.lastSeen; });
 
-      var lastByChat = {};
+      // Build the exact set of conversations first. The previous global
+      // "latest 200 messages" scan silently hid older-but-still-active chats
+      // after enough other messages were sent across Relay.
+      var groupRows = [];
+      var groupIds = [];
       try {
-        const recent = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.orderDesc('createdAt'), Query.limit(200)]);
-        recent.rows.forEach(function(m) { if (!lastByChat[m.chatId]) lastByChat[m.chatId] = m; });
-      } catch (e) {}
+        const myMembers = await tablesDB.listRows(DB_ID, COL_MEMBERS, [Query.equal('userId', AppState.user.$id), Query.limit(100)]);
+        groupIds = myMembers.rows.map(function(m){ return m.chatId; }).filter(Boolean);
+        if (groupIds.length) {
+          const groups = await tablesDB.listRows(DB_ID, COL_CHATS, [Query.equal('$id', groupIds), Query.limit(100)]);
+          groupRows = groups.rows || [];
+        }
+      } catch (e) { console.warn('[Relay Chats] Could not load group memberships:', e); }
+
+      var chatIdsToLoad = all.rows.map(function(u) {
+        return [AppState.user.$id, u.userId].sort().join('_');
+      });
+      groupIds.forEach(function(id) { chatIdsToLoad.push('group_' + id); });
+      chatIdsToLoad = Array.from(new Set(chatIdsToLoad.filter(Boolean)));
+
+      var lastByChat = {};
+      var pendingChatIds = new Set(chatIdsToLoad);
+      var cursor = null;
+      // Page through messages belonging only to this user's conversations until
+      // every chat has its latest message (or the matching history is exhausted).
+      while (pendingChatIds.size) {
+        var messageQueries = [Query.equal('chatId', chatIdsToLoad), Query.orderDesc('createdAt'), Query.limit(100)];
+        if (cursor) messageQueries.push(Query.cursorAfter(cursor));
+        var page = await tablesDB.listRows(DB_ID, COL_MESSAGES, messageQueries);
+        if (!page.rows || !page.rows.length) break;
+        page.rows.forEach(function(m) {
+          if (pendingChatIds.has(m.chatId)) {
+            lastByChat[m.chatId] = m;
+            pendingChatIds.delete(m.chatId);
+          }
+        });
+        cursor = page.rows[page.rows.length - 1].$id;
+        if (page.rows.length < 100) break;
+      }
 
       var filtered = [];
       for (var i = 0; i < all.rows.length; i++) {
         var u = all.rows[i];
-        var chatId = Chats.resolveChatId(u.userId);
+        var chatId = [AppState.user.$id, u.userId].sort().join('_');
         if (lastByChat[chatId]) { filtered.push(u); AppState.lastMsgs[u.userId] = lastByChat[chatId]; }
       }
 
-      try {
-        const myMembers = await tablesDB.listRows(DB_ID, COL_MEMBERS, [Query.equal('userId', AppState.user.$id), Query.limit(100)]);
-        var groupIds = myMembers.rows.map(function(m){ return m.chatId; });
-        if (groupIds.length) {
-          const groups = await tablesDB.listRows(DB_ID, COL_CHATS, [Query.equal('$id', groupIds), Query.limit(100)]);
-          for (var gi = 0; gi < groups.rows.length; gi++) {
-            var g = groups.rows[gi];
-            var gItem = { $id: g.$id, userId: g.$id, username: g.name, _isGroup: true, avatarUrl: g.avatarUrl || '' };
-            filtered.push(gItem);
-            AppState.allChats.push(gItem);
-            if (lastByChat['group_' + g.$id]) AppState.lastMsgs[g.$id] = lastByChat['group_' + g.$id];
-          }
-        }
-      } catch (e) {}
+      groupRows.forEach(function(g) {
+        var gItem = { $id: g.$id, userId: g.$id, username: g.name, _isGroup: true, avatarUrl: g.avatarUrl || '' };
+        filtered.push(gItem);
+        AppState.allChats.push(gItem);
+        if (lastByChat['group_' + g.$id]) AppState.lastMsgs[g.$id] = lastByChat['group_' + g.$id];
+      });
 
       try {
         const typingRes = await tablesDB.listRows(DB_ID, COL_TYPING, [Query.limit(100)]);
