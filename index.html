@@ -5650,8 +5650,22 @@ var RelayAI = {
     var execution=await functions.createExecution({
       functionId:'relay-founding-100',
       body:JSON.stringify(Object.assign({action:action},payload||{})),
-      async:false,xpath:'/',method:'POST'
+      async:true,xpath:'/',method:'POST'
     });
+    // Async execution avoids the browser's synchronous request timeout while
+    // Cloudflare Workers AI is generating longer answers.
+    var executionId=execution.$id,startedAt=Date.now(),maxWait=65000;
+    if(!executionId)throw new Error('Relay не вернул идентификатор запроса.');
+    while(true){
+      if(Date.now()-startedAt>maxWait)throw new Error('AI всё ещё обрабатывает запрос. Попробуй ещё раз чуть позже.');
+      await new Promise(function(resolve){setTimeout(resolve,900);});
+      execution=await functions.getExecution('relay-founding-100',executionId);
+      if(execution.status==='completed')break;
+      if(execution.status==='failed'){
+        var failure=String(execution.errors||execution.responseBody||'').slice(0,240);
+        throw new Error(failure||'Сервер не смог завершить запрос Relay AI.');
+      }
+    }
     var result;
     try{result=JSON.parse(execution.responseBody||'{}');}
     catch(_){throw new Error('Сервер Relay вернул некорректный ответ.');}
