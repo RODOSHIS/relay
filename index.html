@@ -3399,10 +3399,47 @@ var Groups = {
   }};
 
 var Calls = {
-  TABLE: 'calls', POLL_MS: 1800, _timer: null, _row: null, _pc: null,
+  FUNCTION_ID: 'relay-calls',
+  POLL_MS: 1800, _timer: null, _row: null, _pc: null,
   _local: null, _remoteCandidates: [], _seenCandidates: {}, _candidateQueue: Promise.resolve(),
   _side: null, _mode: 'audio', _muted: false, _cameraOff: false, _busy: false,
   _peerId: null, _peerName: '', _startedAt: 0, _unloadBound: false, _screenStream: null, _screenSender: null, _cameraTrack: null,
+  _jwt: null, _jwtExpiresAt: 0, _jwtPromise: null,
+
+  api: async function(action, payload) {
+    if (!AppState.user) throw new Error('Войди в Relay заново.');
+    if (!Calls._jwt || Date.now() >= Calls._jwtExpiresAt) {
+      if (!Calls._jwtPromise) {
+        Calls._jwtPromise = account.createJWT().then(function(result) {
+          if (!result || !result.jwt) throw new Error('Не удалось получить токен авторизации.');
+          Calls._jwt = result.jwt;
+          Calls._jwtExpiresAt = Date.now() + 14 * 60 * 1000;
+          return Calls._jwt;
+        }).finally(function() { Calls._jwtPromise = null; });
+      }
+      await Calls._jwtPromise;
+    }
+    var functions = new Functions(client);
+    var execution = await functions.createExecution({
+      functionId: Calls.FUNCTION_ID,
+      body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+      async: false,
+      xpath: '/',
+      method: 'POST',
+      headers: { 'x-appwrite-user-jwt': Calls._jwt }
+    });
+    var result;
+    try { result = JSON.parse(execution.responseBody || '{}'); }
+    catch (_) { throw new Error('Функция Relay Calls вернула некорректный ответ.'); }
+    if (!result.success) {
+      if (result.error === 'AUTH_REQUIRED') {
+        Calls._jwt = null; Calls._jwtExpiresAt = 0;
+        throw new Error('Сессия истекла. Выйди из Relay и войди снова.');
+      }
+      throw new Error(result.message || result.error || 'Ошибка функции Relay Calls.');
+    }
+    return result.call || null;
+  },
   isGroupChat: function(){ return !AppState.currentChatId || String(AppState.currentChatId).indexOf('group_') === 0 || !!(AppState.allChats||[]).find(function(c){return c._isGroup && c.$id===AppState.currentChatId;}); },
   peer: function(){
     var id = String(AppState.currentChatId || '');
@@ -3433,19 +3470,26 @@ var Calls = {
     try{
       Calls._local=await navigator.mediaDevices.getUserMedia({audio:true,video:Calls._mode==='video'});
       if(Calls._mode==='video')document.getElementById('localCallVideo').srcObject=Calls._local;
-      var callPerms=[Permission.read(Role.user(AppState.user.$id)),Permission.read(Role.user(peer.userId)),Permission.update(Role.user(AppState.user.$id)),Permission.update(Role.user(peer.userId)),Permission.delete(Role.user(AppState.user.$id)),Permission.delete(Role.user(peer.userId))];
-      Calls._row=await tablesDB.createRow(DB_ID,Calls.TABLE,ID.unique(),{callerId:AppState.user.$id,calleeId:peer.userId,status:'ringing',mode:Calls._mode,offer:'',answer:'',callerCandidates:'[]',calleeCandidates:'[]',createdAt:Date.now(),updatedAt:Date.now()},callPerms);
+      Calls._row=await Calls.api('create',{calleeId:peer.userId,mode:Calls._mode});
+      if(!Calls._row || !Calls._row.$id)throw new Error('Сервер не создал запись звонка.');
       Calls._startedAt=Date.now();Calls.showOverlay(false);Calls.setStatus('Вызов…');Calls.createPeer();
       Calls._local.getTracks().forEach(function(t){var sender=Calls._pc.addTrack(t,Calls._local);if(t.kind==='video'){Calls._cameraTrack=t;Calls._screenSender=sender;}});
       var offer=await Calls._pc.createOffer();await Calls._pc.setLocalDescription(offer);
-      await tablesDB.updateRow(DB_ID,Calls.TABLE,Calls._row.$id,{offer:JSON.stringify(Calls._pc.localDescription),updatedAt:Date.now()});
+      Calls._row=await Calls.api('set-offer',{callId:Calls._row.$id,offer:JSON.stringify(Calls._pc.localDescription)});
       Calls.startPolling();
     }catch(e){console.error('[Relay Calls] start',e);toast('Не удалось начать звонок: '+(e.message||e),'err');await Calls.cleanup(false);}
   },
   createPeer: function(){
     Calls._pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
     Calls._pc.ontrack=function(ev){var stream=ev.streams&&ev.streams[0];if(stream){var v=document.getElementById('remoteCallVideo');var a=document.getElementById('remoteCallAudio');if(Calls._mode==='video'){if(v)v.srcObject=stream;if(a)a.srcObject=null;}else{if(a)a.srcObject=stream;if(v)v.srcObject=null;}}};
-    Calls._pc.onicecandidate=function(ev){if(!ev.candidate||!Calls._row)return;var key=Calls._side==='caller'?'callerCandidates':'calleeCandidates';Calls._candidateQueue=Calls._candidateQueue.then(async function(){try{var row=await tablesDB.getRow(DB_ID,Calls.TABLE,Calls._row.$id);var arr=[];try{arr=JSON.parse(row[key]||'[]')}catch(e){};arr.push(ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate);await tablesDB.updateRow(DB_ID,Calls.TABLE,Calls._row.$id,{[key]:JSON.stringify(arr),updatedAt:Date.now()});}catch(e){console.warn('[Relay Calls] ICE signal',e);}});};
+    Calls._pc.onicecandidate=function(ev){
+      if(!ev.candidate||!Calls._row)return;
+      var callId=Calls._row.$id;
+      Calls._candidateQueue=Calls._candidateQueue.then(async function(){
+        try{await Calls.api('add-candidate',{callId:callId,candidate:ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate});}
+        catch(e){console.warn('[Relay Calls] ICE signal',e);}
+      });
+    };
     Calls._pc.onconnectionstatechange=function(){if(!Calls._pc)return;var st=Calls._pc.connectionState;if(st==='connected')Calls.setStatus('На связи');if(st==='failed'){Calls.setStatus('Не удалось соединиться');toast('Не удалось установить соединение. Возможно, нужна TURN-настройка.','err');}if(st==='disconnected')Calls.setStatus('Соединение прервано…');};
   },
   setStatus: function(t){var el=document.getElementById('callPeerStatus');if(el)el.textContent=t;},
@@ -3457,7 +3501,7 @@ var Calls = {
       Calls.createPeer();Calls._local.getTracks().forEach(function(t){var sender=Calls._pc.addTrack(t,Calls._local);if(t.kind==='video'){Calls._cameraTrack=t;Calls._screenSender=sender;}});
       await Calls._pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(Calls._row.offer)));
       var answer=await Calls._pc.createAnswer();await Calls._pc.setLocalDescription(answer);
-      await tablesDB.updateRow(DB_ID,Calls.TABLE,Calls._row.$id,{status:'accepted',answer:JSON.stringify(Calls._pc.localDescription),updatedAt:Date.now()});
+      Calls._row=await Calls.api('accept',{callId:Calls._row.$id,answer:JSON.stringify(Calls._pc.localDescription)});
       document.getElementById('incomingCallControls').style.display='none';document.getElementById('activeCallControls').style.display='flex';document.getElementById('outgoingCancelBtn').style.display='none';Calls.setStatus('Соединение…');
       Calls.startPolling();await Calls.syncCandidates();
     }catch(e){console.error('[Relay Calls] accept',e);toast('Не удалось принять звонок: '+(e.message||e),'err');Calls.end();}
@@ -3466,11 +3510,12 @@ var Calls = {
     if(!AppState.user)return;
     try{
       if(!Calls._row){
-        var incoming=await tablesDB.listRows(DB_ID,Calls.TABLE,[Query.equal('calleeId',AppState.user.$id),Query.equal('status','ringing'),Query.orderDesc('createdAt'),Query.limit(1)]);
-        if(incoming.rows&&incoming.rows.length){var row=incoming.rows[0];if(Date.now()-(row.createdAt||0)<60000){Calls._row=row;Calls._peerId=row.callerId;Calls._side='callee';Calls._mode=row.mode==='video'?'video':'audio';var u=(AppState.allChats||[]).find(function(c){return c.userId===row.callerId;});Calls._peerName='@'+(u&&u.username||'пользователь');Calls._busy=true;Calls.showOverlay(true);}}
+        var incoming=await Calls.api('incoming');
+        if(incoming && incoming.$id){Calls._row=incoming;Calls._peerId=incoming.callerId;Calls._side='callee';Calls._mode=incoming.mode==='video'?'video':'audio';var u=(AppState.allChats||[]).find(function(c){return c.userId===incoming.callerId;});Calls._peerName='@'+(u&&u.username||'пользователь');Calls._busy=true;Calls.showOverlay(true);}
         return;
       }
-      var row=await tablesDB.getRow(DB_ID,Calls.TABLE,Calls._row.$id);Calls._row=row;
+      var row=await Calls.api('get',{callId:Calls._row.$id});
+      if(!row)return; Calls._row=row;
       if(['ended','rejected','missed'].indexOf(row.status)!==-1){Calls.setStatus(row.status==='rejected'?'Звонок отклонён':'Звонок завершён');setTimeout(function(){Calls.cleanup(false);},1100);return;}
       if(Calls._side==='caller' && row.status==='accepted' && row.answer && Calls._pc && !Calls._pc.currentRemoteDescription){await Calls._pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(row.answer)));Calls.setStatus('Соединение…');}
       if(Calls._side==='caller' && row.status==='ringing' && Date.now()-Calls._startedAt>45000){await Calls.markStatus('missed');Calls.setStatus('Нет ответа');setTimeout(function(){Calls.cleanup(false);},1000);return;}
@@ -3483,7 +3528,14 @@ var Calls = {
     var field=Calls._side==='caller'?'calleeCandidates':'callerCandidates';var arr=[];try{arr=JSON.parse(Calls._row[field]||'[]')}catch(e){}
     for(var i=0;i<arr.length;i++){var c=arr[i];var key=c.candidate+'|'+c.sdpMid+'|'+c.sdpMLineIndex;if(Calls._seenCandidates[key])continue;Calls._seenCandidates[key]=true;try{await Calls._pc.addIceCandidate(new RTCIceCandidate(c));}catch(e){console.warn('[Relay Calls] add ICE',e);}}
   },
-  markStatus: async function(status){if(Calls._row)try{await tablesDB.updateRow(DB_ID,Calls.TABLE,Calls._row.$id,{status:status,updatedAt:Date.now()});}catch(e){}},
+  markStatus: async function(status){
+    if(!Calls._row)return;
+    try{
+      if(status==='missed')Calls._row=await Calls.api('missed',{callId:Calls._row.$id});
+      else if(status==='rejected')Calls._row=await Calls.api('reject',{callId:Calls._row.$id});
+      else Calls._row=await Calls.api('end',{callId:Calls._row.$id});
+    }catch(e){console.warn('[Relay Calls] status update',e);}
+  },
   reject: async function(){await Calls.markStatus('rejected');Calls.cleanup(false);},
   end: async function(){await Calls.markStatus('ended');Calls.cleanup(false);},
   toggleMute: function(){if(!Calls._local)return;Calls._muted=!Calls._muted;Calls._local.getAudioTracks().forEach(function(t){t.enabled=!Calls._muted;});document.getElementById('callMuteBtn').innerHTML=(Calls._muted?'🔇':'🎙️')+'<small>'+(Calls._muted?'Включить звук':'Микрофон')+'</small>';},
