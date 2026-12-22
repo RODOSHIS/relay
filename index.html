@@ -3965,24 +3965,18 @@ var Chats = {
       chatIdsToLoad = Array.from(new Set(chatIdsToLoad.filter(Boolean)));
 
       var lastByChat = {};
-      var pendingChatIds = new Set(chatIdsToLoad);
-      var cursor = null;
-      // Page through messages belonging only to this user's conversations until
-      // every chat has its latest message (or the matching history is exhausted).
-      while (pendingChatIds.size) {
-        var messageQueries = [Query.equal('chatId', chatIdsToLoad), Query.orderDesc('createdAt'), Query.limit(100)];
-        if (cursor) messageQueries.push(Query.cursorAfter(cursor));
-        var page = await tablesDB.listRows(DB_ID, COL_MESSAGES, messageQueries);
-        if (!page.rows || !page.rows.length) break;
-        page.rows.forEach(function(m) {
-          if (pendingChatIds.has(m.chatId)) {
-            lastByChat[m.chatId] = m;
-            pendingChatIds.delete(m.chatId);
-          }
+      // Ask for the newest message separately for each known conversation.
+      // This avoids a global 200-message window hiding older chats, and avoids
+      // scanning unrelated message history or relying on a global pagination cap.
+      var latestResults = await Promise.all(chatIdsToLoad.map(function(chatId) {
+        return tablesDB.listRows(DB_ID, COL_MESSAGES, [
+          Query.equal('chatId', chatId), Query.orderDesc('createdAt'), Query.limit(1)
+        ]).then(function(result) {
+          if (result.rows && result.rows.length) lastByChat[chatId] = result.rows[0];
+        }).catch(function(error) {
+          console.warn('[Relay Chats] Could not restore conversation ' + chatId, error);
         });
-        cursor = page.rows[page.rows.length - 1].$id;
-        if (page.rows.length < 100) break;
-      }
+      }));
 
       var filtered = [];
       for (var i = 0; i < all.rows.length; i++) {
