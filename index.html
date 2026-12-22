@@ -5654,24 +5654,32 @@ var RelayAI = {
   },
   call: async function(action,payload){
     if(!AppState.user) throw new Error('Войди в Relay, чтобы пользоваться AI.');
-    var functions=new Functions(client);
-    // Synchronous Appwrite executions return the actual responseBody.
-    // Async executions intentionally do not persist response bodies, so polling
-    // getExecution() cannot retrieve AI answers after the job finishes.
-    var execution=await functions.createExecution({
-      functionId:'relay-founding-100',
-      body:JSON.stringify(Object.assign({action:action},payload||{})),
-      async:false,xpath:'/',method:'POST'
-    });
-    var result;
-    try{result=JSON.parse(execution.responseBody||'{}');}
-    catch(_){throw new Error('Сервер Relay вернул некорректный ответ.');}
-    if(!result.ok){if(result.error==='AI_TIMEOUT'&&!payload.__relayRetry)return this.call(action,Object.assign({},payload,{__relayRetry:true}));throw new Error(result.message||({
-      AUTH_REQUIRED:'Сессия истекла. Войди в Relay заново.',
-      AI_NOT_CONFIGURED:'Relay AI пока не настроен.',
-      TEXT_TOO_LONG:'Слишком длинный текст — максимум 4000 символов.',
-      TEXT_REQUIRED:'Введи текст.'
-    }[result.error]||result.error||'Ошибка Relay AI.'));}
+    var functions=new Functions(client),requestId='relay-'+Date.now().toString(36),execution;
+    try{
+      execution=await functions.createExecution({functionId:'relay-founding-100',body:JSON.stringify(Object.assign({action:action},payload||{})),async:false,xpath:'/',method:'POST'});
+    }catch(networkError){
+      var transport=new Error('Не удалось связаться с функцией Appwrite. '+(networkError&&networkError.message||'Проверь соединение и повтори попытку.'));
+      transport.code=networkError&&networkError.code||'APPWRITE_TRANSPORT_ERROR';transport.httpStatus='';transport.requestId=requestId;throw transport;
+    }
+    var raw=execution&&execution.responseBody||'',result=null;
+    try{result=raw?JSON.parse(raw):null;}catch(parseError){
+      var invalid=new Error('Функция Relay вернула некорректный JSON-ответ.');
+      invalid.code='INVALID_RESPONSE_JSON';invalid.httpStatus=execution&&(execution.responseStatusCode||execution.statusCode)||'';
+      invalid.requestId=requestId;invalid.responsePreview=String(raw).slice(0,1200);throw invalid;
+    }
+    var httpStatus=execution&&(execution.responseStatusCode||execution.statusCode)||'';
+    if(!result||typeof result!=='object'){
+      var empty=new Error('Функция Relay завершилась без JSON-ответа.');
+      empty.code='EMPTY_FUNCTION_RESPONSE';empty.httpStatus=httpStatus;empty.requestId=requestId;
+      empty.responsePreview=String(raw).slice(0,1200);throw empty;
+    }
+    if(!result.ok){
+      if(result.error==='AI_TIMEOUT'&&!(payload&&payload.__relayRetry))return this.call(action,Object.assign({},payload,{__relayRetry:true}));
+      var messages={AUTH_REQUIRED:'Сессия истекла. Войди в Relay заново.',AI_NOT_CONFIGURED:'Relay AI пока не настроен.',TEXT_TOO_LONG:'Слишком длинный текст — максимум 4000 символов.',TEXT_REQUIRED:'Введи текст.'};
+      var failure=new Error(result.message||messages[result.error]||('Relay вернул ошибку: '+(result.error||'UNKNOWN_ERROR')));
+      failure.code=result.error||'RELAY_FUNCTION_ERROR';failure.httpStatus=httpStatus;failure.requestId=requestId;
+      failure.details=result.details||result.cause||result.providerError||'';failure.responsePreview=JSON.stringify(result).slice(0,1600);throw failure;
+    }
     return result;
   },
   send: async function(){
@@ -5741,9 +5749,11 @@ var RelayAI = {
       else if(reviewed)toast('Перевод готов и проверен','ok');
       else toast('Перевод готов, но редакторская проверка не завершилась','info');
     }catch(e){
-      output.textContent='Не удалось выполнить перевод: '+e.message+'\n\nИсходный текст сохранён — попробуй ещё раз или сократи его.';
-      if(status)status.textContent='Ошибка';
-      toast(e.message,'err');
+      var diagnostic=['Код: '+(e.code||'UNKNOWN'),'HTTP: '+(e.httpStatus||'не указан'),'ID запроса: '+(e.requestId||'нет'),e.details?'Подробности: '+(typeof e.details==='string'?e.details:JSON.stringify(e.details)):'',e.responsePreview?'Ответ сервера: '+e.responsePreview:''].filter(Boolean).join('\\n');
+      output.textContent='Не удалось выполнить перевод: '+(e.message||'Неизвестная ошибка')+'\\n\\n'+diagnostic+'\\n\\nИсходный текст сохранён — повтори попытку позже.';
+      if(status)status.textContent='Ошибка · '+(e.code||'UNKNOWN');
+      toast((e.code||'Ошибка Relay')+': '+(e.message||'Неизвестная ошибка'),'err');
+      console.error('[Relay Translate diagnostic]',{message:e.message,code:e.code,httpStatus:e.httpStatus,requestId:e.requestId,details:e.details,responsePreview:e.responsePreview});
     }finally{
       RelayAI._busy=false;btn.disabled=false;btn.innerHTML='Перевести и проверить <span>✦</span>';
       if(progress)progress.hidden=true;
