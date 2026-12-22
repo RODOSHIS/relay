@@ -2112,6 +2112,13 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       <section class="admin-section">
         <div class="admin-section-head"><div><span class="admin-kicker">MODERATION</span><h3>Последние сообщения</h3></div><span class="admin-section-icon">⌁</span></div>
         <input class="search-input admin-search" id="adminMessageSearch" placeholder="⌕  Поиск по тексту, автору или ID чата…" oninput="Admin.filterMessages(this.value)">
+        <div class="admin-filter-row">
+          <button class="admin-filter active" onclick="Admin.setMessageType('all')">Все</button>
+          <button class="admin-filter" onclick="Admin.setMessageType('text')">Текст</button>
+          <button class="admin-filter" onclick="Admin.setMessageType('files')">С вложениями</button>
+          <button class="admin-filter" onclick="Admin.loadMessages()">Обновить ↻</button>
+        </div>
+        <div class="admin-directory-summary" id="adminMessageSummary" aria-live="polite"></div>
         <div class="settings-card admin-messages-card" id="adminMessages"><div class="admin-loading">Загружаем сообщения…</div></div>
       </section>
       <section class="admin-section">
@@ -4500,8 +4507,18 @@ var Admin = {
       console.error('Relay Admin Center:', e);
     }
   },
-  _adminMessages: [], _adminMessageQuery: '',
+  _adminMessages: [], _adminMessageQuery: '', _adminMessageType: 'all',
   filterMessages: function(value) { Admin._adminMessageQuery = String(value || '').toLowerCase(); Admin.renderMessages(); },
+  setMessageType: function(type) {
+    Admin._adminMessageType = ['all','text','files'].includes(type) ? type : 'all';
+    document.querySelectorAll('#screenAdmin .admin-filter-row').forEach(function(row) {
+      if (!row.querySelector('button[onclick*="setMessageType"]')) return;
+      row.querySelectorAll('.admin-filter').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('onclick').indexOf("'" + Admin._adminMessageType + "'") !== -1);
+      });
+    });
+    Admin.renderMessages();
+  },
   loadMessages: async function() {
     var el = document.getElementById('adminMessages');
     if (!el) return;
@@ -4514,9 +4531,20 @@ var Admin = {
   },
   renderMessages: function() {
     var el = document.getElementById('adminMessages'); if (!el) return;
-    var q = Admin._adminMessageQuery;
-    var rows = (Admin._adminMessages || []).filter(function(m) { return !q || (m.text+' '+m.senderUsername+' '+m.chatId+' '+m.id).toLowerCase().includes(q); });
-    if (!rows.length) { el.innerHTML = '<div style="padding:14px;color:var(--text-muted);">Сообщения не найдены.</div>'; return; }
+    var q = Admin._adminMessageQuery, type = Admin._adminMessageType || 'all';
+    var allRows = Admin._adminMessages || [];
+    var rows = allRows.filter(function(m) {
+      var text = String(m.text || '') + ' ' + String(m.senderUsername || '') + ' ' + String(m.chatId || '') + ' ' + String(m.id || '') + ' ' + String(m.fileName || '');
+      if (type === 'files' && !m.hasAttachment) return false;
+      if (type === 'text' && (m.hasAttachment || !String(m.text || '').trim())) return false;
+      return !q || text.toLowerCase().includes(q);
+    });
+    var summary = document.getElementById('adminMessageSummary');
+    if (summary) {
+      var attachments = allRows.filter(function(m){return !!m.hasAttachment;}).length;
+      summary.innerHTML = '<span>Загружено: <b>' + allRows.length + '</b></span><span>С вложениями: <b>' + attachments + '</b></span><span>Показано: <b>' + rows.length + '</b></span>';
+    }
+    if (!rows.length) { el.innerHTML = '<div style="padding:14px;color:var(--text-muted);">Сообщения не найдены в выбранной категории.</div>'; return; }
     el.innerHTML = rows.map(function(m) {
       var preview = m.text || (m.hasAttachment ? '📎 ' + (m.fileName || 'Вложение') : 'Сообщение без текста');
       var date = m.createdAt ? new Date(m.createdAt).toLocaleString() : 'Дата неизвестна';
