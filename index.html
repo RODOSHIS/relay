@@ -3414,7 +3414,21 @@ var Chats = {
         });
       }
 
-      // Include cached profiles first, but never rely on the cache being complete.
+      // First ask Appwrite for an exact username match. This is the most
+      // reliable path for a known @username and avoids depending on a local
+      // chat cache or scanning unrelated profile rows.
+      try {
+        var exact = await tablesDB.listRows(DB_ID, COL_USERS, [
+          Query.equal('username', query),
+          Query.limit(10)
+        ]);
+        if (searchSeq !== Chats._searchSeq) return;
+        addRows(exact && exact.rows ? exact.rows : []);
+      } catch (exactError) {
+        console.warn('[Relay Search] Exact username lookup failed; trying directory scan:', exactError);
+      }
+
+      // Include cached profiles too, but never rely on the cache being complete.
       addRows(AppState.allChats || []);
 
       // Read the entire users directory in pages. Appwrite's default page is
