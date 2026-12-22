@@ -997,7 +997,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   }
 }
 
-/* Relay 9.3.0 — refined theme picker */
+/* Relay 10.0.0 — refined theme picker */
 .theme-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 11px;
@@ -1092,7 +1092,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 
 /* =========================================================
-   RELAY 9.3.0 — VIOLET DESKTOP + RESPONSIVE REDESIGN
+   RELAY 10.0.0 — VIOLET DESKTOP + RESPONSIVE REDESIGN
    Presentation layer only: existing IDs, event handlers and
    Appwrite integration are intentionally preserved.
    ========================================================= */
@@ -1591,25 +1591,20 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
 #screenAdmin .admin-user-actions button { min-width:34px;padding:7px 9px;border-radius:10px;background:rgba(139,92,246,.08);border-color:rgba(167,139,250,.17);color:#d8ccff; }
 #screenAdmin .admin-user-actions button.block { color:#fca5a5;border-color:rgba(248,113,113,.25);background:rgba(239,68,68,.07); }
 #screenAdmin .admin-messages-card { padding:18px;border-radius:17px;color:var(--text-muted);font-size:12px;border:1px solid rgba(167,139,250,.14);background:rgba(255,255,255,.025); }
-#screenAdmin .admin-refresh-btn { border:1px solid rgba(167,139,250,.22);background:rgba(139,92,246,.10);color:#d8ccff;border-radius:11px;padding:9px 13px;font:700 11px inherit;cursor:pointer;white-space:nowrap; }
-#screenAdmin .admin-message-list { display:flex;flex-direction:column;gap:10px; }
-#screenAdmin .admin-message { display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:start;padding:13px;border:1px solid rgba(167,139,250,.12);border-radius:15px;background:linear-gradient(135deg,rgba(139,92,246,.065),rgba(255,255,255,.018)); }
-#screenAdmin .admin-message-avatar { width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:white;font-size:14px;font-weight:800; }
-#screenAdmin .admin-message-main { min-width:0; }
-#screenAdmin .admin-message-top { display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px; }
-#screenAdmin .admin-message-author { color:var(--text);font-size:12px;font-weight:800; }
-#screenAdmin .admin-message-time { color:var(--text-muted);font-size:10px; }
-#screenAdmin .admin-message-text { color:var(--text);font-size:12px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap; }
-#screenAdmin .admin-message-meta { display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;color:var(--text-muted);font-size:9px; }
-#screenAdmin .admin-message-meta span { padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.045); }
-#screenAdmin .admin-message-delete { border:1px solid rgba(248,113,113,.24);background:rgba(239,68,68,.08);color:#fca5a5;border-radius:10px;padding:8px 10px;font:700 10px inherit;cursor:pointer; }
-#screenAdmin .admin-message-empty { padding:24px 12px;text-align:center;color:var(--text-muted);font-size:12px; }
-@media(max-width:520px) { #screenAdmin .admin-message { grid-template-columns:34px minmax(0,1fr); } #screenAdmin .admin-message-avatar { width:32px;height:32px; } #screenAdmin .admin-message-delete { grid-column:2;justify-self:start; } #screenAdmin .admin-refresh-btn { padding:8px 10px; } }
 .admin-loading { padding:18px;color:var(--text-muted);font-size:12px; }
 .admin-footer { display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 2px 4px;color:var(--text-muted);font-size:10px; }
 .admin-footer button { margin-left:auto;border:0;background:transparent;color:#c4b5fd;font:600 10px inherit;cursor:pointer; }
 @media(max-width:700px) { #screenAdmin .admin-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-welcome { min-height:130px;padding:21px 19px; } .admin-shield { width:52px;height:52px;font-size:26px;border-radius:17px; } #screenAdmin .admin-user { align-items:flex-start; } #screenAdmin .admin-user-actions { width:100%;padding-left:53px; } .admin-filter { flex:1 1 auto;text-align:center;padding:9px 10px; } }
 
+
+.call-overlay{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:18px;background:rgba(8,6,20,.88);backdrop-filter:blur(18px)}
+.call-overlay.show{display:flex}.call-window{position:relative;width:min(440px,100%);min-height:440px;padding:30px 24px 24px;border:1px solid rgba(167,139,250,.28);border-radius:30px;background:radial-gradient(circle at 50% 0%,rgba(139,92,246,.22),transparent 48%),linear-gradient(155deg,#211a37,#100f1d);box-shadow:0 30px 100px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;color:#fff;text-align:center;overflow:hidden}
+.call-topline{display:flex;align-items:center;gap:8px;color:#c4b5fd;font-size:13px;font-weight:700;letter-spacing:.04em}.call-live-dot{width:8px;height:8px;border-radius:50%;background:#a78bfa;box-shadow:0 0 14px #a78bfa;animation:callPulse 1.5s infinite}@keyframes callPulse{50%{opacity:.35;transform:scale(.75)}}
+.call-avatar{width:112px;height:112px;margin:42px 0 16px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#4f46e5);border:4px solid rgba(196,181,253,.35);font-size:42px;font-weight:800;box-shadow:0 12px 40px rgba(124,58,237,.35)}
+.call-window h2{margin:0;font-size:23px}.call-window p{margin:8px 0 22px;color:#c4bfd5;font-size:14px}.call-controls{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:auto;padding-top:20px}.call-control{width:66px;height:66px;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:rgba(255,255,255,.09);color:#fff;font-size:23px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}.call-control small{font-size:10px;color:#ddd6fe}.call-control.call-end{background:#dc3545;border-color:#f87171}.call-control.call-accept{background:#16a34a;border-color:#4ade80}.call-cancel-link{margin-top:24px;border:0;background:none;color:#c4b5fd;font-size:13px;cursor:pointer}.call-video-stage{position:relative;width:100%;height:260px;margin:10px 0 12px;border-radius:20px;overflow:hidden;background:#090812}.call-video-stage #remoteCallVideo{width:100%;height:100%;object-fit:cover}.call-video-stage #localCallVideo{position:absolute;right:10px;bottom:10px;width:88px;height:124px;object-fit:cover;border:2px solid rgba(255,255,255,.7);border-radius:14px;background:#211a37}.call-video-stage~.call-controls{margin-top:0}.call-overlay.video-active .call-avatar{display:none}.call-overlay.video-active #callPeerName{font-size:18px}.call-overlay.video-active #callPeerStatus{margin-bottom:8px}.call-header-btn{color:#c4b5fd!important}
+@media(max-width:520px){.call-window{min-height:420px;border-radius:26px}.call-avatar{margin-top:38px}}
+
+#remoteCallAudio{display:none;}
 </style>
 </head>
 <body data-theme="dark">
@@ -1666,6 +1661,8 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
       <button class="icon-btn" onclick="Chats.close()">←</button>
       <h1 id="chatTitle">Чат</h1>
       <div style="display:flex;gap:6px;">
+        <button class="icon-btn call-header-btn" id="voiceCallBtn" title="Голосовой звонок" onclick="Calls.start('audio')" style="display:none;">📞</button>
+        <button class="icon-btn call-header-btn" id="videoCallBtn" title="Видеозвонок" onclick="Calls.start('video')" style="display:none;">📹</button>
         <button class="icon-btn" onclick="Chats.openGallery()">📷</button>
         <button class="icon-btn" onclick="Chats.openMenu()">⋯</button>
       </div>
@@ -1687,6 +1684,30 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
       <button class="send-btn" onclick="Chats.send()">➤</button>
     </div>
     <input type="file" id="fileInput" style="display:none" onchange="Media.uploadFile(this.files[0])">
+  </div>
+  <div class="call-overlay" id="callOverlay" aria-live="polite">
+    <div class="call-window">
+      <div class="call-topline"><span class="call-live-dot"></span><span id="callStateLabel">Relay Call</span></div>
+      <div class="call-avatar" id="callAvatar">R</div>
+      <h2 id="callPeerName">Пользователь</h2>
+      <p id="callPeerStatus">Соединение…</p>
+      <div class="call-video-stage" id="callVideoStage" style="display:none;">
+        <video id="remoteCallVideo" autoplay playsinline></video>
+        <audio id="remoteCallAudio" autoplay></audio>
+        <video id="localCallVideo" autoplay playsinline muted></video>
+      </div>
+      <div class="call-controls" id="activeCallControls" style="display:none;">
+        <button class="call-control" id="callMuteBtn" onclick="Calls.toggleMute()">🎙️<small>Микрофон</small></button>
+        <button class="call-control" id="callCameraBtn" onclick="Calls.toggleCamera()">📷<small>Камера</small></button>
+        <button class="call-control" id="callShareBtn" onclick="Calls.toggleScreenShare()">🖥️<small>Экран</small></button>
+        <button class="call-control call-end" onclick="Calls.end()">📞<small>Завершить</small></button>
+      </div>
+      <div class="call-controls" id="incomingCallControls" style="display:none;">
+        <button class="call-control call-end" onclick="Calls.reject()">✕<small>Отклонить</small></button>
+        <button class="call-control call-accept" onclick="Calls.accept()">✓<small>Принять</small></button>
+      </div>
+      <button class="call-cancel-link" id="outgoingCancelBtn" onclick="Calls.end()">Отменить звонок</button>
+    </div>
   </div>
   <div class="screen hidden" id="screenSettings">
     <div class="header">
@@ -1768,7 +1789,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
       <div class="settings-card">
         <div class="setting-row" onclick="Profile.changeUsername()"><div class="setting-icon">✏️</div><div class="setting-info"><span class="setting-title">Сменить @username</span><span class="setting-desc">Новый никнейм</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" onclick="UI.show('screenChats')"><div class="setting-icon">💬</div><div class="setting-info"><span class="setting-title">Чаты</span><span class="setting-desc">Все диалоги</span></div><span class="setting-arrow">›</span></div>
-        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 9.3.0</span></div><span class="setting-arrow">›</span></div>
+        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 10.0.0</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()"><div class="setting-icon">🛡️</div><div class="setting-info"><span class="setting-title">Админ-панель</span><span class="setting-desc">Управление пользователями и сообщениями</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="devConsoleRow" style="display:none;" onclick="DevConsole.open()"><div class="setting-icon">🛠️</div><div class="setting-info"><span class="setting-title" id="devConsoleTitle">Консоль</span><span class="setting-desc" id="devConsoleDesc"></span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row setting-row-danger" onclick="Auth.logout()"><div class="setting-icon">🚪</div><div class="setting-info"><span class="setting-title" style="color:var(--danger);">Выйти</span><span class="setting-desc">Завершить сессию</span></div></div>
@@ -1806,9 +1827,8 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
         <div class="settings-card admin-user-list" id="adminUsers"><div class="admin-loading">Загружаем список…</div></div>
       </section>
       <section class="admin-section">
-        <div class="admin-section-head"><div><span class="admin-kicker">MODERATION · LIVE</span><h3>Последние сообщения</h3><div class="admin-count-label" id="adminMessageCount">Последние 30 сообщений</div></div><button class="admin-refresh-btn" onclick="Admin.loadMessages()" title="Обновить сообщения">↻ Обновить</button></div>
-        <input class="search-input admin-search" id="adminMessageSearch" placeholder="⌕  Поиск по тексту, автору или ID чата…" oninput="Admin.filterMessages(this.value)">
-        <div class="settings-card admin-messages-card" id="adminMessages"><div class="admin-loading">Загрузка сообщений…</div></div>
+        <div class="admin-section-head"><div><span class="admin-kicker">MODERATION</span><h3>Последние сообщения</h3></div><span class="admin-section-icon">⌁</span></div>
+        <div class="settings-card admin-messages-card" id="adminMessages">Сообщения пока не подключены к серверной админ-функции.</div>
       </section>
       <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
     </div>
@@ -1819,7 +1839,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
       <h2 style="font-size:23px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:22px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">9</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">10.0.0</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261220</span></div>
       </div>
@@ -1893,7 +1913,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
 </div>
 <script>
 const RELAY_VERSION = '10.0.0';
-const { Client, Account, TablesDB, Storage, ID, Query, Functions } = Appwrite;
+const { Client, Account, TablesDB, Storage, ID, Query, Functions, Permission, Role } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
 const DB_ID = '6b1aec8700388749720e';
@@ -2130,7 +2150,7 @@ var Notif = {
   totalUnread: function() { var sum = 0; Object.keys(AppState.unread).forEach(function(k){ sum += AppState.unread[k]; }); return sum; },
   updateTitle: function() {
     var n = Notif.badgeOn ? Notif.totalUnread() : 0;
-    document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay 9 — Messenger';
+    document.title = (n > 0 ? '(' + n + ') ' : '') + 'Relay — Premium Messenger';
     var fav = document.querySelector('link[rel="icon"]');
     if (fav) {
       if (n > 0) fav.href = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#6366f1"/><text x="32" y="42" font-size="34" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">' + n + '</text></svg>');
@@ -2629,7 +2649,7 @@ if (writeBtn) {
       });
       AppState.profileRowId = created.$id; AppState.username = username;
       AppState.isPremium = false; AppState.premiumExpire = 0; AppState.isTester = false;
-      await Chats.load(); Presence.start(); Theme.load(); Accent.load(); Premium.applyChatBg();
+      await Chats.load(); Presence.start(); Calls.init(); Theme.load(); Accent.load(); Premium.applyChatBg();
       UI.show('screenChats');
     } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
   },
@@ -2749,7 +2769,7 @@ var Auth = {
         try { AppState.pinnedChats = JSON.parse(profile.pinnedChats || '[]'); } catch (e) { AppState.pinnedChats = []; }
         try { AppState.archivedChats = JSON.parse(profile.archivedChats || '[]'); } catch (e) { AppState.archivedChats = []; }
         if (AppState.isBlocked) { toast('Аккаунт заблокирован', 'err'); try { await account.deleteSession('current'); } catch(e){} return; }
-        await Chats.load(); Presence.start(); Theme.load(); Accent.load(); Premium.applyChatBg();
+        await Chats.load(); Presence.start(); Calls.init(); Theme.load(); Accent.load(); Premium.applyChatBg();
         UI.show('screenChats');
       }
     } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
@@ -2772,7 +2792,7 @@ var Auth = {
     if (Chats.unsubscribeMessages) Chats.unsubscribeMessages();
     if (Typing.stop) Typing.stop();
     AppState = { user: null, username: '', email: '', isPremium: false, premiumExpire: 0, isTester: false, isBlocked: false, avatarUrl: '', bio: '', status: '', pinnedChats: [], archivedChats: [], chats: [], allChats: [], currentChatId: null, onlineUsers: {}, profileRowId: null, editingMsgId: null, unread: {}, searchMode: false, lastMsgs: {}, replyToMsg: null, typingChats: {} };
-    document.title = 'Relay 9 — Messenger';
+    document.title = 'Relay — Premium Messenger';
     Theme.load();
     Accent.reset(true);
     Premium.applyChatBg();
@@ -3028,6 +3048,116 @@ var Groups = {
       document.getElementById('modalGroup').classList.add('show');
     } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   }
+};
+
+var Calls = {
+  TABLE: 'calls', POLL_MS: 1800, _timer: null, _row: null, _pc: null,
+  _local: null, _remoteCandidates: [], _seenCandidates: {}, _candidateQueue: Promise.resolve(),
+  _side: null, _mode: 'audio', _muted: false, _cameraOff: false, _busy: false,
+  _peerId: null, _peerName: '', _startedAt: 0, _unloadBound: false, _screenStream: null, _screenSender: null, _cameraTrack: null,
+  isGroupChat: function(){ return !AppState.currentChatId || String(AppState.currentChatId).indexOf('group_') === 0 || !!(AppState.allChats||[]).find(function(c){return c._isGroup && c.$id===AppState.currentChatId;}); },
+  peer: function(){ return (AppState.allChats||[]).find(function(c){return !c._isGroup && c.userId===AppState.currentChatId;}) || {}; },
+  startPolling: function(){ if (Calls._timer) clearInterval(Calls._timer); Calls._timer=setInterval(Calls.poll,Calls.POLL_MS); Calls.poll(); },
+  stopPolling: function(){ if(Calls._timer)clearInterval(Calls._timer);Calls._timer=null; },
+  showButtons: function(){ var show=!!AppState.user && !Calls.isGroupChat(); ['voiceCallBtn','videoCallBtn'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=show?'':'none';}); },
+  showOverlay: function(incoming){
+    var box=document.getElementById('callOverlay');box.classList.add('show');box.classList.toggle('video-active',Calls._mode==='video');
+    document.getElementById('callPeerName').textContent=Calls._peerName||'Пользователь';
+    document.getElementById('callPeerStatus').textContent=incoming?'Входящий '+(Calls._mode==='video'?'видеозвонок':'голосовой звонок'):'Подключение…';
+    document.getElementById('callAvatar').textContent=(Calls._peerName||'R').replace('@','').charAt(0).toUpperCase();
+    document.getElementById('callStateLabel').textContent=incoming?'ВХОДЯЩИЙ ЗВОНОК':'RELAY CALL';
+    document.getElementById('incomingCallControls').style.display=incoming?'flex':'none';
+    document.getElementById('activeCallControls').style.display=incoming?'none':'flex';
+    document.getElementById('outgoingCancelBtn').style.display=incoming?'none':(Calls._side==='caller'?'':'none');
+    document.getElementById('callVideoStage').style.display=Calls._mode==='video'?'block':'none';
+    document.getElementById('callCameraBtn').style.display=Calls._mode==='video'?'flex':'none';
+    document.getElementById('callShareBtn').style.display=Calls._mode==='video'?'flex':'none';
+  },
+  start: async function(mode){
+    if(!AppState.user || Calls.isGroupChat()) { toast('Звонки доступны только в личных чатах','err');return; }
+    if(Calls._busy){toast('Сначала завершите текущий звонок','err');return;}
+    var peer=Calls.peer(); if(!peer.userId || peer.userId===AppState.user.$id){toast('Не удалось определить собеседника','err');return;}
+    Calls._busy=true;Calls._mode=mode==='video'?'video':'audio';Calls._peerId=peer.userId;Calls._peerName='@'+(peer.username||'user');Calls._side='caller';
+    try{
+      Calls._local=await navigator.mediaDevices.getUserMedia({audio:true,video:Calls._mode==='video'});
+      if(Calls._mode==='video')document.getElementById('localCallVideo').srcObject=Calls._local;
+      var callPerms=[Permission.read(Role.user(AppState.user.$id)),Permission.read(Role.user(peer.userId)),Permission.update(Role.user(AppState.user.$id)),Permission.update(Role.user(peer.userId)),Permission.delete(Role.user(AppState.user.$id)),Permission.delete(Role.user(peer.userId))];
+      Calls._row=await tablesDB.createRow(DB_ID,Calls.TABLE,ID.unique(),{callerId:AppState.user.$id,calleeId:peer.userId,status:'ringing',mode:Calls._mode,offer:'',answer:'',callerCandidates:'[]',calleeCandidates:'[]',createdAt:Date.now(),updatedAt:Date.now()},callPerms);
+      Calls._startedAt=Date.now();Calls.showOverlay(false);Calls.setStatus('Вызов…');Calls.createPeer();
+      Calls._local.getTracks().forEach(function(t){var sender=Calls._pc.addTrack(t,Calls._local);if(t.kind==='video'){Calls._cameraTrack=t;Calls._screenSender=sender;}});
+      var offer=await Calls._pc.createOffer();await Calls._pc.setLocalDescription(offer);
+      await tablesDB.updateRow(DB_ID,Calls.TABLE,Calls._row.$id,{offer:JSON.stringify(Calls._pc.localDescription),updatedAt:Date.now()});
+      Calls.startPolling();
+    }catch(e){console.error('[Relay Calls] start',e);toast('Не удалось начать звонок: '+(e.message||e),'err');await Calls.cleanup(false);}
+  },
+  createPeer: function(){
+    Calls._pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+    Calls._pc.ontrack=function(ev){var stream=ev.streams&&ev.streams[0];if(stream){var v=document.getElementById('remoteCallVideo');var a=document.getElementById('remoteCallAudio');if(Calls._mode==='video'){if(v)v.srcObject=stream;if(a)a.srcObject=null;}else{if(a)a.srcObject=stream;if(v)v.srcObject=null;}}};
+    Calls._pc.onicecandidate=function(ev){if(!ev.candidate||!Calls._row)return;var key=Calls._side==='caller'?'callerCandidates':'calleeCandidates';Calls._candidateQueue=Calls._candidateQueue.then(async function(){try{var row=await tablesDB.getRow(DB_ID,Calls.TABLE,Calls._row.$id);var arr=[];try{arr=JSON.parse(row[key]||'[]')}catch(e){};arr.push(ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate);await tablesDB.updateRow(DB_ID,Calls.TABLE,Calls._row.$id,{[key]:JSON.stringify(arr),updatedAt:Date.now()});}catch(e){console.warn('[Relay Calls] ICE signal',e);}});};
+    Calls._pc.onconnectionstatechange=function(){if(!Calls._pc)return;var st=Calls._pc.connectionState;if(st==='connected')Calls.setStatus('На связи');if(st==='failed'){Calls.setStatus('Не удалось соединиться');toast('Не удалось установить соединение. Возможно, нужна TURN-настройка.','err');}if(st==='disconnected')Calls.setStatus('Соединение прервано…');};
+  },
+  setStatus: function(t){var el=document.getElementById('callPeerStatus');if(el)el.textContent=t;},
+  accept: async function(){
+    if(!Calls._row||Calls._side!=='callee')return;
+    try{
+      Calls._local=await navigator.mediaDevices.getUserMedia({audio:true,video:Calls._mode==='video'});
+      if(Calls._mode==='video')document.getElementById('localCallVideo').srcObject=Calls._local;
+      Calls.createPeer();Calls._local.getTracks().forEach(function(t){var sender=Calls._pc.addTrack(t,Calls._local);if(t.kind==='video'){Calls._cameraTrack=t;Calls._screenSender=sender;}});
+      await Calls._pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(Calls._row.offer)));
+      var answer=await Calls._pc.createAnswer();await Calls._pc.setLocalDescription(answer);
+      await tablesDB.updateRow(DB_ID,Calls.TABLE,Calls._row.$id,{status:'accepted',answer:JSON.stringify(Calls._pc.localDescription),updatedAt:Date.now()});
+      document.getElementById('incomingCallControls').style.display='none';document.getElementById('activeCallControls').style.display='flex';document.getElementById('outgoingCancelBtn').style.display='none';Calls.setStatus('Соединение…');
+      Calls.startPolling();await Calls.syncCandidates();
+    }catch(e){console.error('[Relay Calls] accept',e);toast('Не удалось принять звонок: '+(e.message||e),'err');Calls.end();}
+  },
+  poll: async function(){
+    if(!AppState.user)return;
+    try{
+      if(!Calls._row){
+        var incoming=await tablesDB.listRows(DB_ID,Calls.TABLE,[Query.equal('calleeId',AppState.user.$id),Query.equal('status','ringing'),Query.orderDesc('createdAt'),Query.limit(1)]);
+        if(incoming.rows&&incoming.rows.length){var row=incoming.rows[0];if(Date.now()-(row.createdAt||0)<60000){Calls._row=row;Calls._peerId=row.callerId;Calls._side='callee';Calls._mode=row.mode==='video'?'video':'audio';var u=(AppState.allChats||[]).find(function(c){return c.userId===row.callerId;});Calls._peerName='@'+(u&&u.username||'пользователь');Calls._busy=true;Calls.showOverlay(true);}}
+        return;
+      }
+      var row=await tablesDB.getRow(DB_ID,Calls.TABLE,Calls._row.$id);Calls._row=row;
+      if(['ended','rejected','missed'].indexOf(row.status)!==-1){Calls.setStatus(row.status==='rejected'?'Звонок отклонён':'Звонок завершён');setTimeout(function(){Calls.cleanup(false);},1100);return;}
+      if(Calls._side==='caller' && row.status==='accepted' && row.answer && Calls._pc && !Calls._pc.currentRemoteDescription){await Calls._pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(row.answer)));Calls.setStatus('Соединение…');}
+      if(Calls._side==='caller' && row.status==='ringing' && Date.now()-Calls._startedAt>45000){await Calls.markStatus('missed');Calls.setStatus('Нет ответа');setTimeout(function(){Calls.cleanup(false);},1000);return;}
+      if(Calls._side==='callee' && row.status==='ringing' && Date.now()-(row.createdAt||0)>45000){Calls.setStatus('Пропущенный звонок');setTimeout(function(){Calls.cleanup(false);},1000);return;}
+      if(Calls._pc && Calls._pc.remoteDescription)await Calls.syncCandidates();
+    }catch(e){console.warn('[Relay Calls] poll',e);}
+  },
+  syncCandidates: async function(){
+    if(!Calls._row||!Calls._pc||!Calls._pc.remoteDescription)return;
+    var field=Calls._side==='caller'?'calleeCandidates':'callerCandidates';var arr=[];try{arr=JSON.parse(Calls._row[field]||'[]')}catch(e){}
+    for(var i=0;i<arr.length;i++){var c=arr[i];var key=c.candidate+'|'+c.sdpMid+'|'+c.sdpMLineIndex;if(Calls._seenCandidates[key])continue;Calls._seenCandidates[key]=true;try{await Calls._pc.addIceCandidate(new RTCIceCandidate(c));}catch(e){console.warn('[Relay Calls] add ICE',e);}}
+  },
+  markStatus: async function(status){if(Calls._row)try{await tablesDB.updateRow(DB_ID,Calls.TABLE,Calls._row.$id,{status:status,updatedAt:Date.now()});}catch(e){}},
+  reject: async function(){await Calls.markStatus('rejected');Calls.cleanup(false);},
+  end: async function(){await Calls.markStatus('ended');Calls.cleanup(false);},
+  toggleMute: function(){if(!Calls._local)return;Calls._muted=!Calls._muted;Calls._local.getAudioTracks().forEach(function(t){t.enabled=!Calls._muted;});document.getElementById('callMuteBtn').innerHTML=(Calls._muted?'🔇':'🎙️')+'<small>'+(Calls._muted?'Включить звук':'Микрофон')+'</small>';},
+  toggleCamera: function(){if(!Calls._local)return;Calls._cameraOff=!Calls._cameraOff;Calls._local.getVideoTracks().forEach(function(t){t.enabled=!Calls._cameraOff;});document.getElementById('callCameraBtn').innerHTML=(Calls._cameraOff?'🚫':'📷')+'<small>'+(Calls._cameraOff?'Включить камеру':'Камера')+'</small>';},
+  toggleScreenShare: async function(){
+    if(Calls._mode!=='video'||!Calls._pc||!Calls._screenSender){toast('Демонстрация экрана доступна во время видеозвонка','info');return;}
+    if(Calls._screenStream){
+      var track=Calls._cameraTrack;
+      try{await Calls._screenSender.replaceTrack(track||null);}catch(e){toast('Не удалось вернуть камеру: '+e.message,'err');return;}
+      Calls._screenStream.getTracks().forEach(function(t){t.stop();});Calls._screenStream=null;
+      var b=document.getElementById('callShareBtn');if(b)b.innerHTML='🖥️<small>Экран</small>';
+      toast('Демонстрация экрана остановлена','ok');return;
+    }
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Браузер не поддерживает демонстрацию экрана','err');return;}
+    try{
+      Calls._screenStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+      var track=Calls._screenStream.getVideoTracks()[0];
+      if(!track)throw new Error('Не получен видеопоток экрана');
+      await Calls._screenSender.replaceTrack(track);
+      track.onended=function(){if(Calls._screenStream){Calls._screenStream=null;if(Calls._cameraTrack)Calls._screenSender.replaceTrack(Calls._cameraTrack).catch(function(){});var b=document.getElementById('callShareBtn');if(b)b.innerHTML='🖥️<small>Экран</small>';}};
+      var b=document.getElementById('callShareBtn');if(b)b.innerHTML='⏹️<small>Остановить</small>';
+      toast('Демонстрация экрана включена','ok');
+    }catch(e){Calls._screenStream=null;if(e.name!=='NotAllowedError')toast('Не удалось показать экран: '+(e.message||e),'err');}
+  },
+  cleanup: async function(update){if(update)await Calls.markStatus('ended');if(Calls._pc){try{Calls._pc.close()}catch(e){}}Calls._pc=null;if(Calls._screenStream){Calls._screenStream.getTracks().forEach(function(t){t.stop()});}Calls._screenStream=null;Calls._screenSender=null;Calls._cameraTrack=null;if(Calls._local){Calls._local.getTracks().forEach(function(t){t.stop()});}Calls._local=null;['remoteCallVideo','localCallVideo','remoteCallAudio'].forEach(function(id){var v=document.getElementById(id);if(v)v.srcObject=null;});document.getElementById('callOverlay').classList.remove('show','video-active');Calls._row=null;Calls._peerId=null;Calls._peerName='';Calls._busy=false;Calls._side=null;Calls._seenCandidates={};Calls._candidateQueue=Promise.resolve();Calls._muted=false;Calls._cameraOff=false;},
+  init: function(){if(!Calls._timer)Calls.startPolling();if(!Calls._unloadBound){Calls._unloadBound=true;window.addEventListener('beforeunload',function(){if(Calls._row)Calls.markStatus('ended');});}}
 };
 
 var Chats = {
@@ -3384,6 +3514,7 @@ var Chats = {
     var target = AppState.allChats.find(function(c){ return !c._isGroup && c.userId === userId; });
     if (target && target.blocked) { toast('Пользователь заблокирован', 'err'); return; }
     AppState.currentChatId = userId;
+    if (typeof Calls !== 'undefined') Calls.showButtons();
     AppState.searchMode = false;
     var targetU = AppState.allChats.find(function(c){ return !c._isGroup && c.userId === userId; });
     var online = Presence.isOnline(userId);
@@ -3408,6 +3539,7 @@ var Chats = {
 
   openGroup: async function(groupId, name) {
     AppState.currentChatId = groupId;
+    if (typeof Calls !== 'undefined') Calls.showButtons();
     AppState.searchMode = false;
     document.getElementById('chatTitle').innerText = name;
     UI.show('screenChat');
@@ -3791,7 +3923,7 @@ var Settings = {
 };
 
 var Admin = {
-  _adminUsers: [], _adminMessages: [], _adminFilter: 'all', _adminQuery: '', _adminMessageQuery: '',
+  _adminUsers: [], _adminFilter: 'all', _adminQuery: '',
   _adminCall: async function(action, payload) {
     const functions = new Functions(client);
     const execution = await functions.createExecution({
@@ -3858,73 +3990,12 @@ var Admin = {
         '<div class="admin-stat"><div class="admin-stat-value">' + (c.testersTotal || 0) + '</div><div class="admin-stat-label">Команда тестирования</div></div>' +
         '<div class="admin-stat"><div class="admin-stat-value">' + (c.blockedTotal || 0) + '</div><div class="admin-stat-label">Заблокировано</div></div>';
       Admin._adminUsers = data.users || []; Admin.renderUsers();
-      await Admin.loadMessages();
+      if (msgEl) msgEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Последние сообщения пока не подключены к серверной админ-функции.</div>';
     } catch (e) {
       statsEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       if (msgEl) msgEl.innerHTML = '';
       console.error('Relay Admin Center:', e);
-    }
-  },
-  filterMessages: function(value) {
-    Admin._adminMessageQuery = (value || '').toLowerCase().trim();
-    Admin.renderMessages();
-  },
-  loadMessages: async function() {
-    var box = document.getElementById('adminMessages');
-    var count = document.getElementById('adminMessageCount');
-    if (!box) return;
-    box.innerHTML = '<div class="admin-loading">Загружаем последние сообщения…</div>';
-    try {
-      var result = await Admin._adminCall('adminListMessages');
-      Admin._adminMessages = result.messages || [];
-      if (count) count.textContent = 'Загружено: ' + Admin._adminMessages.length + ' · максимум 30';
-      Admin.renderMessages();
-    } catch (e) {
-      box.innerHTML = '<div class="admin-message-empty">Не удалось загрузить сообщения.<br>' + escapeHTML(e.message) + '</div>';
-      if (count) count.textContent = 'Ошибка загрузки';
-      console.error('Relay message moderation:', e);
-    }
-  },
-  renderMessages: function() {
-    var box = document.getElementById('adminMessages');
-    if (!box) return;
-    var q = Admin._adminMessageQuery || '';
-    var rows = (Admin._adminMessages || []).filter(function(m) {
-      var haystack = [m.text, m.senderUsername, m.senderId, m.chatId, m.fileName, m.id].join(' ').toLowerCase();
-      return !q || haystack.indexOf(q) !== -1;
-    });
-    if (!rows.length) {
-      box.innerHTML = '<div class="admin-message-empty">' + (q ? 'По запросу ничего не найдено.' : 'Сообщений пока нет.') + '</div>';
-      return;
-    }
-    box.innerHTML = '<div class="admin-message-list">' + rows.map(function(m) {
-      var id = String(m.id || '').replace(/[^A-Za-z0-9._-]/g, '');
-      var author = m.senderUsername ? '@' + m.senderUsername : (m.senderId || 'Неизвестный автор');
-      var content = m.text ? String(m.text) : (m.fileName ? '📎 Файл: ' + m.fileName : 'Сообщение без текста');
-      var date = m.createdAt ? new Date(m.createdAt).toLocaleString() : 'Дата неизвестна';
-      var chat = m.chatId || 'не указан';
-      return '<article class="admin-message">' +
-        '<div class="admin-message-avatar">' + escapeHTML((m.senderUsername || m.senderId || '?').charAt(0).toUpperCase()) + '</div>' +
-        '<div class="admin-message-main"><div class="admin-message-top"><span class="admin-message-author">' + escapeHTML(author) + '</span><span class="admin-message-time">' + escapeHTML(date) + '</span></div>' +
-        '<div class="admin-message-text">' + escapeHTML(content) + '</div>' +
-        '<div class="admin-message-meta"><span>Чат: ' + escapeHTML(chat) + '</span><span>ID: ' + escapeHTML(id || '—') + '</span></div></div>' +
-        '<button class="admin-message-delete" onclick="Admin.deleteMessage(\'' + id + '\')" ' + (!id ? 'disabled' : '') + '>Удалить</button>' +
-        '</article>';
-    }).join('') + '</div>';
-  },
-  deleteMessage: async function(messageId) {
-    if (!messageId) return;
-    if (!confirm('Удалить это сообщение без возможности восстановления?')) return;
-    try {
-      await Admin._adminCall('adminDeleteMessage', { messageId: messageId });
-      Admin._adminMessages = (Admin._adminMessages || []).filter(function(m) { return String(m.id) !== String(messageId); });
-      var count = document.getElementById('adminMessageCount');
-      if (count) count.textContent = 'Загружено: ' + Admin._adminMessages.length + ' · максимум 30';
-      Admin.renderMessages();
-      toast('Сообщение удалено', 'success');
-    } catch (e) {
-      toast(e.message || 'Не удалось удалить сообщение', 'err');
     }
   },
   setPremium: async function(userId, enabled) {
@@ -3953,7 +4024,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v9.3.0', 'info');
+      this.log('Relay Dev Console v10.0.0', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
@@ -4228,6 +4299,7 @@ var DevConsole = {
       if (AppState.isBlocked) { try { await account.deleteSession('current'); } catch(e){} UI.show('screenAuth'); return; }
       await Chats.load();
       Presence.start();
+      Calls.init();
       Theme.load();
       Accent.load();
       Premium.applyChatBg();
