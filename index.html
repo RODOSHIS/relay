@@ -3609,28 +3609,13 @@ var Calls = {
   _local: null, _remoteCandidates: [], _seenCandidates: {}, _candidateQueue: Promise.resolve(),
   _side: null, _mode: 'audio', _muted: false, _cameraOff: false, _busy: false,
   _peerId: null, _peerName: '', _startedAt: 0, _unloadBound: false, _screenStream: null, _screenSender: null, _cameraTrack: null,
-  _jwt: null, _jwtExpiresAt: 0, _jwtPromise: null,
 
   api: async function(action, payload) {
     if (!AppState.user) throw new Error('Войди в Relay заново.');
-    if (!Calls._jwt || Date.now() >= Calls._jwtExpiresAt) {
-      if (!Calls._jwtPromise) {
-        Calls._jwtPromise = account.createJWT().then(function(result) {
-          if (!result || !result.jwt) throw new Error('Не удалось получить токен авторизации.');
-          Calls._jwt = result.jwt;
-          Calls._jwtExpiresAt = Date.now() + 14 * 60 * 1000;
-          return Calls._jwt;
-        }).finally(function() { Calls._jwtPromise = null; });
-      }
-      await Calls._jwtPromise;
-    }
-    // Appwrite reserves x-appwrite-* headers. Authenticate the execution with
-    // the SDK client's JWT transport instead of passing the JWT as a custom header.
-    var callClient = new Client()
-      .setEndpoint(APPWRITE_ENDPOINT)
-      .setProject(APPWRITE_PROJECT_ID)
-      .setJWT(Calls._jwt);
-    var functions = new Functions(callClient);
+    // Reuse the main authenticated browser client. Appwrite will forward
+    // the signed-in user's session as x-appwrite-user-jwt to the function.
+    // Creating a second JWT-only client here can make the execution appear as a guest.
+    var functions = new Functions(client);
     var execution = await functions.createExecution({
       functionId: Calls.FUNCTION_ID,
       body: JSON.stringify(Object.assign({ action: action }, payload || {})),
