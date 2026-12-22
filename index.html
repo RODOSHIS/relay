@@ -2110,6 +2110,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         <input class="search-input admin-search" id="adminMessageSearch" placeholder="⌕  Поиск по тексту, автору или ID чата…" oninput="Admin.filterMessages(this.value)">
         <div class="settings-card admin-messages-card" id="adminMessages"><div class="admin-loading">Загружаем сообщения…</div></div>
       </section>
+      <section class="admin-section">
+        <div class="admin-section-head"><div><span class="admin-kicker">TESTER TEAM</span><h3>Отчёты тестировщиков</h3></div><span class="admin-section-icon">🧪</span></div>
+        <div class="admin-filter-row">
+          <button class="admin-filter active" onclick="Admin.setReportFilter('all')">Все</button>
+          <button class="admin-filter" onclick="Admin.setReportFilter('open')">Новые</button>
+          <button class="admin-filter" onclick="Admin.setReportFilter('in_progress')">В работе</button>
+          <button class="admin-filter" onclick="Admin.setReportFilter('resolved')">Решённые</button>
+        </div>
+        <div class="settings-card admin-messages-card" id="adminTesterReports"><div class="admin-loading">Загружаем отчёты…</div></div>
+      </section>
       <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
     </div>
   </div>
@@ -2131,10 +2141,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         <div class="settings-card tester-card"><h3>Текущая миссия</h3><p>Проверь основные сценарии Relay и отметь результат во вкладке «Тестирование».</p><button class="premium-cta" onclick="TesterConsole.tab('tests')">Начать проверку →</button></div>
       </section>
       <section class="tester-pane hidden" id="testerPaneTests"><div class="settings-card tester-card"><h3>Чек-лист проверки</h3><p class="tester-note">Отметки сохраняются на этом устройстве.</p><div id="testerChecklist"></div></div></section>
-      <section class="tester-pane hidden" id="testerPaneErrors"><div class="settings-card tester-card"><h3>Сообщить об ошибке</h3><label class="tester-label">Краткое название</label><input id="testerBugTitle" class="search-input" placeholder="Например: не отправляется сообщение"><label class="tester-label">Где возникла ошибка?</label><select id="testerBugArea" class="search-input"><option>Чаты и сообщения</option><option>Файлы</option><option>Звонки и видеосвязь</option><option>Уведомления</option><option>Профиль</option><option>Вход и регистрация</option><option>Другое</option></select><label class="tester-label">Шаги воспроизведения</label><textarea id="testerBugSteps" class="search-input tester-textarea" placeholder="1. Открыл чат…&#10;2. Нажал…"></textarea><label class="tester-label">Что произошло?</label><textarea id="testerBugActual" class="search-input tester-textarea" placeholder="Опиши фактический результат"></textarea><button class="premium-cta" onclick="TesterConsole.saveBugDraft()">Сохранить черновик</button><p class="tester-note">Черновик пока хранится локально. Отправка на сервер будет включена после настройки таблицы отчётов Appwrite.</p><div id="testerBugDrafts"></div></div></section>
-      <section class="tester-pane hidden" id="testerPaneIdeas"><div class="settings-card tester-card"><h3>Предложить улучшение</h3><textarea id="testerIdeaText" class="search-input tester-textarea" placeholder="Как сделать Relay удобнее?"></textarea><button class="premium-cta" onclick="TesterConsole.saveIdeaDraft()">Сохранить предложение</button><p class="tester-note">Предложение сохранится как локальный черновик, не будет отправлено разработчику автоматически.</p><div id="testerIdeaDrafts"></div></div></section>
+      <section class="tester-pane hidden" id="testerPaneErrors"><div class="settings-card tester-card"><h3>Сообщить об ошибке</h3><label class="tester-label">Краткое название</label><input id="testerBugTitle" class="search-input" maxlength="120" placeholder="Например: не отправляется сообщение"><label class="tester-label">Где возникла ошибка?</label><select id="testerBugArea" class="search-input"><option>Чаты и сообщения</option><option>Файлы</option><option>Звонки и видеосвязь</option><option>Уведомления</option><option>Профиль</option><option>Вход и регистрация</option><option>Другое</option></select><label class="tester-label">Шаги воспроизведения</label><textarea id="testerBugSteps" class="search-input tester-textarea" maxlength="2500" placeholder="1. Открыл чат…&#10;2. Нажал…"></textarea><label class="tester-label">Что произошло?</label><textarea id="testerBugActual" class="search-input tester-textarea" maxlength="1500" placeholder="Опиши фактический результат"></textarea><button class="premium-cta" onclick="TesterConsole.saveBugDraft()">Отправить отчёт разработчику ↗</button><p class="tester-note">Отчёт будет сохранён в Relay и появится в административной панели.</p><div id="testerBugDrafts"></div></div></section>
+      <section class="tester-pane hidden" id="testerPaneIdeas"><div class="settings-card tester-card"><h3>Предложить улучшение</h3><input id="testerIdeaTitle" class="search-input" maxlength="120" placeholder="Краткое название идеи"><textarea id="testerIdeaText" class="search-input tester-textarea" maxlength="3500" placeholder="Как сделать Relay удобнее?"></textarea><button class="premium-cta" onclick="TesterConsole.saveIdeaDraft()">Отправить предложение ↗</button><p class="tester-note">Предложение попадёт в общую очередь команды Relay.</p><div id="testerIdeaDrafts"></div></div></section>
       <section class="tester-pane hidden" id="testerPaneProfile"><div class="settings-card tester-card"><h3>Профиль тестировщика</h3><div class="tester-profile-line"><span class="tester-lab-badge">🧪 ✓</span><div><b id="testerProfileName">Тестировщик Relay</b><p>Участник команды тестирования</p></div></div><p id="testerProfileStats" class="tester-note">Выполнено проверок: 0</p></div></section>
-      <section class="tester-pane hidden" id="testerPaneHistory"><div class="settings-card tester-card"><h3>История тестов</h3><div id="testerHistoryList" class="tester-note">Пока нет выполненных проверок.</div></div></section>
+      <section class="tester-pane hidden" id="testerPaneHistory"><div class="settings-card tester-card"><h3>История тестов</h3><div id="testerHistoryList" class="tester-note">Пока нет выполненных проверок.</div><h3 style="margin-top:18px;">Мои отчёты</h3><div id="testerSubmittedReports" class="tester-note">Загружаем отчёты…</div></div></section>
       <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · Tester workspace</div>
     </div>
   </div>
@@ -4462,6 +4472,7 @@ var Admin = {
         '<div class="admin-stat"><div class="admin-stat-value">' + (c.blockedTotal || 0) + '</div><div class="admin-stat-label">Заблокировано</div></div>';
       Admin._adminUsers = data.users || []; Admin.renderUsers();
       if (msgEl) await Admin.loadMessages();
+      await Admin.loadTesterReports();
     } catch (e) {
       statsEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
@@ -4512,6 +4523,29 @@ var Admin = {
   setBlocked: async function(userId, enabled) {
     try { await Admin._adminCall('setBlocked', { userId: userId, value: enabled }); toast(enabled ? 'Пользователь заблокирован' : 'Блокировка снята', 'success'); await Admin.load(); }
     catch (e) { toast(e.message, 'err'); }
+  },
+  _adminTesterReports: [], _adminReportFilter: 'all',
+  setReportFilter: function(filter) { Admin._adminReportFilter=filter; Admin.renderTesterReports(); },
+  loadTesterReports: async function() {
+    var el=document.getElementById('adminTesterReports'); if(!el) return;
+    el.innerHTML='<div class="admin-loading">Загружаем отчёты тестировщиков…</div>';
+    try { var data=await Admin._adminCall('adminTesterReports'); Admin._adminTesterReports=data.reports||[]; Admin.renderTesterReports(); }
+    catch(e) { el.innerHTML='<div style="padding:14px;color:var(--danger);">'+escapeHTML(e.message)+'</div>'; }
+  },
+  renderTesterReports: function() {
+    var el=document.getElementById('adminTesterReports'); if(!el) return;
+    var filter=Admin._adminReportFilter;
+    var rows=(Admin._adminTesterReports||[]).filter(function(r){return filter==='all'||r.status===filter;});
+    if(!rows.length){el.innerHTML='<div style="padding:14px;color:var(--text-muted);">Отчётов в этой категории пока нет.</div>';return;}
+    var labels={open:'Новый',in_progress:'В работе',resolved:'Решён',rejected:'Отклонён'};
+    el.innerHTML=rows.map(function(r){
+      var id=String(r.id||'').replace(/[^a-zA-Z0-9._-]/g,'');
+      return '<article class="admin-message-row"><div class="admin-message-meta"><b>@'+escapeHTML(r.username||'tester')+' · '+(r.type==='bug'?'🐞 Ошибка':'💡 Идея')+'</b><span>'+escapeHTML(new Date(r.createdAt||0).toLocaleString())+'</span></div><div class="admin-message-text"><b>'+escapeHTML(r.title||'Без названия')+'</b><br>'+escapeHTML(r.details||'').replace(/\n/g,'<br>')+'</div><div class="admin-message-foot"><span>'+escapeHTML(r.area||'—')+' · '+(labels[r.status]||'Новый')+'</span><select class="search-input" style="max-width:145px;padding:7px;" onchange="Admin.updateTesterReport(\''+id+'\',this.value)"><option value="open" '+(r.status==='open'?'selected':'')+'>Новый</option><option value="in_progress" '+(r.status==='in_progress'?'selected':'')+'>В работе</option><option value="resolved" '+(r.status==='resolved'?'selected':'')+'>Решён</option><option value="rejected" '+(r.status==='rejected'?'selected':'')+'>Отклонён</option></select></div></article>';
+    }).join('');
+  },
+  updateTesterReport: async function(reportId,status) {
+    try { await Admin._adminCall('adminUpdateTesterReport',{reportId:reportId,status:status}); var row=Admin._adminTesterReports.find(function(r){return r.id===reportId;}); if(row)row.status=status; Admin.renderTesterReports(); toast('Статус отчёта обновлён','ok'); }
+    catch(e){toast(e.message,'err');}
   }
 };
 
@@ -4786,49 +4820,64 @@ var DevConsole = {
 
 var TesterConsole = {
   checks: ['Вход и выход из аккаунта','Открытие личного чата','Отправка и получение текста','Ответ на сообщение и реакции','Отправка изображения и файла','Воспроизведение голосового сообщения','Звонок и видеосвязь','Получение уведомлений','Поиск пользователей','Отображение интерфейса на телефоне'],
+  reports: [],
+  api: async function(action,payload) {
+    const functions=new Functions(client);
+    const execution=await functions.createExecution({functionId:'relay-founding-100',body:JSON.stringify(Object.assign({action:action},payload||{})),async:false,xpath:'/',method:'POST'});
+    var result; try { result=JSON.parse(execution.responseBody||'{}'); } catch(_) { throw new Error('Сервер вернул некорректный ответ.'); }
+    if(!result.ok) { var messages={AUTH_REQUIRED:'Войди в аккаунт заново.',TESTER_REQUIRED:'Только участники команды тестирования могут отправлять отчёты.',FORBIDDEN:'Недостаточно прав.'}; throw new Error(messages[result.error]||result.message||result.error||'Ошибка сервера.'); }
+    return result;
+  },
   open: function() {
     if (DevConsole.getRole() !== 'tester') { toast('Нет доступа к Tester Console', 'err'); return; }
-    UI.show('screenTester'); this.render();
+    UI.show('screenTester'); this.render(); this.loadReports();
   },
   tab: function(name, button) {
     document.querySelectorAll('.tester-pane').forEach(function(p){p.classList.add('hidden');});
-    var pane = document.getElementById('testerPane' + name.charAt(0).toUpperCase() + name.slice(1));
-    if (pane) pane.classList.remove('hidden');
-    document.querySelectorAll('.tester-tab').forEach(function(b){b.classList.toggle('active', button ? b===button : b.textContent.trim()===({home:'Главная',tests:'Тестирование',errors:'Ошибки',ideas:'Предложения',profile:'Профиль',history:'История тестов'}[name]));});
-    if (name === 'home' || name === 'profile' || name === 'history') this.render();
+    var pane=document.getElementById('testerPane'+name.charAt(0).toUpperCase()+name.slice(1)); if(pane)pane.classList.remove('hidden');
+    document.querySelectorAll('.tester-tab').forEach(function(b){b.classList.toggle('active',button?b===button:b.textContent.trim()===({home:'Главная',tests:'Тестирование',errors:'Ошибки',ideas:'Предложения',profile:'Профиль',history:'История тестов'}[name]));});
+    if(name==='home'||name==='profile'||name==='history')this.render();
+    if(name==='history'||name==='errors'||name==='ideas')this.loadReports();
   },
-  readChecks: function() { try { return JSON.parse(localStorage.getItem('relay_tester_checks') || '{}'); } catch (_) { return {}; } },
-  render: function() {
-    var self=this, checks=this.readChecks(), done=Object.keys(checks).filter(function(k){return checks[k];}).length;
-    var doneEl=document.getElementById('testerDoneCount'); if(doneEl) doneEl.textContent=done;
-    var profileName=document.getElementById('testerProfileName'); if(profileName) profileName.textContent='@'+(AppState.username || 'tester');
-    var profileStats=document.getElementById('testerProfileStats'); if(profileStats) profileStats.textContent='Выполнено проверок: '+done+' из '+this.checks.length;
+  readChecks: function(){try{return JSON.parse(localStorage.getItem('relay_tester_checks')||'{}');}catch(_){return {};}},
+  render: function(){
+    var checks=this.readChecks(),done=Object.keys(checks).filter(function(k){return /^\d+$/.test(k)&&checks[k];}).length;
+    var doneEl=document.getElementById('testerDoneCount');if(doneEl)doneEl.textContent=done;
+    var profileName=document.getElementById('testerProfileName');if(profileName)profileName.textContent='@'+(AppState.username||'tester');
+    var profileStats=document.getElementById('testerProfileStats');if(profileStats)profileStats.textContent='Выполнено проверок: '+done+' из '+this.checks.length;
     var list=document.getElementById('testerChecklist');
-    if(list) list.innerHTML=this.checks.map(function(label,i){var checked=!!checks[i];return '<label class="tester-check"><input type="checkbox" '+(checked?'checked':'')+' onchange="TesterConsole.setCheck('+i+',this.checked)"><span>'+escapeHTML(label)+'</span></label>';}).join('');
-    var history=document.getElementById('testerHistoryList'); if(history) history.textContent=done ? 'Выполнено проверок: '+done+'. Последние отметки сохранены на этом устройстве.' : 'Пока нет выполненных проверок.';
-    this.renderDrafts();
+    if(list)list.innerHTML=this.checks.map(function(label,i){var checked=!!checks[i];return '<label class="tester-check"><input type="checkbox" '+(checked?'checked':'')+' onchange="TesterConsole.setCheck('+i+',this.checked)"><span>'+escapeHTML(label)+'</span></label>';}).join('');
+    var history=document.getElementById('testerHistoryList');if(history)history.textContent=done?'Выполнено проверок: '+done+' из '+this.checks.length+'. Отметки хранятся на этом устройстве.':'Пока нет выполненных проверок.';
+    this.renderReports();
   },
-  setCheck: function(index, value) { var checks=this.readChecks(); checks[index]=!!value; localStorage.setItem('relay_tester_checks',JSON.stringify(checks)); this.render(); },
-  saveBugDraft: function() {
-    var title=document.getElementById('testerBugTitle').value.trim(), area=document.getElementById('testerBugArea').value, steps=document.getElementById('testerBugSteps').value.trim(), actual=document.getElementById('testerBugActual').value.trim();
-    if(!title || !steps || !actual){toast('Заполни название, шаги и результат ошибки','err');return;}
-    var drafts=[];try{drafts=JSON.parse(localStorage.getItem('relay_tester_bugs')||'[]');}catch(_){}
-    drafts.unshift({title:title,area:area,steps:steps,actual:actual,date:Date.now()});localStorage.setItem('relay_tester_bugs',JSON.stringify(drafts.slice(0,30)));
-    document.getElementById('testerBugTitle').value='';document.getElementById('testerBugSteps').value='';document.getElementById('testerBugActual').value='';toast('Черновик ошибки сохранён на этом устройстве','ok');this.renderDrafts();
+  setCheck:function(index,value){var checks=this.readChecks();checks[index]=!!value;checks[index+'_at']=Date.now();localStorage.setItem('relay_tester_checks',JSON.stringify(checks));this.render();},
+  saveBugDraft: async function(){
+    var title=document.getElementById('testerBugTitle').value.trim(),area=document.getElementById('testerBugArea').value,steps=document.getElementById('testerBugSteps').value.trim(),actual=document.getElementById('testerBugActual').value.trim();
+    if(!title||!steps||!actual){toast('Заполни название, шаги и фактический результат','err');return;}
+    try { await this.api('testerSubmitReport',{type:'bug',title:title,area:area,details:'Шаги воспроизведения:\n'+steps+'\n\nФактический результат:\n'+actual}); document.getElementById('testerBugTitle').value='';document.getElementById('testerBugSteps').value='';document.getElementById('testerBugActual').value='';toast('Отчёт отправлен разработчику','ok');await this.loadReports(); }
+    catch(e){toast(e.message,'err');}
   },
-  saveIdeaDraft: function() {
-    var value=document.getElementById('testerIdeaText').value.trim();if(!value){toast('Напиши предложение','err');return;}
-    var drafts=[];try{drafts=JSON.parse(localStorage.getItem('relay_tester_ideas')||'[]');}catch(_){}drafts.unshift({text:value,date:Date.now()});localStorage.setItem('relay_tester_ideas',JSON.stringify(drafts.slice(0,30)));document.getElementById('testerIdeaText').value='';toast('Предложение сохранено локально','ok');this.renderDrafts();
+  saveIdeaDraft: async function(){
+    var title=(document.getElementById('testerIdeaTitle').value||'').trim(),details=document.getElementById('testerIdeaText').value.trim();
+    if(!title||!details){toast('Добавь название и описание идеи','err');return;}
+    try { await this.api('testerSubmitReport',{type:'idea',title:title,area:'Предложения',details:details});document.getElementById('testerIdeaTitle').value='';document.getElementById('testerIdeaText').value='';toast('Предложение отправлено команде Relay','ok');await this.loadReports(); }
+    catch(e){toast(e.message,'err');}
   },
-  renderDrafts: function() {
-    var bugs=[],ideas=[];try{bugs=JSON.parse(localStorage.getItem('relay_tester_bugs')||'[]');}catch(_){}try{ideas=JSON.parse(localStorage.getItem('relay_tester_ideas')||'[]');}catch(_){}
+  loadReports: async function(){
+    var el=document.getElementById('testerSubmittedReports');if(el)el.textContent='Загружаем отчёты…';
+    try { var data=await this.api('testerMyReports');this.reports=data.reports||[];this.renderReports(); }
+    catch(e){if(el)el.textContent=e.message;}
+  },
+  renderReports:function(){
+    var rows=this.reports||[],bugs=rows.filter(function(r){return r.type==='bug';}),ideas=rows.filter(function(r){return r.type==='idea';});
     var issue=document.getElementById('testerIssueCount');if(issue)issue.textContent=bugs.length;
-    var b=document.getElementById('testerBugDrafts');if(b)b.innerHTML=bugs.map(function(x){return '<div class="tester-draft"><b>'+escapeHTML(x.title)+'</b> · '+escapeHTML(x.area)+'<div>'+escapeHTML(x.actual)+'</div><small>'+new Date(x.date).toLocaleString()+'</small></div>';}).join('') || '<p class="tester-note">Сохранённых черновиков ошибок пока нет.</p>';
-    var i=document.getElementById('testerIdeaDrafts');if(i)i.innerHTML=ideas.map(function(x){return '<div class="tester-draft">'+escapeHTML(x.text)+'<div><small>'+new Date(x.date).toLocaleString()+'</small></div></div>';}).join('');
+    var render=function(items){var labels={open:'Новый',in_progress:'В работе',resolved:'Решён',rejected:'Отклонён'};return items.map(function(r){return '<div class="tester-draft"><b>'+escapeHTML(r.title)+'</b><div>'+escapeHTML(r.details||'')+'</div><small>'+escapeHTML(labels[r.status]||'Новый')+' · '+new Date(r.createdAt||0).toLocaleString()+'</small></div>';}).join('')||'<p class="tester-note">Пока ничего не отправлено.</p>';};
+    var b=document.getElementById('testerBugDrafts');if(b)b.innerHTML=render(bugs);
+    var i=document.getElementById('testerIdeaDrafts');if(i)i.innerHTML=render(ideas);
+    var all=document.getElementById('testerSubmittedReports');if(all)all.innerHTML=render(rows);
   },
-  refresh: function(){this.render();toast('Данные тестера обновлены','ok');}
+  refresh:async function(){this.render();await this.loadReports();toast('Данные тестера обновлены','ok');}
 };
-
 (async function init() {
   try {
     AppState.user = await account.get();
