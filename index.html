@@ -4425,6 +4425,19 @@ var DevConsole = {
       UI.show('screenChats');
     }
   } catch (e) {
+    // A missing session is a normal guest state, not an initialization failure.
+    if (e && (Number(e.code) === 401 || e.type === 'user_unauthorized')) {
+      AppState.user = null;
+      AppState.email = '';
+      try {
+        Auth._tab = 'login';
+        Auth.switchTab('login');
+        UI.show('screenAuth');
+      } catch (uiError) {
+        console.error('[Relay] could not show the authentication screen:', uiError);
+      }
+      return;
+    }
     // Do not silently delete a valid session when a network/database request fails.
     console.error('[Relay v' + RELAY_VERSION + '] initialization failed:', e);
     try {
