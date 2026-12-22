@@ -3940,7 +3940,22 @@ var Chats = {
       '<div class="skel-chat"><div class="skeleton skel-avatar"></div><div style="flex:1;"><div class="skeleton skel-line long"></div><div class="skeleton skel-line short"></div></div></div>' +
       '<div class="skel-chat"><div class="skeleton skel-avatar"></div><div style="flex:1;"><div class="skeleton skel-line long"></div><div class="skeleton skel-line short"></div></div></div>';
     try {
-      const all = await tablesDB.listRows(DB_ID, COL_USERS, [Query.notEqual('username', AppState.username)]);
+      // The users table is private. Ask the authenticated server function for
+      // only peers that have a direct conversation with this account.
+      const chatFunctions = new Functions(client);
+      const chatExecution = await chatFunctions.createExecution({
+        functionId: 'relay-founding-100',
+        body: JSON.stringify({ action: 'myChats' }),
+        async: false,
+        xpath: '/',
+        method: 'POST'
+      });
+      var chatResult;
+      try { chatResult = JSON.parse(chatExecution.responseBody || '{}'); }
+      catch (_) { throw new Error('Сервер чатов вернул некорректный ответ.'); }
+      if (!chatResult.ok) throw new Error(chatResult.message || chatResult.error || 'Не удалось восстановить личные чаты.');
+      const all = { rows: Array.isArray(chatResult.users) ? chatResult.users : [] };
+      var serverLastByChat = chatResult.lastMessages || {};
       AppState.allChats = all.rows.slice();
       all.rows.forEach(function(u) { if (u.lastSeen) AppState.onlineUsers[u.userId] = u.lastSeen; });
 
@@ -3964,17 +3979,17 @@ var Chats = {
       groupIds.forEach(function(id) { chatIdsToLoad.push('group_' + id); });
       chatIdsToLoad = Array.from(new Set(chatIdsToLoad.filter(Boolean)));
 
-      var lastByChat = {};
-      // Ask for the newest message separately for each known conversation.
-      // This avoids a global 200-message window hiding older chats, and avoids
-      // scanning unrelated message history or relying on a global pagination cap.
-      var latestResults = await Promise.all(chatIdsToLoad.map(function(chatId) {
+      // Direct-chat previews arrive from the server with the safe peer list.
+      // Only group previews still need a client-side lookup.
+      var lastByChat = Object.assign({}, serverLastByChat);
+      var groupChatIds = groupIds.map(function(id) { return 'group_' + id; });
+      await Promise.all(groupChatIds.map(function(chatId) {
         return tablesDB.listRows(DB_ID, COL_MESSAGES, [
           Query.equal('chatId', chatId), Query.orderDesc('createdAt'), Query.limit(1)
         ]).then(function(result) {
           if (result.rows && result.rows.length) lastByChat[chatId] = result.rows[0];
         }).catch(function(error) {
-          console.warn('[Relay Chats] Could not restore conversation ' + chatId, error);
+          console.warn('[Relay Chats] Could not restore group conversation ' + chatId, error);
         });
       }));
 
