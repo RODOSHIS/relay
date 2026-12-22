@@ -2131,6 +2131,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         </div>
         <div class="settings-card admin-messages-card" id="adminTesterReports"><div class="admin-loading">Загружаем отчёты…</div></div>
       </section>
+      <section class="admin-section">
+        <div class="admin-section-head"><div><span class="admin-kicker">SECURITY & AUDIT</span><h3>Журнал действий</h3></div><span class="admin-section-icon">📋</span></div>
+        <p style="color:var(--text-muted);font-size:13px;margin:0 0 12px;">История административных изменений, сохранённая на сервере Appwrite.</p>
+        <input class="search-input admin-search" id="adminActionLogSearch" placeholder="⌕  Поиск по администратору, действию или ID…" oninput="Admin.filterActionLogs(this.value)">
+        <div class="admin-filter-row">
+          <button class="admin-filter active" onclick="Admin.loadActionLogs()">Обновить журнал ↻</button>
+        </div>
+        <div class="admin-directory-summary" id="adminActionLogSummary" aria-live="polite"></div>
+        <div class="settings-card admin-messages-card" id="adminActionLogs"><div class="admin-loading">Загружаем журнал действий…</div></div>
+      </section>
       <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
     </div>
   </div>
@@ -4500,6 +4510,7 @@ var Admin = {
       Admin._adminUsers = data.users || []; Admin.renderUsers();
       if (msgEl) await Admin.loadMessages();
       await Admin.loadTesterReports();
+      await Admin.loadActionLogs();
     } catch (e) {
       statsEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
@@ -4601,6 +4612,49 @@ var Admin = {
     el.innerHTML=rows.map(function(r){
       var id=String(r.id||'').replace(/[^a-zA-Z0-9._-]/g,'');
       return '<article class="admin-message-row"><div class="admin-message-meta"><b>@'+escapeHTML(r.username||'tester')+' · '+(r.type==='bug'?'🐞 Ошибка':'💡 Идея')+'</b><span>'+escapeHTML(new Date(r.createdAt||0).toLocaleString())+'</span></div><div class="admin-message-text"><b>'+escapeHTML(r.title||'Без названия')+'</b><br>'+escapeHTML(r.details||'').replace(/\n/g,'<br>')+'</div><div class="admin-message-foot"><span>'+escapeHTML(r.area||'—')+' · '+(labels[r.status]||'Новый')+'</span><select class="search-input" style="max-width:145px;padding:7px;" onchange="Admin.updateTesterReport(\''+id+'\',this.value)"><option value="open" '+(r.status==='open'?'selected':'')+'>Новый</option><option value="in_progress" '+(r.status==='in_progress'?'selected':'')+'>В работе</option><option value="resolved" '+(r.status==='resolved'?'selected':'')+'>Решён</option><option value="rejected" '+(r.status==='rejected'?'selected':'')+'>Отклонён</option></select></div></article>';
+    }).join('');
+  },
+  _adminActionLogs: [], _adminActionLogQuery: '',
+  filterActionLogs: function(value) {
+    Admin._adminActionLogQuery = String(value || '').toLowerCase();
+    Admin.renderActionLogs();
+  },
+  loadActionLogs: async function() {
+    var el = document.getElementById('adminActionLogs');
+    if (!el) return;
+    el.innerHTML = '<div class="admin-loading">Загружаем журнал действий…</div>';
+    try {
+      var data = await Admin._adminCall('adminActionLogs');
+      Admin._adminActionLogs = data.logs || [];
+      Admin.renderActionLogs();
+    } catch (e) {
+      el.innerHTML = '<div style="padding:14px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
+    }
+  },
+  renderActionLogs: function() {
+    var el = document.getElementById('adminActionLogs');
+    if (!el) return;
+    var q = Admin._adminActionLogQuery || '';
+    var rows = (Admin._adminActionLogs || []).filter(function(r) {
+      var haystack = [r.actorName, r.actorId, r.action, r.targetId, r.targetName, r.details].join(' ').toLowerCase();
+      return !q || haystack.includes(q);
+    });
+    var summary = document.getElementById('adminActionLogSummary');
+    if (summary) summary.innerHTML = '<span>Записей загружено: <b>' + (Admin._adminActionLogs || []).length + '</b></span><span>Показано: <b>' + rows.length + '</b></span>';
+    if (!rows.length) {
+      el.innerHTML = '<div class="admin-loading">' + (q ? 'По запросу ничего не найдено.' : 'Записей пока нет. Новые действия администратора появятся здесь.') + '</div>';
+      return;
+    }
+    var labels = { setTester: 'Изменение статуса тестера', setBlocked: 'Блокировка пользователя', setPremium: 'Изменение Premium', deleteMessage: 'Удаление сообщения', updateTesterReport: 'Обновление отчёта тестера', setRole: 'Изменение роли' };
+    el.innerHTML = rows.map(function(r) {
+      var details = String(r.details || '');
+      try { details = JSON.stringify(JSON.parse(details), null, 2); } catch (_) {}
+      return '<article class="admin-message-item">' +
+        '<div class="admin-message-head"><b>' + escapeHTML(labels[r.action] || r.action || 'Действие') + '</b><span>' + escapeHTML(r.createdAt ? new Date(r.createdAt).toLocaleString() : 'Дата неизвестна') + '</span></div>' +
+        '<div class="admin-message-text"><b>Администратор:</b> ' + escapeHTML(r.actorName || 'admin') + '<br><span style="opacity:.72;">ID: ' + escapeHTML(r.actorId || '—') + '</span><br><b>Объект:</b> ' + escapeHTML(r.targetName || r.targetId || '—') +
+        (r.targetName && r.targetId ? '<br><span style="opacity:.72;">ID: ' + escapeHTML(r.targetId) + '</span>' : '') +
+        (details ? '<br><b>Подробности:</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0;font:inherit;opacity:.82;">' + escapeHTML(details) + '</pre>' : '') +
+        '</div></article>';
     }).join('');
   },
   updateTesterReport: async function(reportId,status) {
