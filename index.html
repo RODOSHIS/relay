@@ -4448,9 +4448,27 @@ var Chats = {
     if (!area) return;
     try {
       const chatId = Chats.resolveChatId(AppState.currentChatId);
-      const res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [
-        Query.equal('chatId', chatId), Query.orderAsc('createdAt'), Query.limit(200)
-      ]);
+      var res;
+      if (String(chatId).indexOf('group_') === 0) {
+        res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [
+          Query.equal('chatId', chatId), Query.orderAsc('createdAt'), Query.limit(200)
+        ]);
+      } else {
+        const peerId = String(AppState.currentChatId || '');
+        const chatFunctions = new Functions(client);
+        const execution = await chatFunctions.createExecution({
+          functionId: 'relay-founding-100',
+          body: JSON.stringify({ action: 'getPrivateMessages', peerId: peerId, chatId: chatId }),
+          async: false,
+          xpath: '/',
+          method: 'POST'
+        });
+        var messageResult;
+        try { messageResult = JSON.parse(execution.responseBody || '{}'); }
+        catch (_) { throw new Error('Сервер истории чата вернул некорректный ответ.'); }
+        if (!messageResult.ok) throw new Error(messageResult.message || messageResult.error || 'Не удалось загрузить переписку.');
+        res = { rows: Array.isArray(messageResult.rows) ? messageResult.rows : [], total: (messageResult.rows || []).length };
+      }
       if (res.total === 0) {
         area.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">Начните диалог 👋</div>';
         area.dataset.lastHtml = '';
