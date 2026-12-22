@@ -2195,6 +2195,43 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .relay-ai-translate-input{min-height:130px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
 .relay-ai-translation{min-height:110px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--surface);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px;color:var(--text)}
 .relay-ai-panel .btn{flex-shrink:0}.relay-ai-note{text-align:center;padding-bottom:4px}
+
+/* Relay Translate v4 — Cosmic Language Studio */
+.relay-translate-panel{gap:15px;padding:clamp(14px,2.4vw,24px);overflow-y:auto}
+.relay-translate-hero{display:flex;align-items:center;gap:15px;padding:15px 17px;border:1px solid var(--border);border-radius:20px;background:radial-gradient(circle at 0 0,rgba(139,92,246,.19),transparent 58%),linear-gradient(135deg,var(--surface-2),rgba(255,255,255,.018))}
+.relay-translate-hero-icon{width:54px;height:54px;flex:0 0 54px;border-radius:17px;display:grid;place-items:center;background:var(--primary-grad);color:#fff;font-size:26px;box-shadow:0 10px 28px rgba(139,92,246,.28)}
+.relay-translate-eyebrow{font-size:9px;letter-spacing:1.6px;font-weight:800;color:var(--primary-2);margin-bottom:4px}
+.relay-translate-hero h2{font-size:20px;letter-spacing:-.4px;margin:0 0 4px}
+.relay-translate-hero p{font-size:12px;color:var(--text-muted);line-height:1.4}
+.relay-translate-languagebar{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);align-items:end;gap:9px}
+.relay-translate-language{min-width:0;display:flex;flex-direction:column;gap:7px}
+.relay-translate-language label,.relay-translate-card-head label{font-size:11px;font-weight:800;color:var(--text-muted);letter-spacing:.2px}
+.relay-translate-language .relay-ai-select{min-width:0;width:100%;padding:12px 10px;border:1px solid var(--border);border-radius:13px;background:var(--bg-2);color:var(--text);font:600 12px Inter,sans-serif}
+.relay-translate-swap{height:42px;width:42px;border-radius:13px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--primary-2);font-size:21px;cursor:pointer;transition:transform .2s,background .2s}
+.relay-translate-swap:hover{transform:rotate(180deg);background:var(--surface)}
+.relay-translate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:250px;flex:1}
+.relay-translate-card{min-width:0;min-height:250px;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:18px;background:linear-gradient(155deg,var(--surface-2),rgba(255,255,255,.015));overflow:hidden}
+.relay-translate-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px 9px;border-bottom:1px solid var(--border)}
+.relay-translate-card-head span{font-size:10px;color:var(--text-muted);white-space:nowrap}
+.relay-translate-card .relay-ai-translate-input{flex:1;min-height:190px;max-height:none;resize:vertical;padding:14px;border:0;border-radius:0;background:transparent;font:14px/1.65 Inter,sans-serif;user-select:text;-webkit-user-select:text}
+.relay-translate-card .relay-ai-translation{flex:1;min-height:190px;max-height:440px;overflow:auto;padding:14px;border:0;border-radius:0;background:transparent;font:14px/1.65 Inter,sans-serif;user-select:text;-webkit-user-select:text}
+.relay-translate-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-top:1px solid var(--border);min-height:42px}
+.relay-translate-text-btn{border:0;background:transparent;color:var(--primary-2);font:700 11px Inter,sans-serif;cursor:pointer;padding:5px}
+.relay-translate-text-btn:hover{text-decoration:underline}
+.relay-translate-reviewed{font-size:10px;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.relay-translate-reviewed span{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.55)}
+.relay-translate-submit{min-height:50px;display:flex;justify-content:center;align-items:center;gap:9px}
+.relay-translate-submit span{font-size:18px}
+.relay-translate-submit:disabled{opacity:.7;cursor:wait}
+.relay-translate-progress{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border-2);border-radius:15px;background:var(--surface)}
+.relay-translate-progress[hidden]{display:none}
+.relay-translate-progress b{display:block;font-size:12px;margin-bottom:3px}
+.relay-translate-progress small{font-size:10px;color:var(--text-muted)}
+.relay-translate-spinner{width:22px;height:22px;flex:0 0 22px;border:2px solid var(--border-2);border-top-color:var(--primary-2);border-radius:50%;animation:relayTranslateSpin .8s linear infinite}
+@keyframes relayTranslateSpin{to{transform:rotate(360deg)}}
+.relay-translate-note{padding:0 4px 5px}
+@media(max-width:680px){.relay-translate-grid{grid-template-columns:1fr;min-height:0}.relay-translate-card{min-height:230px}.relay-translate-card .relay-ai-translate-input,.relay-translate-card .relay-ai-translation{min-height:150px}.relay-translate-hero{padding:13px}.relay-translate-hero h2{font-size:18px}}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -2423,15 +2460,40 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
       <div class="relay-ai-compose"><textarea id="relayAIInput" maxlength="4000" placeholder="Напиши сообщение Relay AI..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();RelayAI.send();}"></textarea><button class="relay-ai-send" id="relayAISend" onclick="RelayAI.send()" aria-label="Отправить">➤</button></div>
       <div class="relay-ai-note">Ответы генерируются Cloudflare Workers AI. Не отправляй пароли и секретные данные.</div>
     </section>
-    <section id="relayAITranslatePanel" class="relay-ai-panel" style="display:none;">
-      <div class="relay-ai-welcome"><div class="relay-ai-orb">文</div><h2>Relay Translate</h2><p>Переводи текст на нужный язык по запросу.</p></div>
-      <label class="relay-ai-label" for="relayAITarget">Язык перевода</label>
+    <section id="relayAITranslatePanel" class="relay-ai-panel relay-translate-panel" style="display:none;">
+  <div class="relay-translate-hero">
+    <div class="relay-translate-hero-icon">文</div>
+    <div><div class="relay-translate-eyebrow">RELAY LANGUAGE STUDIO</div><h2>Relay Translate</h2><p>Точный перевод с автоматической проверкой качества.</p></div>
+  </div>
+  <div class="relay-translate-languagebar">
+    <div class="relay-translate-language">
+      <label for="relayAISource">Исходный язык</label>
+      <select id="relayAISource" class="relay-ai-select">
+        <option value="auto">Автоопределение</option><option>English</option><option>Українська</option><option>Русский</option><option>Deutsch</option><option>Français</option><option>Español</option><option>Polski</option><option>Italiano</option><option>Türkçe</option><option>中文</option><option>日本語</option>
+      </select>
+    </div>
+    <button class="relay-translate-swap" type="button" onclick="RelayAI.swapLanguages()" title="Поменять языки местами" aria-label="Поменять языки местами">⇄</button>
+    <div class="relay-translate-language">
+      <label for="relayAITarget">Перевести на</label>
       <select id="relayAITarget" class="relay-ai-select"><option>English</option><option>Українська</option><option>Русский</option><option>Deutsch</option><option>Français</option><option>Español</option><option>Polski</option><option>Italiano</option><option>Türkçe</option><option>中文</option><option>日本語</option></select>
-      <textarea id="relayAITranslateInput" class="relay-ai-translate-input" maxlength="4000" placeholder="Вставь текст для перевода..."></textarea>
-      <button class="btn" id="relayAITranslateBtn" onclick="RelayAI.translate()">Перевести ✨</button>
-      <div id="relayAITranslation" class="relay-ai-translation" aria-live="polite">Здесь появится перевод.</div>
-      <button class="btn secondary small" onclick="RelayAI.copyTranslation()">Скопировать перевод</button>
-    </section>
+    </div>
+  </div>
+  <div class="relay-translate-grid">
+    <div class="relay-translate-card">
+      <div class="relay-translate-card-head"><label for="relayAITranslateInput">Исходный текст</label><span id="relayAISourceCount">0 / 4000</span></div>
+      <textarea id="relayAITranslateInput" class="relay-ai-translate-input" maxlength="4000" placeholder="Вставь или напиши текст для перевода..." oninput="RelayAI.updateCount()"></textarea>
+      <div class="relay-translate-card-foot"><button type="button" class="relay-translate-text-btn" onclick="RelayAI.pasteSource()">Вставить</button><button type="button" class="relay-translate-text-btn" onclick="RelayAI.clearSource()">Очистить</button></div>
+    </div>
+    <div class="relay-translate-card relay-translate-result-card">
+      <div class="relay-translate-card-head"><label>Результат</label><span id="relayAITranslationStatus">Ожидает перевода</span></div>
+      <div id="relayAITranslation" class="relay-ai-translation" aria-live="polite">Здесь появится готовый перевод.</div>
+      <div class="relay-translate-card-foot"><span class="relay-translate-reviewed" id="relayAIReviewed"><span></span> Проверка качества включена</span><button type="button" class="relay-translate-text-btn" onclick="RelayAI.copyTranslation()">Копировать</button></div>
+    </div>
+  </div>
+  <div class="relay-translate-progress" id="relayAITranslateProgress" hidden><span class="relay-translate-spinner"></span><div><b>Переводим и проверяем текст</b><small>Смысл · полнота · грамматика · терминология</small></div></div>
+  <button class="btn relay-translate-submit" id="relayAITranslateBtn" onclick="RelayAI.translate()">Перевести и проверить <span>✦</span></button>
+  <div class="relay-ai-note relay-translate-note">Relay Translate сохраняет структуру и содержание оригинала. Максимум 4 000 символов за запрос.</div>
+</section>
   </div>
   <div class="screen hidden" id="screenAdmin">
     <div class="header admin-topbar">
@@ -5579,15 +5641,61 @@ var RelayAI = {
     }catch(e){pending.textContent='Не удалось получить ответ: '+e.message; toast(e.message,'err');}
     finally{RelayAI._busy=false;btn.disabled=false;btn.textContent='➤';}
   },
+  updateCount:function(){
+    var input=document.getElementById('relayAITranslateInput'),count=document.getElementById('relayAISourceCount');
+    if(input&&count)count.textContent=input.value.length.toLocaleString()+' / 4 000';
+  },
+  clearSource:function(){
+    var input=document.getElementById('relayAITranslateInput');if(input)input.value='';
+    this.updateCount();toast('Исходный текст очищен','info');
+  },
+  pasteSource:async function(){
+    try{if(!navigator.clipboard||!navigator.clipboard.readText)throw new Error('Буфер обмена недоступен');
+      var value=await navigator.clipboard.readText(),input=document.getElementById('relayAITranslateInput');
+      if(!value)return toast('Буфер обмена пуст','info');
+      input.value=value.slice(0,4000);this.updateCount();input.focus();
+      if(value.length>4000)toast('Вставлено только первые 4 000 символов','info');
+    }catch(e){toast(e.message||'Не удалось вставить текст','err');}
+  },
+  swapLanguages:function(){
+    var source=document.getElementById('relayAISource'),target=document.getElementById('relayAITarget'),input=document.getElementById('relayAITranslateInput');
+    if(!source||!target)return;
+    if(source.value==='auto')return toast('Сначала выбери исходный язык вместо автоопределения','info');
+    var old=source.value;source.value=target.value;target.value=old;
+    if(this._lastTranslation){input.value=this._lastTranslation;this._lastTranslation='';}
+    var output=document.getElementById('relayAITranslation');if(output)output.textContent='Здесь появится готовый перевод.';
+    var status=document.getElementById('relayAITranslationStatus');if(status)status.textContent='Ожидает перевода';
+    this.updateCount();
+  },
   translate: async function(){
     if(RelayAI._busy)return;
-    var input=document.getElementById('relayAITranslateInput'), text=(input.value||'').trim();
-    if(!text){toast('Вставь текст для перевода.','info');return;}
-    RelayAI._busy=true; var btn=document.getElementById('relayAITranslateBtn');btn.disabled=true;btn.textContent='Переводим…';
-    var output=document.getElementById('relayAITranslation');output.textContent='Перевод выполняется…';
-    try{var result=await RelayAI.call('relayTranslate',{text:text,targetLanguage:document.getElementById('relayAITarget').value});RelayAI._lastTranslation=result.answer||'';output.textContent=RelayAI._lastTranslation||'Перевод пуст.';}
-    catch(e){output.textContent='Ошибка перевода: '+e.message;toast(e.message,'err');}
-    finally{RelayAI._busy=false;btn.disabled=false;btn.textContent='Перевести ✨';}
+    var input=document.getElementById('relayAITranslateInput'),text=(input.value||'').trim();
+    if(!text){toast('Вставь текст для перевода.','info');input.focus();return;}
+    var source=document.getElementById('relayAISource').value;
+    var target=document.getElementById('relayAITarget').value;
+    if(source!=='auto'&&source===target)return toast('Выбери разные исходный и целевой языки.','info');
+    RelayAI._busy=true;
+    var btn=document.getElementById('relayAITranslateBtn'),output=document.getElementById('relayAITranslation');
+    var progress=document.getElementById('relayAITranslateProgress'),status=document.getElementById('relayAITranslationStatus');
+    btn.disabled=true;btn.textContent='Переводим и проверяем…';
+    if(progress)progress.hidden=false;
+    if(status)status.textContent='Выполняется';
+    output.textContent='Relay Translate готовит перевод и проверяет его качество…';
+    try{
+      var result=await RelayAI.call('relayTranslate',{text:text,targetLanguage:target,sourceLanguage:source});
+      RelayAI._lastTranslation=result.answer||'';
+      output.textContent=RelayAI._lastTranslation||'Перевод пуст.';
+      if(status)status.textContent=RelayAI._lastTranslation?'Готово · проверено':'Пустой ответ';
+      if(!RelayAI._lastTranslation)toast('Сервис вернул пустой перевод','err');
+      else toast('Перевод готов и проверен','ok');
+    }catch(e){
+      output.textContent='Не удалось выполнить перевод: '+e.message;
+      if(status)status.textContent='Ошибка';
+      toast(e.message,'err');
+    }finally{
+      RelayAI._busy=false;btn.disabled=false;btn.innerHTML='Перевести и проверить <span>✦</span>';
+      if(progress)progress.hidden=true;
+    }
   },
   copyTranslation: function(){
     if(!RelayAI._lastTranslation){toast('Сначала сделай перевод.','info');return;}
