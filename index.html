@@ -2116,6 +2116,22 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 @media(prefers-reduced-motion:reduce){.call-avatar-orbit,.call-wave i,.call-live-dot{animation:none!important}.call-control{transition:none}}
 
+
+/* Relay Call — immersive controls and live call status */
+.call-duration{display:inline-flex;align-items:center;justify-content:center;min-width:64px;margin:0 auto 9px;padding:6px 12px;border:1px solid rgba(185,163,255,.16);border-radius:999px;background:rgba(255,255,255,.045);color:#e2d9ff;font:700 11px/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.call-overlay.video-active .call-duration{margin:0 0 0 2px;padding:5px 9px;font-size:10px}
+.call-video-stage{box-shadow:0 22px 65px rgba(0,0,0,.4),0 0 0 1px rgba(173,146,255,.08);background-color:#080811}
+.call-video-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,5,15,.2),transparent 25%,transparent 72%,rgba(5,5,15,.2))}
+.call-video-hint{position:absolute;left:14px;bottom:14px;z-index:2;padding:7px 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(7,7,18,.48);color:rgba(245,240,255,.8);font-size:9px;font-weight:700;letter-spacing:.05em;backdrop-filter:blur(12px)}
+.call-control.is-off{border-color:rgba(255,103,125,.42)!important;background:linear-gradient(145deg,rgba(244,63,94,.22),rgba(153,27,64,.18))!important;box-shadow:0 0 0 3px rgba(244,63,94,.07),0 8px 22px rgba(0,0,0,.2)!important}
+.call-control.is-off .call-control-icon{filter:drop-shadow(0 0 8px rgba(255,105,130,.4))}
+.call-control.is-active{border-color:rgba(112,231,190,.48)!important;background:linear-gradient(145deg,rgba(16,185,129,.2),rgba(5,150,105,.12))!important}
+.call-control:focus-visible,.call-cancel-link:focus-visible{outline:2px solid #c4aaff;outline-offset:4px}
+.call-overlay.video-active .call-identity{flex-wrap:wrap}
+.call-overlay.video-active .call-identity p{max-width:100%}
+.call-overlay.video-active .call-identity .call-duration{margin-left:auto}
+@media(max-width:520px){.call-overlay.video-active .call-identity{gap:8px}.call-overlay.video-active .call-identity .call-duration{margin-left:auto}.call-video-hint{display:none}}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -2211,6 +2227,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         <div class="call-avatar-wrap"><div class="call-avatar" id="callAvatar">R</div><span class="call-avatar-orbit"></span></div>
         <h2 id="callPeerName">Пользователь</h2>
         <p id="callPeerStatus">Соединение…</p>
+        <div class="call-duration" id="callDuration" aria-live="off">00:00</div>
         <div class="call-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="call-video-stage" id="callVideoStage" style="display:none;">
@@ -2218,6 +2235,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         <audio id="remoteCallAudio" autoplay></audio>
         <video id="localCallVideo" autoplay playsinline muted></video>
         <div class="call-video-tag"><span></span> LIVE</div>
+        <div class="call-video-hint">Relay · защищённый звонок</div>
       </div>
       <div class="call-bottom">
         <div class="call-controls" id="activeCallControls" style="display:none;">
@@ -3725,6 +3743,12 @@ var Calls = {
   showButtons: function(){ var show=!!AppState.user && !Calls.isGroupChat(); ['voiceCallBtn','videoCallBtn'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display=show?'':'none';}); },
   showOverlay: function(incoming){
     var box=document.getElementById('callOverlay');box.classList.add('show');box.classList.toggle('video-active',Calls._mode==='video');
+    Calls._connectedAt=0;Calls._duration=0;if(Calls._durationTimer){clearInterval(Calls._durationTimer);Calls._durationTimer=null;}
+    var duration=document.getElementById('callDuration');if(duration)duration.textContent='00:00';
+    ['callMuteBtn','callCameraBtn','callShareBtn'].forEach(function(id){var b=document.getElementById(id);if(b)b.classList.remove('is-off','is-active');});
+    Calls.updateControlButton('callMuteBtn','🎙️','Микрофон',false);
+    Calls.updateControlButton('callCameraBtn','📷','Камера',false);
+    Calls.updateControlButton('callShareBtn','▣','Экран',false);
     document.getElementById('callPeerName').textContent=Calls._peerName||'Пользователь';
     document.getElementById('callPeerStatus').textContent=incoming?'Входящий '+(Calls._mode==='video'?'видеозвонок':'голосовой звонок'):'Подключение…';
     document.getElementById('callAvatar').textContent=(Calls._peerName||'R').replace('@','').charAt(0).toUpperCase();
@@ -3766,7 +3790,24 @@ var Calls = {
     };
     Calls._pc.onconnectionstatechange=function(){if(!Calls._pc)return;var st=Calls._pc.connectionState;if(st==='connected')Calls.setStatus('На связи');if(st==='failed'){Calls.setStatus('Не удалось соединиться');toast('Не удалось установить соединение. Возможно, нужна TURN-настройка.','err');}if(st==='disconnected')Calls.setStatus('Соединение прервано…');};
   },
-  setStatus: function(t){var el=document.getElementById('callPeerStatus');if(el)el.textContent=t;},
+  setStatus: function(t){
+    var el=document.getElementById('callPeerStatus');if(el)el.textContent=t;
+    if(t==='На связи'&&!Calls._connectedAt)Calls.startDurationTimer();
+  },
+  startDurationTimer: function(){
+    if(Calls._connectedAt)return;Calls._connectedAt=Date.now();
+    var tick=function(){var seconds=Math.max(0,Math.floor((Date.now()-Calls._connectedAt)/1000));var el=document.getElementById('callDuration');if(el)el.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');};
+    tick();Calls._durationTimer=setInterval(tick,1000);
+  },
+  updateControlButton: function(id,icon,label,active){
+    var b=document.getElementById(id);if(!b)return;
+    var span=b.querySelector('.call-control-icon');var small=b.querySelector('small');
+    if(span)span.textContent=icon;else b.innerHTML='<span class="call-control-icon">'+icon+'</span><small>'+label+'</small>';
+    if(small)small.textContent=label;
+    b.classList.toggle('is-off',!!active);
+    b.classList.toggle('is-active',id==='callShareBtn'&&!!active);
+    b.setAttribute('aria-pressed',active?'true':'false');
+  },
   accept: async function(){
     if(!Calls._row||Calls._side!=='callee')return;
     try{
@@ -3812,15 +3853,15 @@ var Calls = {
   },
   reject: async function(){await Calls.markStatus('rejected');Calls.cleanup(false);},
   end: async function(){await Calls.markStatus('ended');Calls.cleanup(false);},
-  toggleMute: function(){if(!Calls._local)return;Calls._muted=!Calls._muted;Calls._local.getAudioTracks().forEach(function(t){t.enabled=!Calls._muted;});document.getElementById('callMuteBtn').innerHTML=(Calls._muted?'🔇':'🎙️')+'<small>'+(Calls._muted?'Включить звук':'Микрофон')+'</small>';},
-  toggleCamera: function(){if(!Calls._local)return;Calls._cameraOff=!Calls._cameraOff;Calls._local.getVideoTracks().forEach(function(t){t.enabled=!Calls._cameraOff;});document.getElementById('callCameraBtn').innerHTML=(Calls._cameraOff?'🚫':'📷')+'<small>'+(Calls._cameraOff?'Включить камеру':'Камера')+'</small>';},
+  toggleMute: function(){if(!Calls._local)return;Calls._muted=!Calls._muted;Calls._local.getAudioTracks().forEach(function(t){t.enabled=!Calls._muted;});Calls.updateControlButton('callMuteBtn',Calls._muted?'🔇':'🎙️',Calls._muted?'Включить звук':'Микрофон',Calls._muted);},
+  toggleCamera: function(){if(!Calls._local)return;Calls._cameraOff=!Calls._cameraOff;Calls._local.getVideoTracks().forEach(function(t){t.enabled=!Calls._cameraOff;});Calls.updateControlButton('callCameraBtn',Calls._cameraOff?'🚫':'📷',Calls._cameraOff?'Включить камеру':'Камера',Calls._cameraOff);},
   toggleScreenShare: async function(){
     if(Calls._mode!=='video'||!Calls._pc||!Calls._screenSender){toast('Демонстрация экрана доступна во время видеозвонка','info');return;}
     if(Calls._screenStream){
       var track=Calls._cameraTrack;
       try{await Calls._screenSender.replaceTrack(track||null);}catch(e){toast('Не удалось вернуть камеру: '+e.message,'err');return;}
       Calls._screenStream.getTracks().forEach(function(t){t.stop();});Calls._screenStream=null;
-      var b=document.getElementById('callShareBtn');if(b)b.innerHTML='🖥️<small>Экран</small>';
+      Calls.updateControlButton('callShareBtn','▣','Экран',false);
       toast('Демонстрация экрана остановлена','ok');return;
     }
     if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Браузер не поддерживает демонстрацию экрана','err');return;}
@@ -3829,12 +3870,12 @@ var Calls = {
       var track=Calls._screenStream.getVideoTracks()[0];
       if(!track)throw new Error('Не получен видеопоток экрана');
       await Calls._screenSender.replaceTrack(track);
-      track.onended=function(){if(Calls._screenStream){Calls._screenStream=null;if(Calls._cameraTrack)Calls._screenSender.replaceTrack(Calls._cameraTrack).catch(function(){});var b=document.getElementById('callShareBtn');if(b)b.innerHTML='🖥️<small>Экран</small>';}};
-      var b=document.getElementById('callShareBtn');if(b)b.innerHTML='⏹️<small>Остановить</small>';
+      track.onended=function(){if(Calls._screenStream){Calls._screenStream=null;if(Calls._cameraTrack)Calls._screenSender.replaceTrack(Calls._cameraTrack).catch(function(){});Calls.updateControlButton('callShareBtn','▣','Экран',false);}};
+      Calls.updateControlButton('callShareBtn','⏹','Остановить',true);
       toast('Демонстрация экрана включена','ok');
     }catch(e){Calls._screenStream=null;if(e.name!=='NotAllowedError')toast('Не удалось показать экран: '+(e.message||e),'err');}
   },
-  cleanup: async function(update){if(update)await Calls.markStatus('ended');if(Calls._pc){try{Calls._pc.close()}catch(e){}}Calls._pc=null;if(Calls._screenStream){Calls._screenStream.getTracks().forEach(function(t){t.stop()});}Calls._screenStream=null;Calls._screenSender=null;Calls._cameraTrack=null;if(Calls._local){Calls._local.getTracks().forEach(function(t){t.stop()});}Calls._local=null;['remoteCallVideo','localCallVideo','remoteCallAudio'].forEach(function(id){var v=document.getElementById(id);if(v)v.srcObject=null;});document.getElementById('callOverlay').classList.remove('show','video-active');Calls._row=null;Calls._peerId=null;Calls._peerName='';Calls._busy=false;Calls._side=null;Calls._seenCandidates={};Calls._candidateQueue=Promise.resolve();Calls._muted=false;Calls._cameraOff=false;},
+  cleanup: async function(update){if(Calls._durationTimer){clearInterval(Calls._durationTimer);Calls._durationTimer=null;}Calls._connectedAt=0;if(update)await Calls.markStatus('ended');if(Calls._pc){try{Calls._pc.close()}catch(e){}}Calls._pc=null;if(Calls._screenStream){Calls._screenStream.getTracks().forEach(function(t){t.stop()});}Calls._screenStream=null;Calls._screenSender=null;Calls._cameraTrack=null;if(Calls._local){Calls._local.getTracks().forEach(function(t){t.stop()});}Calls._local=null;['remoteCallVideo','localCallVideo','remoteCallAudio'].forEach(function(id){var v=document.getElementById(id);if(v)v.srcObject=null;});document.getElementById('callOverlay').classList.remove('show','video-active');Calls._row=null;Calls._peerId=null;Calls._peerName='';Calls._busy=false;Calls._side=null;Calls._seenCandidates={};Calls._candidateQueue=Promise.resolve();Calls._muted=false;Calls._cameraOff=false;},
   init: function(){if(!Calls._timer)Calls.startPolling();if(!Calls._unloadBound){Calls._unloadBound=true;window.addEventListener('beforeunload',function(){if(Calls._row)Calls.markStatus('ended');});}}
 };
 
