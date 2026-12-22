@@ -133,6 +133,7 @@ img, a, button { -webkit-touch-callout: none; }
 .msg-actions { display: flex; gap: 6px; margin-top: 5px; opacity: 0.9; flex-wrap: wrap; }
 .msg-actions button { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); font-size: 12px; padding: 5px 11px; border-radius: 12px; cursor: pointer; font-family: inherit; transition: background 0.15s, transform 0.1s, border-color 0.2s; }
 .msg-actions button:hover { background: var(--surface-2); border-color: var(--border-2); }
+.msg-actions button.reaction-quick { padding: 4px 7px; min-width: 30px; font-size: 15px; border-radius: 10px; }
 .msg-actions button:active { transform: scale(0.9); }
 .reactions { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
 .reaction-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 3px 10px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: background 0.15s, transform 0.1s, border-color 0.2s; }
@@ -1607,6 +1608,10 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
 @media(max-width:520px){.call-window{min-height:420px;border-radius:26px}.call-avatar{margin-top:38px}}
 
 #remoteCallAudio{display:none;}
+
+.msg-menu-reactions{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border,rgba(255,255,255,.08))}
+.msg-menu-reactions button{flex:1;min-width:0;border:0;border-radius:9px;padding:7px 2px;background:var(--surface-2,rgba(255,255,255,.08));font-size:18px;cursor:pointer}
+.msg-menu-reactions button:active{transform:scale(.92)}
 </style>
 </head>
 <body data-theme="dark">
@@ -1901,6 +1906,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
     </div>
   </div>
   <div class="msg-menu" id="msgMenu">
+    <div class="msg-menu-reactions" aria-label="Быстрые реакции"><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="😎">😎</button></div>
     <button id="msgMenuReply">↩️ Ответить</button>
     <button id="msgMenuCopy">📋 Копировать</button>
     <button id="msgMenuPin">📌 Закрепить</button>
@@ -3038,21 +3044,40 @@ var Groups = {
   },
   openMembers: async function(chatId) {
     try {
+      var box = document.getElementById('groupMembers');
+      if (box) box.innerHTML = '<div style="color:var(--text-muted);padding:12px;">Загружаем участников…</div>';
+      document.getElementById('modalGroup').classList.add('show');
       const res = await tablesDB.listRows(DB_ID, COL_MEMBERS, [Query.equal('chatId', chatId), Query.limit(100)]);
-      var list = res.rows.map(function(m) {
-        var u = AppState.allChats.find(function(c){ return c.userId === m.userId; });
+      var memberRows = res.rows || [];
+      var resolved = await Promise.all(memberRows.map(async function(m) {
+        var u = (AppState.allChats || []).find(function(c){ return c.userId === m.userId; });
+        if (!u || !u.username) {
+          try {
+            var profile = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', m.userId), Query.limit(1)]);
+            if (profile.rows && profile.rows.length) u = profile.rows[0];
+          } catch (lookupError) {
+            console.warn('[Relay Groups] Could not resolve member profile', lookupError);
+          }
+        }
+        return { member: m, profile: u || null };
+      }));
+      var list = resolved.map(function(item) {
+        var m = item.member;
+        var u = item.profile;
         var role = m.role || 'member';
+        var displayName = u && u.username ? '@' + u.username : 'Участник';
+        var avatar = u && u.avatarUrl
+          ? '<img src="' + escapeHTML(u.avatarUrl) + '" alt="">'
+          : escapeHTML((u && u.username ? u.username.charAt(0) : 'У').toUpperCase());
         return '<div class="group-member-row">' +
-          '<span style="flex:1;">@' + escapeHTML(u ? u.username : m.userId) + ' <span style="font-size:11px;color:var(--text-muted);">(' + role + ')</span></span>' +
+          '<div class="group-member-avatar">' + avatar + '</div>' +
+          '<span style="flex:1;">' + escapeHTML(displayName) + ' <span style="font-size:11px;color:var(--text-muted);">(' + escapeHTML(role) + ')</span></span>' +
           (role !== 'owner' ? '<button class="btn small secondary" style="width:auto;padding:4px 8px;font-size:11px;" onclick="Groups.setRole(\'' + chatId + '\', \'' + m.userId + '\', \'' + (role === 'admin' ? 'member' : 'admin') + '\')">' + (role === 'admin' ? '→ member' : '→ admin') + '</button>' : '') +
         '</div>';
       }).join('');
-      var box = document.getElementById('groupMembers');
-      if (box) box.innerHTML = list;
-      document.getElementById('modalGroup').classList.add('show');
+      if (box) box.innerHTML = list || '<div style="color:var(--text-muted);padding:12px;">Участников пока нет</div>';
     } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
-  }
-};
+  }};
 
 var Calls = {
   TABLE: 'calls', POLL_MS: 1800, _timer: null, _row: null, _pc: null,
@@ -3334,16 +3359,19 @@ var Chats = {
       list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Нет чатов 😕<br>Найди пользователя через поиск сверху или создай группу 👥</div>';
       return;
     }
+    // Search results are people discovery, not the current chat-folder view.
+    // Do not hide matches because the user happens to be on Pinned/Unread/Groups.
+    var isSearchResults = rows.some(function(u) { return !!(u && u._search); });
     var tab = Chats._tab || 'all';
-    var tabRows = rows.filter(function(u) {
+    var tabRows = isSearchResults ? rows : rows.filter(function(u) {
       if (tab === 'private') return !u._isGroup;
       if (tab === 'groups') return !!u._isGroup;
       if (tab === 'pinned') return Chats.isPinned(u.userId);
       if (tab === 'unread') return (AppState.unread[u.userId] || 0) > 0;
       return true;
     });
-    var visibleRows = tabRows.filter(function(u) { return !Chats.isArchived(u.userId); });
-    var archivedRows = tabRows.filter(function(u) { return Chats.isArchived(u.userId); });
+    var visibleRows = isSearchResults ? tabRows : tabRows.filter(function(u) { return !Chats.isArchived(u.userId); });
+    var archivedRows = isSearchResults ? [] : tabRows.filter(function(u) { return Chats.isArchived(u.userId); });
     if (!tabRows.length) {
       var emptyText = tab === 'pinned' ? 'Пока нет закреплённых чатов 📌' : (tab === 'unread' ? 'Нет непрочитанных сообщений 🎉' : 'В этой папке пока пусто');
       list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">' + emptyText + '</div>';
@@ -3371,8 +3399,13 @@ var Chats = {
     list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">Поиск...</div>';
     try {
       var res;
-      try { res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.search('username', query), Query.limit(20)]); }
-      catch (e) { res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', query), Query.limit(20)]); }
+      try { res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.search('username', query), Query.limit(50)]); }
+      catch (e) { res = { rows: [] }; }
+      // Query.search can return an empty result when the username column has no
+      // full-text index. Fall back to a small user-page and filter locally.
+      if (!res || !res.rows || res.rows.length === 0) {
+        res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
+      }
       // Never show the currently signed-in user's own profile in people search.
       // Filter by both auth user ID and the locally known profile row ID.
       var myUserId = AppState.user && AppState.user.$id;
@@ -3438,6 +3471,12 @@ var Chats = {
     menu.style.left = Math.min(x, window.innerWidth - 220) + 'px';
     menu.style.top = Math.min(y, window.innerHeight - 260) + 'px';
     menu.classList.add('show');
+    menu.querySelectorAll('.msg-menu-reactions [data-emoji]').forEach(function(btn) {
+      btn.onclick = function() {
+        Chats.toggleReaction(msgId, btn.getAttribute('data-emoji'));
+        Chats.closeMsgMenu();
+      };
+    });
     document.getElementById('msgMenuReply').onclick = function() { Chats.startReply(msgId, author, text); Chats.closeMsgMenu(); };
     document.getElementById('msgMenuCopy').onclick = function() {
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(function(){ toast('📋 Скопировано', 'ok'); });
@@ -3503,8 +3542,10 @@ var Chats = {
       var text = msgEl ? msgEl.textContent : '';
       var author = authorEl ? authorEl.textContent : '@' + AppState.username;
       var pinned = msgEl ? msgEl.classList.contains('pinned') : false;
+      var pressX = e.touches[0].clientX;
+      var pressY = e.touches[0].clientY;
       _pressTimer = setTimeout(function() {
-        Chats.openMsgMenu(e.touches[0].clientX, e.touches[0].clientY, msgId, isMine, text, author, pinned);
+        Chats.openMsgMenu(pressX, pressY, msgId, isMine, text, author, pinned);
         if (navigator.vibrate) navigator.vibrate(20);
       }, 600);
     }, { passive: true });
@@ -3672,10 +3713,7 @@ var Chats = {
             replyBlock = '<div class="msg-reply" onclick="Chats.scrollToMsg(\'' + replied.$id + '\')" style="cursor:pointer;">↩ ' + thumb + '@' + escapeHTML(replied.senderUsername || '?') + ': ' + escapeHTML(previewText) + '</div>';
           }
         }
-        var actions = '<div class="msg-actions">' +
-          '<button onclick="Chats.startReply(\'' + m.$id + '\', \'@' + escapeHTML(m.senderUsername || '?') + '\', \'' + escapeHTML((m.text || '').substring(0, 60)).replace(/'/g, '\\\'') + '\')">↩️</button>' +
-          (mine ? '<button onclick="Chats.startEdit(\'' + m.$id + '\', \'' + escapeHTML(m.text || '').replace(/'/g, '\\\'') + '\')">✏️</button><button onclick="Chats.deleteMsg(\'' + m.$id + '\')">🗑️</button><button onclick="Chats.togglePin(\'' + m.$id + '\', ' + (!m.pinned) + ')">📌</button>' : '') +
-          '</div>';
+        var actions = '';
         var reactions = '';
         try {
           var r = m.reactions ? JSON.parse(m.reactions) : {};
