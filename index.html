@@ -2271,6 +2271,25 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 @media(min-width:700px){.relay-translate-grid{grid-template-columns:1fr 1fr!important}.relay-ai-panel{padding-left:12px!important;padding-right:12px!important}.relay-translate-panel{max-width:980px;margin:0 auto;width:100%}.relay-ai-history{max-width:900px;margin:0 auto;width:100%}}@media(max-width:390px){.relay-translate-hero{padding:15px 12px!important}.relay-translate-hero-icon{width:48px!important;height:48px!important;flex-basis:48px}.relay-translate-languagebar{gap:5px!important;padding:8px!important}.relay-ai-select{font-size:10px!important;padding:10px 5px!important}.relay-translate-swap{width:34px!important;height:38px!important}}
 
 .relay-ai-copy{align-self:flex-start;margin:-7px 0 3px 4px;padding:6px 10px;border:1px solid rgba(167,139,250,.16);border-radius:10px;background:rgba(255,255,255,.035);color:#a5b4fc;font-size:10px;font-weight:750;cursor:pointer;transition:.18s}.relay-ai-copy:hover{background:rgba(139,92,246,.13);border-color:rgba(167,139,250,.4)}
+
+/* Relay AI v8 — refined assistant and translator workspace */
+.relay-ai-workspace-meta{display:flex;align-items:center;justify-content:space-between;margin:0 20px 2px;padding:0 3px;color:var(--text-muted);font-size:9px;font-weight:800;letter-spacing:1.15px}
+.relay-ai-workspace-meta>span:first-child{display:flex;align-items:center;gap:7px;color:#a5b4fc}.relay-ai-workspace-meta i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.8)}
+.relay-ai-workspace-meta>span:last-child{font-size:10px;letter-spacing:0;font-weight:600}
+.relay-ai-welcome-tag{display:inline-flex;margin-top:3px;padding:5px 9px;border:1px solid rgba(167,139,250,.2);border-radius:20px;background:rgba(139,92,246,.1);color:#c4b5fd;font-size:8px;font-weight:900;letter-spacing:1.5px}
+.relay-ai-welcome h2{margin-top:9px!important}
+.relay-ai-compose-wrap{margin:8px 14px 0;flex-shrink:0}
+.relay-ai-compose-wrap .relay-ai-compose{margin:0!important}
+.relay-ai-compose-meta{display:flex;justify-content:space-between;gap:8px;padding:6px 6px 0;color:var(--text-muted);font-size:9px;line-height:1.3}
+.relay-ai-compose-meta span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.relay-ai-note{margin-top:2px}
+.relay-translate-stylebar{display:grid;grid-template-columns:125px minmax(0,1fr);align-items:center;gap:8px 10px;padding:11px 13px;border:1px solid rgba(167,139,250,.17);border-radius:16px;background:rgba(255,255,255,.035)}
+.relay-translate-stylebar label{font-size:10px;font-weight:850;color:var(--text-muted)}
+.relay-translate-stylebar .relay-ai-select{min-width:0;width:100%;padding:10px 11px;border:1px solid rgba(167,139,250,.2);border-radius:12px;background:rgba(10,10,20,.62);color:var(--text);font:600 11px Inter,sans-serif;outline:none}
+.relay-translate-stylebar>span{grid-column:2;font-size:9px;color:#a5b4fc;line-height:1.3}
+.relay-translate-hero{border-color:rgba(125,211,252,.25)!important;background:linear-gradient(112deg,rgba(14,165,233,.17),rgba(99,102,241,.15) 52%,rgba(168,85,247,.16))!important}
+.relay-translate-reviewed{white-space:nowrap}
+@media(max-width:420px){.relay-ai-workspace-meta{margin-left:16px;margin-right:16px}.relay-translate-stylebar{grid-template-columns:1fr;gap:7px}.relay-translate-stylebar>span{grid-column:1}.relay-ai-compose-meta{font-size:8px}}
 </style>
 </head>
 <body data-theme="dark">
@@ -2493,16 +2512,18 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
       <button class="relay-ai-tab active" id="relayAITabChat" onclick="RelayAI.setTab('chat')">✨ Ассистент</button>
       <button class="relay-ai-tab" id="relayAITabTranslate" onclick="RelayAI.setTab('translate')">🌐 Переводчик</button>
     </div>
+    <div class="relay-ai-workspace-meta"><span><i></i> RELAY INTELLIGENCE</span><span id="relayAIWorkspaceStatus">Готов к работе</span></div>
     <section id="relayAIChatPanel" class="relay-ai-panel">
-      <div class="relay-ai-welcome"><div class="relay-ai-orb">✦</div><h2>Привет! Я Relay AI</h2><p>Твой AI-помощник внутри Relay — идеи, объяснения, тексты и решения.</p><div class="relay-ai-capabilities"><span>✦ Умные ответы</span><span>⌁ Помощь с текстами</span><span>◈ Пошаговые объяснения</span></div></div><div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами.')">Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать красивый и грамотный текст.')">Написать текст</button><button type="button" onclick="RelayAI.quickPrompt('Предложи несколько интересных идей для проекта.')">Найти идеи</button></div>
+      <div class="relay-ai-welcome"><div class="relay-ai-orb">✦</div><div class="relay-ai-welcome-tag">PERSONAL AI · RELAY</div><h2>Привет! Я Relay AI</h2><p>Твой интеллектуальный помощник для идей, объяснений, учёбы, текстов и повседневных задач.</p><div class="relay-ai-capabilities"><span>✦ Умные ответы</span><span>⌁ Работа с текстом</span><span>◈ Пошаговые решения</span></div></div>
+      <div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами и приведи пример.')">✦ Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать красивый и грамотный текст.')">✎ Написать текст</button><button type="button" onclick="RelayAI.quickPrompt('Предложи несколько интересных идей для проекта.')">◇ Найти идеи</button><button type="button" onclick="RelayAI.quickPrompt('Составь пошаговый план для решения моей задачи.')">☷ Составить план</button></div>
       <div id="relayAIHistory" class="relay-ai-history" aria-live="polite"></div>
-      <div class="relay-ai-compose"><textarea id="relayAIInput" maxlength="4000" placeholder="Напиши сообщение Relay AI..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();RelayAI.send();}"></textarea><button class="relay-ai-send" id="relayAISend" onclick="RelayAI.send()" aria-label="Отправить">➤</button></div>
+      <div class="relay-ai-compose-wrap"><div class="relay-ai-compose"><textarea id="relayAIInput" maxlength="4000" placeholder="Спроси что-нибудь у Relay AI…" oninput="RelayAI.updateAssistantCount()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();RelayAI.send();}"></textarea><button class="relay-ai-send" id="relayAISend" onclick="RelayAI.send()" aria-label="Отправить">➤</button></div><div class="relay-ai-compose-meta"><span>Enter — отправить · Shift + Enter — новая строка</span><span id="relayAIInputCount">0 / 4 000</span></div></div>
       <div class="relay-ai-note">Relay AI может ошибаться — проверяй важные факты. Не отправляй пароли и секретные данные.</div>
     </section>
     <section id="relayAITranslatePanel" class="relay-ai-panel relay-translate-panel" style="display:none;">
   <div class="relay-translate-hero">
     <div class="relay-translate-hero-icon">文</div>
-    <div><div class="relay-translate-eyebrow">RELAY LANGUAGE STUDIO · V7</div><h2>Relay Translate</h2><p>Точный перевод с редактурой, проверкой языка и сохранением смысла.</p></div>
+    <div><div class="relay-translate-eyebrow">RELAY LANGUAGE STUDIO · V8</div><h2>Relay Translate</h2><p>Естественный перевод с сохранением смысла, структуры и стиля оригинала.</p></div>
   </div>
   <div class="relay-translate-languagebar">
     <div class="relay-translate-language">
@@ -2517,6 +2538,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
       <select id="relayAITarget" class="relay-ai-select"><option>English</option><option>Українська</option><option>Русский</option><option>Deutsch</option><option>Français</option><option>Español</option><option>Polski</option><option>Italiano</option><option>Türkçe</option><option>中文</option><option>日本語</option></select>
     </div>
   </div>
+  <div class="relay-translate-stylebar"><label for="relayAITranslationStyle">Стиль перевода</label><select id="relayAITranslationStyle" class="relay-ai-select"><option value="natural" selected>Естественный — как у носителя языка</option><option value="formal">Деловой и академический</option><option value="literal">Ближе к оригиналу</option></select><span>✦ Проверка смысла, грамматики и полноты</span></div>
   <div class="relay-translate-grid">
     <div class="relay-translate-card">
       <div class="relay-translate-card-head"><label for="relayAITranslateInput">Исходный текст</label><span id="relayAISourceCount">0 / 4000</span></div>
@@ -2531,7 +2553,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
   </div>
   <div class="relay-translate-progress" id="relayAITranslateProgress" hidden><span class="relay-translate-spinner"></span><div><b>Переводим и проверяем текст</b><small>Перевод · редактура · проверка полноты и грамматики</small></div></div>
   <button class="btn relay-translate-submit" id="relayAITranslateBtn" onclick="RelayAI.translate()">Перевести и проверить <span>✦</span></button>
-  <div class="relay-ai-note relay-translate-note">Relay Translate v7 · сохраняет структуру оригинала. Максимум 4 000 символов за запрос.</div>
+  <div class="relay-ai-note relay-translate-note">Relay Translate v8 · перевод, редактура и контроль полноты. Максимум 4 000 символов за запрос.</div>
 </section>
   </div>
   <div class="screen hidden" id="screenAdmin">
@@ -5627,7 +5649,7 @@ var TesterConsole = {
 
 var RelayAI = {
   _history: [], _lastTranslation: '', _busy: false, _tab: 'chat',
-  open: function(){ UI.show('screenRelayAI'); RelayAI.setTab('chat'); },
+  open: function(){ UI.show('screenRelayAI'); RelayAI.setTab('chat'); this.updateAssistantCount(); },
   setTab: function(tab){
     RelayAI._tab=tab;
     document.getElementById('relayAIChatPanel').style.display=tab==='chat'?'flex':'none';
@@ -5639,6 +5661,7 @@ var RelayAI = {
   clear: function(){
     RelayAI._history=[]; var box=document.getElementById('relayAIHistory'); if(box) box.textContent='';
     var input=document.getElementById('relayAIInput'); if(input) input.value='';
+    this.updateAssistantCount();
     toast('Новый диалог Relay AI','ok');
   },
   addBubble: function(role,text){
@@ -5686,7 +5709,8 @@ var RelayAI = {
     if(RelayAI._busy)return;
     var input=document.getElementById('relayAIInput'), text=(input.value||'').trim();
     if(!text)return;
-    input.value=''; RelayAI.addBubble('user',text);
+    input.value=''; this.updateAssistantCount(); RelayAI.addBubble('user',text);
+    var workspaceStatus=document.getElementById('relayAIWorkspaceStatus');if(workspaceStatus)workspaceStatus.textContent='Генерирую ответ…';
     RelayAI._history.push({role:'user',content:text});
     RelayAI._busy=true; var btn=document.getElementById('relayAISend'); btn.disabled=true; btn.textContent='…';
     var pending=RelayAI.addBubble('assistant','Relay AI думает…');
@@ -5696,7 +5720,11 @@ var RelayAI = {
       RelayAI._history.push({role:'assistant',content:pending.textContent});
       RelayAI._history=RelayAI._history.slice(-8);
     }catch(e){input.value=text;pending.textContent='Не удалось получить ответ: '+e.message+'\n\nТвой запрос сохранён в поле ввода — можно отправить ещё раз.'; toast(e.message,'err');}
-    finally{RelayAI._busy=false;btn.disabled=false;btn.textContent='➤';}
+    finally{RelayAI._busy=false;btn.disabled=false;btn.textContent='➤';var workspaceStatus=document.getElementById('relayAIWorkspaceStatus');if(workspaceStatus)workspaceStatus.textContent='Готов к работе';}
+  },
+  updateAssistantCount:function(){
+    var input=document.getElementById('relayAIInput'),count=document.getElementById('relayAIInputCount');
+    if(input&&count)count.textContent=input.value.length.toLocaleString()+' / 4 000';
   },
   updateCount:function(){
     var input=document.getElementById('relayAITranslateInput'),count=document.getElementById('relayAISourceCount');
@@ -5739,12 +5767,13 @@ var RelayAI = {
     if(status)status.textContent='Выполняется';
     output.textContent='Relay Translate готовит перевод и проверяет его качество…';
     try{
-      var result=await RelayAI.call('relayTranslate',{text:text,targetLanguage:target,sourceLanguage:source});
+      var translationStyle=document.getElementById('relayAITranslationStyle');
+      var result=await RelayAI.call('relayTranslate',{text:text,targetLanguage:target,sourceLanguage:source,translationStyle:translationStyle?translationStyle.value:'natural'});
       RelayAI._lastTranslation=result.answer||'';
       output.textContent=RelayAI._lastTranslation||'Перевод пуст.';
       var reviewed=!!result.reviewed,reviewBadge=document.getElementById('relayAIReviewed');
-      if(status)status.textContent=RelayAI._lastTranslation?(reviewed?'Готово · проверено':'Готово · без редакторской проверки'):'Пустой ответ';
-      if(reviewBadge)reviewBadge.innerHTML=reviewed?'<span></span> Проверено редактором':'<span style="background:#fbbf24;box-shadow:none"></span> Базовый перевод · повторная проверка недоступна';
+      if(status)status.textContent=RelayAI._lastTranslation?(reviewed?'Готово · v'+(result.translationVersion||'8')+' · проверено':'Готово · v'+(result.translationVersion||'8')+' · базовая проверка'):'Пустой ответ';
+      if(reviewBadge)reviewBadge.innerHTML=reviewed?'<span></span> Двойная проверка':'<span style="background:#fbbf24;box-shadow:none"></span> Перевод готов · редактура недоступна';
       if(!RelayAI._lastTranslation)toast('Сервис вернул пустой перевод','err');
       else if(reviewed)toast('Перевод готов и проверен','ok');
       else toast('Перевод готов, но редакторская проверка не завершилась','info');
