@@ -5772,7 +5772,7 @@ var RelayAI = {
     return result;
   },
   isSoftwareRequest:function(text){
-    return /(?:\\b(?:write|generate|create|build|give|show|provide)\\b.{0,100}\\b(?:app|application|website|web\\s*site|game|bot|script|software|program|apk|html|javascript|python|source\\s*code|code)\\b)|(?:\\b(?:напиши|создай|сделай|разработай|сгенерируй|сверстай|запрограммируй|дай|пришли|покажи|выдай|выведи|предоставь)\\b.{0,100}\\b(?:исходн\\w*\\s+код|код|программ\\w*|приложени\\w*|сайт\\w*|игр\\w*|бот\\w*|скрипт\\w*|html|javascript|python|apk)\\b)|(?:\\b(?:исходн\\w*\\s+код|код|программ\\w*|приложени\\w*|сайт\\w*|игр\\w*|бот\\w*|скрипт\\w*|apk)\\b.{0,100}\\b(?:напиши|создай|сделай|разработай|сгенерируй|пришли|покажи|выдай|выведи|предоставь)\\b)/iu.test(String(text||''));
+    return /(?:\\b(?:write|generate|create|build|give|show|provide)\\b.{0,100}\\b(?:app|application|website|web\\s*site|game|bot|script|software|program|apk|html|javascript|python|source\\s*code|code)\\b)|(?:(?:напиши|создай|сделай|разработай|сгенерируй|сверстай|запрограммируй|дай|пришли|покажи|выдай|выведи|предоставь)[\\s\\S]{0,100}(?:исходн\\w*\\s+код|код|программ\\w*|приложени\\w*|сайт\\w*|игр\\w*|бот\\w*|скрипт\\w*|html|javascript|python|apk))|(?:(?:исходн\\w*\\s+код|код|программ\\w*|приложени\\w*|сайт\\w*|игр\\w*|бот\\w*|скрипт\\w*|apk)[\\s\\S]{0,100}(?:напиши|создай|сделай|разработай|сгенерируй|пришли|покажи|выдай|выведи|предоставь))/iu.test(String(text||''));
   },
   isVersionQuestion:function(text){
     return /(?:какая|каков[ао]?|что за|текущая|актуальная|последняя).{0,35}верси|верси.{0,35}(?:relay|приложени|сейчас|актуальн|последн)|what.{0,20}version|current version/i.test(String(text||''));
