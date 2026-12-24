@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<meta name="application-version" content="11.0.0">
+<meta name="application-version" content="11.1.0">
 <title>Relay — Premium Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
@@ -2310,6 +2310,12 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
 @media(max-width:899px){#screenChats .header{padding-top:max(12px,env(safe-area-inset-top))}.chat-item{margin-left:2px;margin-right:2px}}
 @media(prefers-reduced-motion:reduce){.chat-item,.setting-row,.theme-tile,.icon-btn{transition:none!important}}
 
+/* RELAY AI 11.1 — contextual response controls */
+.relay-ai-response-tools{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px 4px;max-width:min(100%,620px)}
+.relay-ai-response-tools button{border:1px solid rgba(167,139,250,.2);border-radius:11px;padding:7px 10px;background:rgba(139,124,255,.07);color:#c4b5fd;font:700 10px Inter,sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.relay-ai-response-tools button:hover{background:rgba(139,124,255,.16);border-color:rgba(190,174,255,.42);transform:translateY(-1px)}
+.relay-ai-response-tools button:disabled{opacity:.5;cursor:wait;transform:none}
+@media(max-width:480px){.relay-ai-response-tools{gap:5px}.relay-ai-response-tools button{font-size:9px;padding:7px 8px}}
 /* RELAY 11.0 — INTELLIGENT MESSENGER launch surface */
 .relay-intelligence-launch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px 16px 12px;padding:17px 18px;border:1px solid rgba(169,146,255,.2);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 8% 0%,rgba(119,103,255,.2),transparent 58%),linear-gradient(115deg,rgba(28,24,58,.94),rgba(17,15,37,.9));box-shadow:0 12px 34px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.045)}
 .relay-intelligence-launch:after{content:"✦";position:absolute;right:34%;top:-31px;font-size:112px;line-height:1;color:rgba(192,168,255,.045);pointer-events:none}
@@ -2770,7 +2776,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
   </div>
 </div>
 <script>
-const RELAY_VERSION = '11.0.0';
+const RELAY_VERSION = '11.1.0';
 const { Client, Account, TablesDB, Storage, ID, Query, Functions, Permission, Role } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -5711,6 +5717,11 @@ var RelayAI = {
     document.getElementById('relayAITabTranslate').classList.toggle('active',tab==='translate');
   },
   quickPrompt: function(text){var input=document.getElementById('relayAIInput');if(!input)return;input.value=text;input.focus();this.send();},
+  refine:function(instruction){
+    if(this._busy)return toast('Дождись завершения текущего ответа','info');
+    var input=document.getElementById('relayAIInput');if(!input)return;
+    input.value=instruction;this.updateAssistantCount();this.send();
+  },
   clear: function(){
     RelayAI._history=[]; if(AppState.user){try{localStorage.removeItem('relay_ai_history_v2_'+String(AppState.user.$id||''));}catch(e){}} var box=document.getElementById('relayAIHistory'); if(box) box.textContent='';
     var input=document.getElementById('relayAIInput'); if(input) input.value='';
@@ -5725,6 +5736,11 @@ var RelayAI = {
       var copy=document.createElement('button');copy.type='button';copy.className='relay-ai-copy';copy.textContent='⧉ Копировать ответ';
       copy.addEventListener('click',function(){var value=el.textContent||'';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(value).then(function(){toast('Ответ скопирован','ok');}).catch(function(){toast('Не удалось скопировать ответ','err');});else toast('Буфер обмена недоступен','err');});
       box.appendChild(copy);
+      var tools=document.createElement('div');tools.className='relay-ai-response-tools';tools.setAttribute('aria-label','Уточнить ответ Relay AI');
+      [['Короче','Сократи предыдущий ответ, сохранив главное.'],['Подробнее','Раскрой предыдущий ответ подробнее, добавь полезные детали и примеры.'],['Проще','Объясни предыдущий ответ проще и понятнее.'],['Другой вариант','Предложи другой вариант ответа, не повторяя предыдущую формулировку.']].forEach(function(action){
+        var tool=document.createElement('button');tool.type='button';tool.textContent=action[0];tool.addEventListener('click',function(){RelayAI.refine(action[1]);});tools.appendChild(tool);
+      });
+      box.appendChild(tools);
     }
     box.scrollTop=box.scrollHeight; return el;
   },
