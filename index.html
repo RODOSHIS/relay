@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<meta name="application-version" content="12.0.0">
+<meta name="application-version" content="13.0.0">
 <title>Relay — Premium Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
@@ -2782,12 +2782,12 @@ body[data-theme="light"] .app .verified-badge {
       <div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами и приведи пример.')">✦ Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать красивый и грамотный текст.')">✎ Написать текст</button><button type="button" onclick="RelayAI.quickPrompt('Предложи идеи, как удобнее общаться и организовать переписки внутри Relay.')">◇ Найти идеи</button><button type="button" onclick="RelayAI.quickPrompt('Помоги составить понятный план для моей повседневной задачи.')">☷ Составить план</button></div>
       <div id="relayAIHistory" class="relay-ai-history" aria-live="polite"></div>
       <div class="relay-ai-compose-wrap"><div class="relay-ai-compose"><textarea id="relayAIInput" maxlength="4000" placeholder="Спроси что-нибудь у Relay AI…" oninput="RelayAI.updateAssistantCount()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();RelayAI.send();}"></textarea><button class="relay-ai-send" id="relayAISend" onclick="RelayAI.send()" aria-label="Отправить">➤</button></div><div class="relay-ai-compose-meta"><span>Enter — отправить · Shift + Enter — новая строка</span><span id="relayAIInputCount">0 / 4 000</span></div></div>
-      <div class="relay-ai-note">Relay AI 12.0.0 · Помощник только для функций Relay и повседневных задач. История не сохраняется после закрытия страницы. Не отправляй пароли и секретные данные.</div>
+      <div class="relay-ai-note">Relay AI 13.0.0 · Contextual Intelligence · Помощник только для функций Relay и повседневных задач. История не сохраняется после закрытия страницы. Не отправляй пароли и секретные данные.</div>
     </section>
     <section id="relayAITranslatePanel" class="relay-ai-panel relay-translate-panel" style="display:none;">
   <div class="relay-translate-hero">
     <div class="relay-translate-hero-icon">文</div>
-    <div><div class="relay-translate-eyebrow">COSMIC LANGUAGE STUDIO</div><h2>Relay Translate</h2><p>Естественный перевод с сохранением смысла, структуры и стиля оригинала.</p></div>
+    <div><div class="relay-translate-eyebrow">COSMIC LANGUAGE STUDIO</div><h2>Relay Translate</h2><p>Контекстный перевод с контролем смысла, точности и естественности.</p></div>
   </div>
   <div class="relay-translate-stylebar">
     <label for="relayAITranslationStyle">Стиль перевода</label>
@@ -2811,7 +2811,7 @@ body[data-theme="light"] .app .verified-badge {
       <select id="relayAITarget" class="relay-ai-select"><option>English</option><option>Українська</option><option>Русский</option><option>Deutsch</option><option>Français</option><option>Español</option><option>Polski</option><option>Italiano</option><option>Türkçe</option><option>中文</option><option>日本語</option></select>
     </div>
   </div>
-  <div class="relay-translate-qualitybar"><span class="relay-translate-quality-icon">✦</span><div><b>Естественный перевод</b><small>Проверка смысла, грамматики и полноты текста</small></div><span class="relay-translate-quality-state">2 этапа</span></div>
+  <div class="relay-translate-qualitybar"><span class="relay-translate-quality-icon">✦</span><div><b>Contextual Translation Engine</b><small>Контекст · смысловые связи · полнота · естественная редактура</small></div><span class="relay-translate-quality-state">AI 13</span></div>
   <div class="relay-translate-grid">
     <div class="relay-translate-card">
       <div class="relay-translate-card-head"><label for="relayAITranslateInput">Исходный текст</label><span id="relayAISourceCount">0 / 4000</span></div>
@@ -2826,7 +2826,7 @@ body[data-theme="light"] .app .verified-badge {
   </div>
   <div class="relay-translate-progress" id="relayAITranslateProgress" hidden><span class="relay-translate-spinner"></span><div><b>Переводим и проверяем текст</b><small>Перевод · редактура · проверка полноты и грамматики</small></div></div>
   <button class="btn relay-translate-submit" id="relayAITranslateBtn" onclick="RelayAI.translate()">Перевести и проверить <span>✦</span></button>
-  <div class="relay-ai-note relay-translate-note">Relay Translate · двойная проверка смысла, грамматики и естественности. Максимум 4 000 символов за запрос.</div>
+  <div class="relay-ai-note relay-translate-note">Relay Translate 13 · контекстная точность и редакторская проверка. Максимум 4 000 символов за запрос.</div>
 </section>
   </div>
   <div class="screen hidden" id="screenAdmin">
@@ -3021,7 +3021,7 @@ body[data-theme="light"] .app .verified-badge {
   </div>
 </div>
 <script>
-const RELAY_VERSION = '12.0.0';
+const RELAY_VERSION = '13.0.0';
 const { Client, Account, TablesDB, Storage, ID, Query, Functions, Permission, Role } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -5996,7 +5996,7 @@ var TesterConsole = {
 })();
 
 var RelayAI = {
-  _history: [], _lastTranslation: '', _busy: false, _tab: 'chat',
+  _history: [], _lastTranslation: '', _lastTranslationMeta: null, _busy: false, _tab: 'chat',
   open: function(){ UI.show('screenRelayAI'); this.loadHistory(); RelayAI.setTab('chat'); this.updateAssistantCount(); },
   loadHistory:function(){
     this._history=[];
@@ -6156,21 +6156,22 @@ var RelayAI = {
     RelayAI._busy=true;
     var btn=document.getElementById('relayAITranslateBtn'),output=document.getElementById('relayAITranslation');
     var progress=document.getElementById('relayAITranslateProgress'),status=document.getElementById('relayAITranslationStatus');
-    btn.disabled=true;btn.textContent='Переводим и проверяем…';
+    btn.disabled=true;btn.textContent='Переводим и проверяем смысл…';
     if(progress)progress.hidden=false;
     if(status)status.textContent='Выполняется';
-    output.textContent='Relay Translate готовит перевод и проверяет его качество…';
+    output.textContent='Relay Translate анализирует контекст, переводит и проверяет результат…';
     try{
       var styleEl=document.getElementById('relayAITranslationStyle');var translationStyle=styleEl?styleEl.value:'natural';
       var result=await RelayAI.call('relayTranslate',{text:text,targetLanguage:target,sourceLanguage:source,translationStyle:translationStyle});
       RelayAI._lastTranslation=result.answer||'';
+      RelayAI._lastTranslationMeta={reviewed:!!result.reviewed,version:result.translationVersion||'v8',source:source,target:target,style:translationStyle};
       output.textContent=RelayAI._lastTranslation||'Перевод пуст.';
       var reviewed=!!result.reviewed,reviewBadge=document.getElementById('relayAIReviewed');
       if(status)status.textContent=RelayAI._lastTranslation?(reviewed?'Готово · '+(result.translationVersion||'v8')+' · проверено':'Готово · '+(result.translationVersion||'v8')+' · без редакторской проверки'):'Пустой ответ';
       if(reviewBadge)reviewBadge.innerHTML=reviewed?'<span></span> Двойная проверка':'<span style="background:#fbbf24;box-shadow:none"></span> Перевод готов · редактура недоступна';
       if(!RelayAI._lastTranslation)toast('Сервис вернул пустой перевод','err');
-      else if(reviewed)toast('Перевод готов и проверен','ok');
-      else toast('Перевод готов, но редакторская проверка не завершилась','info');
+      else if(reviewed)toast('Перевод готов: редакторская проверка завершена','ok');
+      else toast('Перевод готов, но дополнительная проверка не завершилась','info');
     }catch(e){
       var diagnostic=['Код: '+(e.code||'UNKNOWN'),'HTTP: '+(e.httpStatus||'не указан'),'ID запроса: '+(e.requestId||'нет'),e.details?'Подробности: '+(typeof e.details==='string'?e.details:JSON.stringify(e.details)):'',e.responsePreview?'Ответ сервера: '+e.responsePreview:''].filter(Boolean).join('\\n');
       output.textContent='Не удалось выполнить перевод: '+(e.message||'Неизвестная ошибка')+'\\n\\n'+diagnostic+'\\n\\nИсходный текст сохранён — повтори попытку позже.';
