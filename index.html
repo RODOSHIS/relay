@@ -5771,11 +5771,29 @@ var RelayAI = {
     }
     return result;
   },
+  isSoftwareRequest:function(text){
+    return /(?:\\b(?:write|generate|create|build|give|show|provide)\\b.{0,100}\\b(?:app|application|website|web\\s*site|game|bot|script|software|program|apk|html|javascript|python|source\\s*code|code)\\b)|(?:\\b(?:напиши|создай|сделай|разработай|сгенерируй|сверстай|запрограммируй|дай|пришли|покажи|выдай|выведи|предоставь)\\b.{0,100}\\b(?:исходн\\w*\\s+код|код|программ\\w*|приложени\\w*|сайт\\w*|игр\\w*|бот\\w*|скрипт\\w*|html|javascript|python|apk)\\b)|(?:\\b(?:исходн\\w*\\s+код|код|программ\\w*|приложени\\w*|сайт\\w*|игр\\w*|бот\\w*|скрипт\\w*|apk)\\b.{0,100}\\b(?:напиши|создай|сделай|разработай|сгенерируй|пришли|покажи|выдай|выведи|предоставь)\\b)/iu.test(String(text||''));
+  },
+  isVersionQuestion:function(text){
+    return /(?:какая|каков[ао]?|что за|текущая|актуальная|последняя).{0,35}верси|верси.{0,35}(?:relay|приложени|сейчас|актуальн|последн)|what.{0,20}version|current version/i.test(String(text||''));
+  },
   send: async function(){
     if(RelayAI._busy)return;
     var input=document.getElementById('relayAIInput'), text=(input.value||'').trim();
     if(!text)return;
     input.value=''; this.updateAssistantCount(); RelayAI.addBubble('user',text);
+    if(this.isSoftwareRequest(text)){
+      var refusal='Я — Relay AI, помощник внутри мессенджера Relay. Я не создаю приложения, сайты, игры, ботов и программы и не выдаю исходный код или скрипты. Но могу помочь с функциями Relay, общением, текстами, переводами и повседневными вопросами.';
+      RelayAI._history.push({role:'user',content:text},{role:'assistant',content:refusal});RelayAI._history=RelayAI._history.slice(-16);RelayAI.saveHistory();RelayAI.addBubble('assistant',refusal);
+      var blockedStatus=document.getElementById('relayAIWorkspaceStatus');if(blockedStatus)blockedStatus.textContent='Доступны только функции Relay и обычные задачи';
+      return;
+    }
+    if(this.isVersionQuestion(text)){
+      var versionAnswer='Сейчас актуальная версия приложения — Relay 11.0.0.';
+      RelayAI._history.push({role:'user',content:text},{role:'assistant',content:versionAnswer});RelayAI._history=RelayAI._history.slice(-16);RelayAI.saveHistory();RelayAI.addBubble('assistant',versionAnswer);
+      var versionStatus=document.getElementById('relayAIWorkspaceStatus');if(versionStatus)versionStatus.textContent='Версия приложения подтверждена';
+      return;
+    }
     var workspaceStatus=document.getElementById('relayAIWorkspaceStatus');if(workspaceStatus)workspaceStatus.textContent='Генерирую ответ…';
     RelayAI._history.push({role:'user',content:text}); RelayAI.saveHistory();
     RelayAI._busy=true; var btn=document.getElementById('relayAISend'); btn.disabled=true; btn.textContent='…';
