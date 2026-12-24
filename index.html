@@ -4259,11 +4259,11 @@ var Auth = {
     if (password !== confirm) { err.textContent = 'Пароли не совпадают.'; err.classList.add('show'); return; }
     try {
       await account.updateRecovery(userId, secret, password);
+      // Clear any previous session so the user must verify the new password.
+      try { await account.deleteSession('current'); } catch (_) {}
       window.history.replaceState({}, document.title, window.location.pathname);
-      document.getElementById('recoveryPanel').style.display = 'none';
-      ['authEmail','authPassword'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
-      Auth._tab = 'login'; Auth.switchTab('login'); UI.show('screenAuth');
       toast('Пароль успешно изменён. Теперь войдите с новым паролем.', 'ok');
+      window.location.reload();
     } catch (e) { err.textContent = 'Не удалось изменить пароль: ' + (e.message || 'ошибка ссылки'); err.classList.add('show'); }
   },
   showRecoveryIfNeeded: function() {
