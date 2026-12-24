@@ -3511,7 +3511,8 @@ var Profile = {
     Profile._viewUserId = userId;
     var av = document.getElementById('profileViewAvatar');
     Profile.renderAvatar(av, username, avatarUrl);
-    document.getElementById('profileViewName').innerText = '@' + username;
+    var verifiedOwner=String(userId||'')===String(Groups.OFFICIAL_OWNER_ID);
+    document.getElementById('profileViewName').innerHTML = '@' + escapeHTML(username) + (verifiedOwner ? ' <span class="relay-verified" title="Подтверждённый аккаунт Relay">✓</span>' : '');
     document.getElementById('profileViewMail').innerText = email || '';
     var prem = isPremium && Date.now() < (premiumExpire || 0);
     var badge = document.getElementById('profileViewBadge');
@@ -3519,7 +3520,7 @@ var Profile = {
     else { badge.innerText = 'Обычный аккаунт'; badge.classList.remove('premium'); }
     document.getElementById('profileViewCrown').style.display = prem ? 'flex' : 'none';
     var status = document.getElementById('profileViewStatus');
-    if (status) status.style.display = (email === 'maksimharlov2025@gmail.com') ? 'inline-block' : 'none';
+    if (status) status.style.display = verifiedOwner ? 'inline-block' : 'none';
 var writeBtn = document.getElementById('profileViewWriteBtn');
 if (writeBtn) {
   var isCurrentChat = (userId === AppState.currentChatId);
