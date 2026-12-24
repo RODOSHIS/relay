@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<meta name="application-version" content="13.0.0">
+<meta name="application-version" content="14.0.0">
 <title>Relay — Premium Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
@@ -2545,6 +2545,73 @@ body[data-theme="light"] .app .verified-badge {
 @media(max-width:680px){.relay-translate-stylebar{grid-template-columns:1fr;gap:7px}.relay-translate-stylebar span{grid-column:auto}.relay-ai-response-tools{max-width:100%}}
 
 .admin-danger-card{border:1px solid rgba(239,68,68,.38);background:linear-gradient(145deg,rgba(127,29,29,.16),rgba(30,10,18,.28));border-radius:20px;padding:20px;display:grid;gap:15px}.admin-danger-copy b{font-size:16px;color:#fecaca}.admin-danger-copy p,.admin-deletion-warning p{font-size:13px;line-height:1.6;color:var(--text-muted);margin-top:7px}.admin-delete-app-btn{width:100%;border:1px solid rgba(248,113,113,.65);border-radius:14px;padding:16px 18px;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 10px 28px rgba(127,29,29,.28)}.admin-delete-app-btn:hover{filter:brightness(1.12)}.admin-deletion-warning{border-top:1px solid rgba(239,68,68,.28);padding-top:15px}.admin-delete-warning-head{font-weight:900;color:#fca5a5}.admin-delete-links{display:grid;gap:10px;margin:14px 0}.admin-delete-links a{display:block;padding:12px 14px;border:1px solid var(--border);border-radius:12px;color:var(--text);text-decoration:none;background:var(--surface)}.admin-delete-links a:hover{border-color:#ef4444}.admin-delete-note{font-size:12px!important;color:#fca5a5!important}
+
+/* RELAY 14.0 — COSMIC EVOLUTION: application-wide usability and polish */
+:root{--relay-ease:cubic-bezier(.2,.75,.25,1);--relay-focus:0 0 0 3px color-mix(in srgb,var(--primary) 24%,transparent)}
+html{scroll-behavior:smooth;scrollbar-gutter:stable}
+body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:0;box-shadow:var(--relay-focus)!important}
+::selection{background:color-mix(in srgb,var(--primary) 36%,transparent);color:var(--text)}
+.screen{overscroll-behavior:contain}
+.header{min-height:64px;padding-left:clamp(14px,2vw,24px);padding-right:clamp(14px,2vw,24px);gap:12px}
+.header h1{font-weight:850;line-height:1.15}
+.icon-btn,.btn,.chat-tab,.relay-ai-tab,.relay-translate-text-btn{transition:background .18s var(--relay-ease),border-color .18s var(--relay-ease),transform .18s var(--relay-ease),box-shadow .18s var(--relay-ease)}
+.icon-btn:active,.btn:active,.chat-tab:active,.relay-ai-tab:active,.relay-translate-text-btn:active{transform:scale(.97)}
+#screenChats .search-wrap{position:relative;z-index:2}
+#screenChats .search-input{min-height:48px;font-size:13px}
+#screenChats .chat-list{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.22) transparent}
+#screenChats .chat-item{min-height:78px;align-items:center}
+#screenChats .chat-item:focus-visible{outline:0;border-color:var(--primary);box-shadow:var(--relay-focus)}
+#screenChats .chat-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screenChats .chat-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#screenChats .chat-time{white-space:nowrap;font-variant-numeric:tabular-nums}
+#screenChat .messages-area{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.2) transparent}
+#screenChat .msg{max-width:min( min(720px, 78vw), 100%);overflow-wrap:anywhere;word-break:normal}
+#screenChat .msg a{color:#c4b5fd;text-decoration:underline;text-underline-offset:2px}
+#screenChat .input-area{gap:10px}
+#screenChat #msgInput{min-width:0;line-height:1.45}
+#screenChat .send-btn{flex:0 0 44px;transition:transform .18s var(--relay-ease),filter .18s}
+#screenChat .send-btn:active{transform:scale(.94)}
+.settings-card,.setting-row,.admin-section,.tester-card,.premium-card,.profile-hero{backdrop-filter:blur(14px)}
+.settings-card,.admin-section,.tester-card{overflow:hidden}
+.modal,.modal-card,.modal-content{max-width:min(640px,calc(100vw - 24px))}
+.toast{max-width:min(420px,calc(100vw - 28px));line-height:1.45;overflow-wrap:anywhere}
+#screenRelayAI .relay-ai-panel{overscroll-behavior:contain}
+#screenRelayAI .relay-ai-bubble{user-select:text}
+#screenRelayAI .relay-ai-compose textarea{min-width:0}
+#screenRelayAI .relay-ai-send{flex:0 0 43px}
+#screenRelayAI .relay-translate-card{min-width:0}
+#screenRelayAI .relay-ai-translation{user-select:text}
+@media(min-width:1200px){
+  :root{--relay-rail-width:400px}
+  #screenChats .chat-list{padding-left:16px;padding-right:16px}
+  #screenChat .messages-area{padding-left:clamp(28px,5vw,88px);padding-right:clamp(28px,5vw,88px)}
+  #screenChat .input-area{padding-left:clamp(24px,4vw,70px);padding-right:clamp(24px,4vw,70px)}
+}
+@media(max-width:899px){
+  .header{min-height:60px;padding-left:14px;padding-right:14px}
+  #screenChats .chat-item{min-height:72px}
+  #screenChat .messages-area{padding:14px 12px}
+  #screenChat .msg{max-width:88%}
+  #screenChat .input-area{padding-left:10px;padding-right:10px}
+}
+@media(max-width:520px){
+  #screenChats .relay-intelligence-launch{margin:9px 10px 11px}
+  #screenChats .chat-list{padding-left:8px;padding-right:8px}
+  #screenChats .chat-item{gap:10px}
+  #screenChats .chat-item .avatar{width:48px;height:48px}
+  #screenChat .msg{font-size:13px;max-width:91%}
+  #screenRelayAI .relay-ai-welcome{margin:10px 8px!important;border-radius:20px!important}
+  #screenRelayAI .relay-ai-compose-wrap{margin-left:8px;margin-right:8px}
+  #screenRelayAI .relay-ai-tabs{margin-left:10px;margin-right:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -3030,7 +3097,7 @@ body[data-theme="light"] .app .verified-badge {
   </div>
 </div>
 <script>
-const RELAY_VERSION = '13.0.0';
+const RELAY_VERSION = '14.0.0';
 const { Client, Account, TablesDB, Storage, ID, Query, Functions, Permission, Role } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
