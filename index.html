@@ -2612,6 +2612,63 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
+/* RELAY 14.1 — readable message bubbles */
+#screenChat .messages-area {
+  align-items: stretch;
+}
+#screenChat .msg-row {
+  width: fit-content;
+  max-width: min(86%, 760px);
+  min-width: 0;
+}
+#screenChat .msg-row.me { margin-left: auto; }
+#screenChat .msg-row.other { margin-right: auto; }
+#screenChat .msg {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 14px 18px;
+  font-size: 15px !important;
+  line-height: 1.65 !important;
+  letter-spacing: normal;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  -webkit-font-smoothing: antialiased;
+}
+#screenChat .msg-author {
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0 0 5px;
+}
+#screenChat .msg-status {
+  font-size: 11px;
+  margin-top: 5px;
+}
+#screenChat .msg-reply {
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid rgba(255,255,255,.42);
+  border-radius: 8px;
+  background: rgba(0,0,0,.13);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#screenChat .msg a {
+  overflow-wrap: anywhere;
+}
+@media (min-width: 900px) {
+  #screenChat .msg-row { max-width: min(82%, 760px); }
+  #screenChat .msg { padding: 15px 19px; font-size: 15.5px !important; }
+}
+@media (max-width: 520px) {
+  #screenChat .msg-row { max-width: 92%; }
+  #screenChat .msg { padding: 11px 14px; font-size: 14.5px !important; line-height: 1.58 !important; }
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -6280,61 +6337,3 @@ document.addEventListener('click', function(e) {
 </script>
 </body>
 </html>
-
-/* RELAY 14.1 — readable message bubbles */
-#screenChat .messages-area {
-  align-items: stretch;
-}
-#screenChat .msg-row {
-  width: fit-content;
-  max-width: min(86%, 760px);
-  min-width: 0;
-}
-#screenChat .msg-row.me { margin-left: auto; }
-#screenChat .msg-row.other { margin-right: auto; }
-#screenChat .msg {
-  box-sizing: border-box;
-  width: fit-content;
-  max-width: 100%;
-  padding: 14px 18px;
-  font-size: 15px !important;
-  line-height: 1.65 !important;
-  letter-spacing: normal;
-  text-align: left;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  word-break: normal;
-  -webkit-font-smoothing: antialiased;
-}
-#screenChat .msg-author {
-  font-size: 12px;
-  line-height: 1.4;
-  margin: 0 0 5px;
-}
-#screenChat .msg-status {
-  font-size: 11px;
-  margin-top: 5px;
-}
-#screenChat .msg-reply {
-  max-width: 100%;
-  margin-bottom: 8px;
-  padding: 8px 10px;
-  border-left: 3px solid rgba(255,255,255,.42);
-  border-radius: 8px;
-  background: rgba(0,0,0,.13);
-  font-size: 12px;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-#screenChat .msg a {
-  overflow-wrap: anywhere;
-}
-@media (min-width: 900px) {
-  #screenChat .msg-row { max-width: min(82%, 760px); }
-  #screenChat .msg { padding: 15px 19px; font-size: 15.5px !important; }
-}
-@media (max-width: 520px) {
-  #screenChat .msg-row { max-width: 92%; }
-  #screenChat .msg { padding: 11px 14px; font-size: 14.5px !important; line-height: 1.58 !important; }
-}
-
