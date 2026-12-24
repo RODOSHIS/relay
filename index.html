@@ -1591,7 +1591,7 @@ button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
 }
 
 
-/* Relay 10.0 Cosmic Admin Center refresh */
+/* Relay 12.0.0 Cosmic Admin Center refresh */
 #screenAdmin { background: radial-gradient(ellipse at 78% 0%,rgba(124,58,237,.16),transparent 38%),linear-gradient(160deg,#0b0a16,#080811 70%); }
 #screenAdmin .admin-topbar { border-bottom:1px solid rgba(167,139,250,.16); background:rgba(12,10,24,.82); backdrop-filter:blur(18px); }
 #screenAdmin .admin-topbar h1 { font-size:15px; font-weight:800; letter-spacing:.2px; }
@@ -2134,7 +2134,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 
 
-/* Relay 10.0 — Cosmic visual foundation */
+/* Relay 12.0.0 — Cosmic visual foundation */
 :root{--relay-violet:#8b5cf6;--relay-blue:#38bdf8;--relay-pink:#d946ef;--relay-glow:0 0 34px rgba(139,92,246,.18)}
 body{background:radial-gradient(ellipse at 12% 8%,rgba(91,33,182,.18),transparent 34%),radial-gradient(ellipse at 88% 82%,rgba(29,78,216,.14),transparent 38%),#05050b}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.34;background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.9) 50%,transparent 100%),radial-gradient(1px 1px at 72% 28%,rgba(196,181,253,.8) 50%,transparent 100%),radial-gradient(1px 1px at 42% 76%,rgba(125,211,252,.75) 50%,transparent 100%),radial-gradient(2px 2px at 88% 62%,rgba(255,255,255,.65) 50%,transparent 100%);background-size:190px 190px,260px 260px,310px 310px,390px 390px}
@@ -2164,7 +2164,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opa
 @media(prefers-reduced-motion:reduce){.logo{animation:none!important}.icon-btn,.chat-item,.chat-tab,.btn{transition:none!important}}
 
 
-/* Relay 10.0 — message search */
+/* Relay 12.0.0 — message search */
 .relay-search-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 4px 16px;color:var(--text)}
 .relay-search-heading b{font-size:15px}.relay-search-heading span{font-size:12px;color:var(--text-muted);flex:1}
 .relay-search-heading button{border:1px solid var(--border);border-radius:12px;padding:8px 11px;color:var(--text);background:var(--surface);font:600 12px inherit}
@@ -2372,6 +2372,24 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
 @media(max-width:520px){#screenChats .relay-intelligence-launch{margin:10px 12px;padding:14px;border-radius:18px}#screenChats .relay-intelligence-title{font-size:17px}#screenChats .chat-item{padding:10px;border-radius:16px}#screenChat .msg-row{max-width:91%}#screenRelayAI .relay-ai-panel{padding:12px}#screenRelayAI .relay-ai-quickprompts button{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#screenChats .chat-item,#screenRelayAI .relay-ai-quickprompts button{transition:none!important;transform:none!important}}
 
+
+/* Relay 12.0 — channels, themes, admin and tester polish */
+.channel-directory-item{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:12px}
+#screenAdmin .admin-welcome,#screenTester .admin-welcome{border:1px solid var(--border-2);background:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--primary) 23%,transparent),transparent 42%),linear-gradient(135deg,var(--surface-2),var(--surface));box-shadow:0 16px 38px rgba(0,0,0,.13)}
+#screenAdmin .admin-command-nav,#screenTester .tester-nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg-2) 88%,transparent);border:1px solid var(--border);border-radius:16px;padding:6px}
+#screenAdmin .admin-command-nav button.active,#screenTester .tester-tab.active{background:var(--primary-grad);color:#fff;box-shadow:0 7px 18px color-mix(in srgb,var(--primary) 25%,transparent)}
+#screenAdmin .admin-stat,#screenTester .tester-stat{border:1px solid var(--border);background:linear-gradient(145deg,var(--surface-2),var(--surface));border-radius:18px}
+#screenAdmin .admin-user,#screenAdmin .admin-message-item,#screenTester .tester-draft,#screenTester .tester-card{border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,var(--surface-2),var(--surface))}
+#screenTester .tester-check{padding:11px 12px;border:1px solid var(--border);border-radius:12px;margin:6px 0;background:var(--surface)}
+[data-theme] .header{background:color-mix(in srgb,var(--bg-2) 88%,transparent);border-bottom-color:var(--border);backdrop-filter:blur(18px)}
+[data-theme] .settings-card,[data-theme] .modal-card{background:var(--bg-2);border-color:var(--border)}
+[data-theme] .chat-item{background:var(--surface);border-color:var(--border)}
+[data-theme] .chat-item:hover{background:var(--surface-2);border-color:var(--primary)}
+[data-theme] .chat-tab.active{background:color-mix(in srgb,var(--primary) 18%,var(--bg-2));border-color:var(--primary)}
+[data-theme] .input-area{background:color-mix(in srgb,var(--bg-2) 92%,transparent);border-top-color:var(--border)}
+[data-theme] .msg-row.me .msg{background:var(--primary-grad);color:#fff}
+.theme-tile .theme-preview:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.13),transparent 48%,rgba(0,0,0,.12));pointer-events:none}
+@media(max-width:520px){#screenAdmin .admin-command-nav,#screenTester .tester-nav{overflow-x:auto;display:flex;gap:6px}#screenAdmin .admin-command-nav button,#screenTester .tester-tab{white-space:nowrap;flex:0 0 auto}}
 </style>
 </head>
 <body data-theme="dark">
@@ -2411,7 +2429,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
     <div class="header">
       <h1>Сообщения</h1>
       <div style="display: flex; gap: 10px;">
-        <button class="icon-btn" onclick="Groups.openCreate()">👥</button>
+        <button class="icon-btn" onclick="Groups.openCreate()" title="Создать группу">👥</button><button class="icon-btn" onclick="Groups.openCreateChannel()" title="Создать канал">📢</button><button class="icon-btn" onclick="Groups.discoverChannels()" title="Найти каналы">⌕</button>
         <button class="icon-btn" onclick="RelayAI.open()" title="Relay AI">✨</button>
         <button class="icon-btn" onclick="Chats.load()">🔄</button>
         <button class="icon-btn" onclick="UI.show('screenSettings')">⚙️</button>
@@ -2434,7 +2452,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
       <button class="chat-tab" data-tab="pinned" onclick="Chats.setTab('pinned')">📌 Закреплённые</button>
       <button class="chat-tab" data-tab="unread" onclick="Chats.setTab('unread')">Непрочитанные</button>
       <button class="chat-tab" data-tab="private" onclick="Chats.setTab('private')">Личные</button>
-      <button class="chat-tab" data-tab="groups" onclick="Chats.setTab('groups')">Группы</button>
+      <button class="chat-tab" data-tab="groups" onclick="Chats.setTab('groups')">Группы</button><button class="chat-tab" data-tab="channels" onclick="Chats.setTab('channels')">📢 Каналы</button>
     </div>
     <div class="chat-list" id="chatList"></div>
     <button class="scroll-top-btn" id="scrollTopBtn" onclick="Chats.scrollToTop()" style="display:none;">↑</button>
@@ -2719,7 +2737,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
         <div class="admin-directory-summary" id="adminActionLogSummary" aria-live="polite"></div>
         <div class="settings-card admin-messages-card" id="adminActionLogs"><div class="admin-loading">Загружаем журнал действий…</div></div>
       </section>
-      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
+      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 12.0.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
     </div>
   </div>
   <div class="screen hidden" id="screenTester">
@@ -2744,7 +2762,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
       <section class="tester-pane hidden" id="testerPaneIdeas"><div class="settings-card tester-card"><h3>Предложить улучшение</h3><label class="tester-label" for="testerIdeaTitle">Краткое название идеи</label><input id="testerIdeaTitle" class="search-input" maxlength="120" placeholder="Например: Улучшить поиск"><textarea id="testerIdeaText" class="search-input tester-textarea" maxlength="3500" placeholder="Как сделать Relay удобнее?"></textarea><button class="premium-cta" onclick="TesterConsole.saveIdeaDraft()">Отправить предложение ↗</button><p class="tester-note">Предложение попадёт в общую очередь команды Relay.</p><div id="testerIdeaDrafts"></div></div></section>
       <section class="tester-pane hidden" id="testerPaneProfile"><div class="settings-card tester-card"><h3>Профиль тестировщика</h3><div class="tester-profile-line"><span class="tester-lab-badge">🧪 ✓</span><div><b id="testerProfileName">Тестировщик Relay</b><p>Участник команды тестирования</p></div></div><p id="testerProfileStats" class="tester-note">Выполнено проверок: 0</p></div></section>
       <section class="tester-pane hidden" id="testerPaneHistory"><div class="settings-card tester-card"><h3>История тестов</h3><div id="testerHistoryList" class="tester-note">Пока нет выполненных проверок.</div><h3 style="margin-top:18px;">Мои отчёты</h3><div id="testerSubmittedReports" class="tester-note">Загружаем отчёты…</div></div></section>
-      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 10.0 · Tester workspace</div>
+      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 12.0.0 · Tester workspace</div>
     </div>
   </div>
   <div class="modal-overlay" id="modalAbout" onclick="if(event.target===this)Settings.hideAbout()">
@@ -2775,7 +2793,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
       <button class="btn secondary" style="margin-top:8px;" onclick="Groups.hideCreate()">Отмена</button>
     </div>
   </div>
-  <div class="modal-overlay" id="modalProfile" onclick="if(event.target===this)Profile.hide()">
+  <div class="modal-overlay" id="modalChannelCreate" onclick="if(event.target===this)Groups.hideCreateChannel()"><div class="modal-card" style="text-align:left;"><div class="admin-eyebrow">RELAY CHANNELS</div><h2 style="font-size:21px;font-weight:850;margin:8px 0 14px;">Создать канал</h2><p class="tester-note" style="margin-bottom:12px;">Открытый канал: подписчики читают публикации, владелец и администраторы публикуют записи.</p><label class="tester-label" for="channelName">Название канала</label><input id="channelName" class="search-input" maxlength="60" placeholder="Например: Новости Relay"><div style="display:flex;gap:8px;margin-top:14px;"><button class="btn" onclick="Groups.createChannel()">Создать канал</button><button class="btn secondary" onclick="Groups.hideCreateChannel()">Отмена</button></div></div></div><div class="modal-overlay" id="modalChannelDirectory" onclick="if(event.target===this)Groups.hideChannelDirectory()"><div class="modal-card" style="text-align:left;max-height:82vh;overflow:auto;"><div class="admin-eyebrow">DISCOVER</div><h2 style="font-size:21px;font-weight:850;margin:8px 0 14px;">Открытые каналы</h2><input id="channelDirectorySearch" class="search-input" placeholder="Поиск каналов…" oninput="Groups.filterDirectory(this.value)"><div id="channelDirectoryList" style="margin-top:12px;display:grid;gap:8px;"><div class="tester-note">Загрузка каналов…</div></div><button class="btn secondary" style="margin-top:14px;" onclick="Groups.hideChannelDirectory()">Закрыть</button></div></div><div class="modal-overlay" id="modalProfile" onclick="if(event.target===this)Profile.hide()">
     <div class="modal-card" style="text-align:center;">
       <div class="profile-avatar-wrap" style="margin:0 auto 14px;">
         <div class="avatar avatar-xl" id="profileViewAvatar">U</div>
@@ -3270,8 +3288,9 @@ var Voice = {
 
 var Media = {
   pickFile: function() { document.getElementById('fileInput').click(); },
-  uploadFile: async function(file) {
-    if (!file) return;
+  uploadFile:async function(file){
+    if(!file)return;
+    if(typeof Groups!=="undefined"&&!Groups.canPost()){toast("Публикации доступны только администраторам канала","err");return;}
     var isVideo = file.type.indexOf('video/') === 0;
     var maxSize = isVideo ? (Premium.check() ? 50 : 20) : (Premium.check() ? 25 : 8);
     if (file.size > maxSize * 1024 * 1024) {
@@ -3865,6 +3884,15 @@ var Accent = {
 
 var Groups = {
   _pendingAvatarUrl: '',
+  _directoryRows: [],
+  openCreateChannel:function(){if(!AppState.user)return;var e=document.getElementById("channelName");if(e)e.value="";document.getElementById("modalChannelCreate").classList.add("show");},
+  hideCreateChannel:function(){document.getElementById("modalChannelCreate").classList.remove("show");},
+  hideChannelDirectory:function(){document.getElementById("modalChannelDirectory").classList.remove("show");},
+  createChannel:async function(){var e=document.getElementById("channelName"),name=(e&&e.value||"").trim();if(!name){toast("Укажи название канала","err");return;}try{var c=await tablesDB.createRow(DB_ID,COL_CHATS,ID.unique(),{name:name,type:"channel",ownerId:AppState.user.$id,createdAt:Date.now(),avatarUrl:""});await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:c.$id,userId:AppState.user.$id,joinedAt:Date.now(),role:"owner"});Groups.hideCreateChannel();await Chats.load();toast("Канал создан","ok");await Chats.openGroup(c.$id,name);}catch(x){toast("Ошибка создания канала: "+(x.message||x),"err");}},
+  discoverChannels:async function(){if(!AppState.user)return;var box=document.getElementById("channelDirectoryList");document.getElementById("modalChannelDirectory").classList.add("show");if(box)box.textContent="Загружаем каналы…";try{var a=await tablesDB.listRows(DB_ID,COL_CHATS,[Query.equal("type","channel"),Query.orderDesc("createdAt"),Query.limit(100)]);var m=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("userId",AppState.user.$id),Query.limit(100)]);var joined=new Set((m.rows||[]).map(function(x){return String(x.chatId);}));Groups._directoryRows=(a.rows||[]).map(function(x){return Object.assign({},x,{_joined:joined.has(String(x.$id))});});Groups.filterDirectory((document.getElementById("channelDirectorySearch")||{}).value||"");}catch(x){if(box)box.textContent="Каталог недоступен: "+(x.message||x);}},
+  filterDirectory:function(value){var box=document.getElementById("channelDirectoryList");if(!box)return;var q=String(value||"").trim().toLowerCase();var rows=(Groups._directoryRows||[]).filter(function(x){return !q||String(x.name||"").toLowerCase().includes(q);});box.innerHTML=rows.map(function(x){var id=String(x.$id).replace(/[^a-zA-Z0-9._-]/g,"");return "<article class=\"tester-draft channel-directory-item\"><div style=\"display:flex;align-items:center;gap:10px\"><div class=\"avatar group\">📢</div><div style=\"flex:1\"><b>"+escapeHTML(x.name||"Канал")+"</b><div class=\"tester-note\">Открытый канал</div></div>"+(x._joined?"<span>Вы подписаны</span>":"<button class=\"btn small\" style=\"width:auto\" onclick=\"Groups.joinChannel('"+id+"')\">Подписаться</button>")+"</div></article>";}).join("")||"<div class=\"tester-note\">Каналы не найдены.</div>";},
+  joinChannel:async function(id){try{var r=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("chatId",id),Query.equal("userId",AppState.user.$id),Query.limit(1)]);if(!r.total)await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:id,userId:AppState.user.$id,joinedAt:Date.now(),role:"subscriber"});toast("Вы подписались на канал","ok");await Groups.discoverChannels();await Chats.load();}catch(e){toast("Не удалось подписаться: "+(e.message||e),"err");}},
+  canPost:function(){return AppState.currentChatType!=="channel"||["owner","admin"].includes(AppState.currentChatRole);},
   showMenu: function() { document.getElementById('modalGroupMenu').classList.add('show'); },
   hideMenu: function() { document.getElementById('modalGroupMenu').classList.remove('show'); },
   openCreate: async function() {
@@ -4308,7 +4336,8 @@ var Chats = {
       }
 
       groupRows.forEach(function(g) {
-        var gItem = { $id: g.$id, userId: g.$id, username: g.name, _isGroup: true, avatarUrl: g.avatarUrl || '' };
+        var isChannel=g.type==="channel";
+        var gItem={ $id:g.$id,userId:g.$id,username:g.name,_isGroup:true,_isChannel:isChannel,_channelOwnerId:g.ownerId||"",avatarUrl:g.avatarUrl||"" };
         filtered.push(gItem);
         AppState.allChats.push(gItem);
         if (lastByChat['group_' + g.$id]) AppState.lastMsgs[g.$id] = lastByChat['group_' + g.$id];
@@ -4340,8 +4369,9 @@ var Chats = {
   },
 
   renderChatItem: function(u) {
-    var isGroup = !!u._isGroup;
-    var initial = isGroup ? '👥' : (u.username || '?').charAt(0).toUpperCase();
+    var isGroup=!!u._isGroup;
+    var isChannel=!!u._isChannel;
+    var initial=isGroup?(isChannel?"📢":"👥"):(u.username||"?").charAt(0).toUpperCase();
     var prem = u.isPremium && Date.now() < (u.premiumExpire || 0);
     var online = !isGroup && Presence.isOnline(u.userId);
     var unread = AppState.unread[u.userId] || 0;
@@ -4354,7 +4384,7 @@ var Chats = {
       var prefix = last.senderId === AppState.user.$id ? 'Ты: ' : (isGroup ? '@' + (last.senderUsername || '?') + ': ' : '');
       preview = prefix + last.text;
     } else {
-      preview = isGroup ? 'Группа' : (u.blocked ? 'заблокирован' : Presence.formatLastSeen(u.userId));
+      preview=isGroup?(isChannel?"Канал · публикации":"Группа"):(u.blocked?"заблокирован":Presence.formatLastSeen(u.userId));
     }
     var time = last ? formatTime(last.createdAt) : '';
     var onclick = isGroup
@@ -4363,7 +4393,7 @@ var Chats = {
     var ownerBadge = (u.email === 'maksimharlov2025@gmail.com') ? '<span class="owner-badge">⚡ Владелец</span>' : '';
     var pinIcon = Chats.isPinned(u.userId) ? '📌 ' : '';
     var avatarHtml = isGroup
-      ? (u.avatarUrl ? '<img src="' + u.avatarUrl + '" onerror="this.style.display=\'none\'">' : '👥')
+      ? (u.avatarUrl ? '<img src="' + u.avatarUrl + '" onerror="this.style.display=\'none\'">' : (isChannel ? '📢' : '👥'))
       : (u.avatarUrl ? '<img src="' + u.avatarUrl + '" onerror="this.style.display=\'none\'">' : initial);
     var avatarClick = isGroup ? '' : 'onclick="event.stopPropagation();Profile.show(\'' + u.userId + '\', \'' + escapeHTML(u.username) + '\', \'' + (u.avatarUrl || '') + '\', \'' + escapeHTML(u.email || '') + '\', ' + (u.isPremium ? 'true' : 'false') + ', ' + (u.premiumExpire || 0) + ', ' + (u.blocked ? 'true' : 'false') + ')"';
     return '<div class="chat-item" id="chat-item-' + u.userId + '" onclick="' + onclick + '">' +
@@ -4372,7 +4402,7 @@ var Chats = {
         (online ? '<div class="online-dot"></div>' : '') +
       '</div>' +
       '<div class="chat-info">' +
-        '<div class="chat-name">' + pinIcon + (isGroup ? escapeHTML(u.username) : '@' + escapeHTML(u.username)) +
+        '<div class="chat-name">' + pinIcon + (isGroup ? (isChannel ? "📢 " : "") + escapeHTML(u.username) : "@" + escapeHTML(u.username)) +
           (prem ? ' <span class="crown-inline">👑</span>' : '') +
           ownerBadge +
           (u.blocked ? ' <span class="blocked-badge">BLOCK</span>' : '') +
@@ -4396,8 +4426,9 @@ var Chats = {
     var isSearchResults = rows.some(function(u) { return !!(u && u._search); });
     var tab = Chats._tab || 'all';
     var tabRows = isSearchResults ? rows : rows.filter(function(u) {
-      if (tab === 'private') return !u._isGroup;
-      if (tab === 'groups') return !!u._isGroup;
+      if(tab==="private")return !u._isGroup;
+      if(tab==="groups")return !!u._isGroup&&!u._isChannel;
+      if(tab==="channels")return !!u._isChannel;
       if (tab === 'pinned') return Chats.isPinned(u.userId);
       if (tab === 'unread') return (AppState.unread[u.userId] || 0) > 0;
       return true;
@@ -4668,11 +4699,15 @@ var Chats = {
     Premium.applyChatBg();
   },
 
-  openGroup: async function(groupId, name) {
+  openGroup:async function(groupId,name){
+    var meta=(AppState.allChats||[]).find(function(c){return c._isGroup&&String(c.$id)===String(groupId);})||{};
+    AppState.currentChatType=meta._isChannel?"channel":"group";
+    AppState.currentChatRole=meta._isChannel?await Groups.getRole(groupId,AppState.user.$id):"member";
+    var compose=document.querySelector("#screenChat .input-area");if(compose)compose.style.display=(meta._isChannel&&!["owner","admin"].includes(AppState.currentChatRole))?"none":"flex";
     AppState.currentChatId = groupId;
     if (typeof Calls !== 'undefined') Calls.showButtons();
     AppState.searchMode = false;
-    document.getElementById('chatTitle').innerText = name;
+    document.getElementById('chatTitle').innerText = (meta._isChannel?'📢 ':'') + name;
     UI.show('screenChat');
     Notif.clearUnread(groupId);
     await Chats.loadMessages();
@@ -4944,7 +4979,8 @@ var Chats = {
       await Chats.loadMessages();
     } catch (e) { toast('Ошибка реакции: ' + e.message, 'err'); }
   },
-  send: async function() {
+  send:async function(){
+    if(!Groups.canPost()){toast("Публиковать могут только владелец и администраторы канала","err");return;}
     var input = document.getElementById('msgInput');
     var text = input.value.trim();
     if (!text || !AppState.currentChatId) return;
@@ -4969,8 +5005,9 @@ var Chats = {
       await Chats.loadMessages();
     } catch (e) { toast('Ошибка отправки: ' + e.message, 'err'); }
   },
-  sendSticker: async function(emoji) {
-    if (!AppState.currentChatId) return;
+  sendSticker:async function(emoji){
+    if(!AppState.currentChatId)return;
+    if(!Groups.canPost()){toast("Публикации доступны только администраторам канала","err");return;}
     try {
       const chatId = Chats.resolveChatId(AppState.currentChatId);
       var payload = {
@@ -5353,7 +5390,7 @@ var Admin = {
 var DevConsole = {
   history: [], histIdx: -1, isOpen: false,
   getRole: function() {
-    if (AppState.email === 'maksimharlov2025@gmail.com') return 'owner';
+    if(AppState.user&&AppState.user.$id==="6b255cfc0032a01fc62b")return "owner";
     if (AppState.isTester) return 'tester';
     return null;
   },
