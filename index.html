@@ -2399,6 +2399,12 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
 #screenAdmin .admin-user,#screenAdmin .admin-message-item,#screenTester .tester-draft,#screenTester .tester-card{border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,var(--surface-2),var(--surface))}
 #screenTester .tester-check{padding:11px 12px;border:1px solid var(--border);border-radius:12px;margin:6px 0;background:var(--surface)}
 @media(max-width:520px){#screenAdmin .admin-command-nav,#screenTester .tester-nav{overflow-x:auto;display:flex;gap:6px}#screenAdmin .admin-command-nav button,#screenTester .tester-tab{white-space:nowrap;flex:0 0 auto}}
+
+/* Relay Official Channel */
+.relay-verified{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-left:5px;border-radius:50%;background:#2797ff;color:#fff;font-size:11px;font-weight:950;vertical-align:middle;box-shadow:0 2px 8px rgba(39,151,255,.32)}
+.chat-item[id="chat-item-relay_official_updates"]{border:1px solid color-mix(in srgb,#2797ff 42%,var(--border));background:linear-gradient(100deg,color-mix(in srgb,#2797ff 9%,var(--surface)),var(--surface))}
+.chat-item[id="chat-item-relay_official_updates"] .chat-name{font-weight:850}
+#chatTitle .relay-verified{width:19px;height:19px;font-size:12px}
 </style>
 </head>
 <body data-theme="dark">
@@ -3893,7 +3899,25 @@ var Accent = {
 };
 
 var Groups = {
+  OFFICIAL_ID:"relay_official_updates",
+  OFFICIAL_OWNER_ID:"6b255cfc0032a01fc62b",
   _pendingAvatarUrl: '',
+  ensureOfficialChannel:async function(){
+    if(!AppState.user)return null;
+    try{
+      var rows=await tablesDB.listRows(DB_ID,COL_CHATS,[Query.equal("$id",Groups.OFFICIAL_ID),Query.limit(1)]);
+      var channel=rows.rows&&rows.rows[0];
+      if(!channel&&AppState.user.$id===Groups.OFFICIAL_OWNER_ID){
+        try{channel=await tablesDB.createRow(DB_ID,COL_CHATS,Groups.OFFICIAL_ID,{name:"Relay",type:"channel",ownerId:Groups.OFFICIAL_OWNER_ID,createdAt:Date.now(),avatarUrl:""});}
+        catch(createError){var retry=await tablesDB.listRows(DB_ID,COL_CHATS,[Query.equal("$id",Groups.OFFICIAL_ID),Query.limit(1)]);channel=retry.rows&&retry.rows[0];if(!channel)throw createError;}
+      }
+      if(!channel)return null;
+      var mine=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("chatId",Groups.OFFICIAL_ID),Query.equal("userId",AppState.user.$id),Query.limit(1)]);
+      if(!mine.total){await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:Groups.OFFICIAL_ID,userId:AppState.user.$id,joinedAt:Date.now(),role:AppState.user.$id===Groups.OFFICIAL_OWNER_ID?"owner":"subscriber"});}
+      else if(AppState.user.$id===Groups.OFFICIAL_OWNER_ID&&mine.rows[0].role!=="owner"){await tablesDB.updateRow(DB_ID,COL_MEMBERS,mine.rows[0].$id,{role:"owner"});}
+      return channel;
+    }catch(e){console.warn("[Relay Official] Could not ensure official channel:",e);return null;}
+  },
   _directoryRows: [],
   openCreateChannel:function(){if(!AppState.user)return;var e=document.getElementById("channelName");if(e)e.value="";document.getElementById("modalChannelCreate").classList.add("show");},
   hideCreateChannel:function(){document.getElementById("modalChannelCreate").classList.remove("show");},
@@ -3903,7 +3927,7 @@ var Groups = {
   filterDirectory:function(value){var box=document.getElementById("channelDirectoryList");if(!box)return;var q=String(value||"").trim().toLowerCase();var rows=(Groups._directoryRows||[]).filter(function(x){return !q||String(x.name||"").toLowerCase().includes(q);});box.innerHTML=rows.map(function(x){var id=String(x.$id).replace(/[^a-zA-Z0-9._-]/g,"");return "<article class=\"tester-draft channel-directory-item\"><div style=\"display:flex;align-items:center;gap:10px\"><div class=\"avatar group\">📢</div><div style=\"flex:1\"><b>"+escapeHTML(x.name||"Канал")+"</b><div class=\"tester-note\">Открытый канал</div></div>"+(x._joined?"<span>Вы подписаны</span>":"<button class=\"btn small\" style=\"width:auto\" onclick=\"Groups.joinChannel('"+id+"')\">Подписаться</button>")+"</div></article>";}).join("")||"<div class=\"tester-note\">Каналы не найдены.</div>";},
   joinChannel:async function(id){try{var r=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("chatId",id),Query.equal("userId",AppState.user.$id),Query.limit(1)]);if(!r.total)await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:id,userId:AppState.user.$id,joinedAt:Date.now(),role:"subscriber"});toast("Вы подписались на канал","ok");await Groups.discoverChannels();await Chats.load();}catch(e){toast("Не удалось подписаться: "+(e.message||e),"err");}},
   canPost:function(){return AppState.currentChatType!=="channel"||["owner","admin"].includes(AppState.currentChatRole);},
-  showMenu:async function(){var meta=(AppState.allChats||[]).find(function(c){return c._isGroup&&String(c.$id)===String(AppState.currentChatId);})||{};var role=await Groups.getRole(AppState.currentChatId,AppState.user.$id);var owner=role==="owner",manager=owner||role==="admin";var title=document.querySelector("#modalGroupMenu h2");if(title)title.textContent=meta._isChannel?"Канал":"Группа";var buttons=document.querySelectorAll("#modalGroupMenu button");buttons.forEach(function(b){var action=b.getAttribute("onclick")||"";if(action.includes("Groups.rename")||action.includes("Groups.openMembers"))b.style.display=manager?"":"none";if(action.includes("Groups.clearChat"))b.style.display=owner?"":"none";if(action.includes("Groups.deleteGroup"))b.style.display=owner?"":"none";if(action.includes("Groups.leave"))b.style.display=owner?"none":"";});var members=document.querySelector("#modalGroupMenu button[onclick*=openMembers]");if(members)members.textContent=meta._isChannel?"👥 Подписчики и администраторы":"👥 Участники";document.getElementById("modalGroupMenu").classList.add("show");},
+  showMenu:async function(){var meta=(AppState.allChats||[]).find(function(c){return c._isGroup&&String(c.$id)===String(AppState.currentChatId);})||{};var role=await Groups.getRole(AppState.currentChatId,AppState.user.$id);var official=String(AppState.currentChatId)===Groups.OFFICIAL_ID;var owner=role==="owner",manager=owner||role==="admin";var title=document.querySelector("#modalGroupMenu h2");if(title)title.textContent=meta._isChannel?"Канал":"Группа";var buttons=document.querySelectorAll("#modalGroupMenu button");buttons.forEach(function(b){var action=b.getAttribute("onclick")||"";if(action.includes("Groups.rename")||action.includes("Groups.openMembers"))b.style.display=manager?"":"none";if(action.includes("Groups.clearChat"))b.style.display=owner?"":"none";if(action.includes("Groups.deleteGroup"))b.style.display=owner?"":"none";if(action.includes("Groups.leave"))b.style.display=(owner||official)?"none":"";if(official&&(action.includes("Groups.rename")||action.includes("Groups.deleteGroup")||action.includes("Groups.clearChat")))b.style.display="none";});var members=document.querySelector("#modalGroupMenu button[onclick*=openMembers]");if(members)members.textContent=meta._isChannel?"👥 Подписчики и администраторы":"👥 Участники";if(official&&title)title.textContent="Официальный канал Relay ✓";document.getElementById("modalGroupMenu").classList.add("show");},
   hideMenu: function() { document.getElementById('modalGroupMenu').classList.remove('show'); },
   openCreate: async function() {
     if (!AppState.user) return;
@@ -3965,6 +3989,7 @@ var Groups = {
     } catch (e) { toast('Ошибка создания: ' + e.message, 'err'); }
   },
   rename:async function(groupId){
+    if(String(groupId)===Groups.OFFICIAL_ID){toast("Название официального канала закреплено","err");return;}
     var role=await Groups.getRole(groupId,AppState.user.$id);if(role!=="owner"&&role!=="admin"){toast("Переименовать может только владелец или администратор","err");return;}
     var newName = prompt('Новое название:', '');
     if (!newName || !newName.trim()) return;
@@ -3975,6 +4000,7 @@ var Groups = {
     } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   },
   deleteGroup:async function(groupId){
+    if(String(groupId)===Groups.OFFICIAL_ID){toast("Официальный канал Relay нельзя удалить","err");return;}
     var role=await Groups.getRole(groupId,AppState.user.$id);if(role!=="owner"){toast("Удалить канал или группу может только владелец","err");return;}
     if (!confirm('Удалить группу или канал и все сообщения?')) return;
     try {
@@ -3987,8 +4013,9 @@ var Groups = {
       Chats.close();
     } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   },
-  leave: async function(groupId) {
-    if (!confirm('Выйти из группы?')) return;
+  leave:async function(groupId){
+    if(String(groupId)===Groups.OFFICIAL_ID){toast("Из официального канала Relay нельзя выйти","info");return;}
+    if(!confirm("Выйти из группы?"))return;
     try {
       const members = await tablesDB.listRows(DB_ID, COL_MEMBERS, [Query.equal('chatId', groupId), Query.equal('userId', AppState.user.$id), Query.limit(1)]);
       if (members.total > 0) await tablesDB.deleteRow(DB_ID, COL_MEMBERS, members.rows[0].$id);
@@ -4285,6 +4312,7 @@ var Chats = {
 
   load: async function() {
     var list = document.getElementById('chatList');
+    if(typeof Groups!=="undefined")await Groups.ensureOfficialChannel();
     list.innerHTML = '<div class="skel-chat"><div class="skeleton skel-avatar"></div><div style="flex:1;"><div class="skeleton skel-line long"></div><div class="skeleton skel-line short"></div></div></div>' +
       '<div class="skel-chat"><div class="skeleton skel-avatar"></div><div style="flex:1;"><div class="skeleton skel-line long"></div><div class="skeleton skel-line short"></div></div></div>' +
       '<div class="skel-chat"><div class="skeleton skel-avatar"></div><div style="flex:1;"><div class="skeleton skel-line long"></div><div class="skeleton skel-line short"></div></div></div>';
@@ -4351,7 +4379,8 @@ var Chats = {
 
       groupRows.forEach(function(g) {
         var isChannel=g.type==="channel";
-        var gItem={ $id:g.$id,userId:g.$id,username:g.name,_isGroup:true,_isChannel:isChannel,_channelOwnerId:g.ownerId||"",avatarUrl:g.avatarUrl||"" };
+        var isOfficial=g.$id===Groups.OFFICIAL_ID;
+        var gItem={ $id:g.$id,userId:g.$id,username:g.name,_isGroup:true,_isChannel:isChannel,_isOfficial:isOfficial,_channelOwnerId:g.ownerId||"",avatarUrl:g.avatarUrl||"" };
         filtered.push(gItem);
         AppState.allChats.push(gItem);
         if (lastByChat['group_' + g.$id]) AppState.lastMsgs[g.$id] = lastByChat['group_' + g.$id];
@@ -4404,7 +4433,8 @@ var Chats = {
     var onclick = isGroup
       ? 'Chats.openGroup(\'' + u.$id + '\', \'' + escapeHTML(u.username) + '\')'
       : 'Chats.open(\'' + u.userId + '\', \'' + escapeHTML(u.username) + '\')';
-    var ownerBadge = (u.email === 'maksimharlov2025@gmail.com') ? '<span class="owner-badge">⚡ Владелец</span>' : '';
+    var ownerBadge=(u.email==="maksimharlov2025@gmail.com")?'<span class="owner-badge">⚡ Владелец</span>':'';
+    var verifiedBadge=u._isOfficial?'<span class="relay-verified" title="Официальный канал Relay" aria-label="Подтверждённый канал">✓</span>':'';
     var pinIcon = Chats.isPinned(u.userId) ? '📌 ' : '';
     var avatarHtml = isGroup
       ? (u.avatarUrl ? '<img src="' + u.avatarUrl + '" onerror="this.style.display=\'none\'">' : (isChannel ? '📢' : '👥'))
@@ -4416,7 +4446,7 @@ var Chats = {
         (online ? '<div class="online-dot"></div>' : '') +
       '</div>' +
       '<div class="chat-info">' +
-        '<div class="chat-name">' + pinIcon + (isGroup ? (isChannel ? "📢 " : "") + escapeHTML(u.username) : "@" + escapeHTML(u.username)) +
+        '<div class="chat-name">' + pinIcon + (isGroup?(isChannel?"📢 ":"")+escapeHTML(u.username):"@"+escapeHTML(u.username))+verifiedBadge+
           (prem ? ' <span class="crown-inline">👑</span>' : '') +
           ownerBadge +
           (u.blocked ? ' <span class="blocked-badge">BLOCK</span>' : '') +
@@ -4454,11 +4484,7 @@ var Chats = {
       list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">' + emptyText + '</div>';
       return;
     }
-    var sortedVisible = visibleRows.slice().sort(function(a, b) {
-      var pa = Chats.isPinned(a.userId) ? 0 : 1;
-      var pb = Chats.isPinned(b.userId) ? 0 : 1;
-      return pa - pb;
-    });
+    var sortedVisible=visibleRows.slice().sort(function(a,b){if(!!a._isOfficial!==!!b._isOfficial)return a._isOfficial?-1:1;var pa=Chats.isPinned(a.userId)?0:1,pb=Chats.isPinned(b.userId)?0:1;return pa-pb;});
     list.innerHTML = sortedVisible.map(function(u) { return Chats.renderChatItem(u); }).join('');
     if (archivedRows.length) {
       list.innerHTML += '<div class="settings-section-title" style="padding:14px 8px 6px;">Архив (' + archivedRows.length + ')</div>';
@@ -4722,7 +4748,7 @@ var Chats = {
     AppState.currentChatId = groupId;
     if (typeof Calls !== 'undefined') Calls.showButtons();
     AppState.searchMode = false;
-    document.getElementById('chatTitle').innerText = (meta._isChannel?'📢 ':'') + name;
+    document.getElementById('chatTitle').innerHTML=meta._isOfficial?'Relay <span class="relay-verified" title="Официальный канал Relay">✓</span>':(meta._isChannel?'📢 ':'')+escapeHTML(name);
     UI.show('screenChat');
     Notif.clearUnread(groupId);
     await Chats.loadMessages();
