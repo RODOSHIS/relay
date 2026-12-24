@@ -2444,7 +2444,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
     <div class="header">
       <h1>Сообщения</h1>
       <div style="display: flex; gap: 10px;">
-        <button class="icon-btn" onclick="Groups.openCreate()" title="Создать группу">👥</button><button class="icon-btn" onclick="Groups.openCreateChannel()" title="Создать канал">📢</button><button class="icon-btn" onclick="Groups.discoverChannels()" title="Найти каналы">⌕</button>
+        <button class="icon-btn" onclick="Groups.openCreate()" title="Создать группу или канал">＋</button><button class="icon-btn" onclick="Groups.discoverChannels()" title="Найти каналы">⌕</button>
         <button class="icon-btn" onclick="RelayAI.open()" title="Relay AI">✨</button>
         <button class="icon-btn" onclick="Chats.load()">🔄</button>
         <button class="icon-btn" onclick="UI.show('screenSettings')">⚙️</button>
@@ -2797,15 +2797,28 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
   </div>
   <div class="modal-overlay" id="modalGroup" onclick="if(event.target===this)Groups.hideCreate()">
     <div class="modal-card" style="text-align:left;">
-      <h2 style="font-size:20px;font-weight:800;margin-bottom:14px;">Новая группа</h2>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-        <div class="avatar group" id="groupAvatarPreview" style="width:48px;height:48px;font-size:20px;">👥</div>
-        <input type="file" id="groupAvatarInput" accept="image/*" style="display:none" onchange="Groups.uploadAvatar(this.files[0])">
-        <button class="btn small secondary" style="width:auto;" onclick="document.getElementById('groupAvatarInput').click()">📷 Аватар</button>
+      <div class="admin-eyebrow">RELAY COMMUNITY</div>
+      <h2 style="font-size:20px;font-weight:800;margin:8px 0 14px;">Создать пространство</h2>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button type="button" id="createModeGroup" class="btn small" onclick="Groups.setCreateMode('group')">👥 Группу</button>
+        <button type="button" id="createModeChannel" class="btn small secondary" onclick="Groups.setCreateMode('channel')">📢 Канал</button>
       </div>
-      <input id="groupName" placeholder="Название группы" style="width:100%;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:15px;outline:none;margin-bottom:12px;font-family:inherit;">
-      <div id="groupMembers" style="max-height:180px;overflow-y:auto;margin-bottom:12px;"></div>
-      <button class="btn" onclick="Groups.create()">Создать</button>
+      <div id="groupCreateFields">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+          <div class="avatar group" id="groupAvatarPreview" style="width:48px;height:48px;font-size:20px;">👥</div>
+          <input type="file" id="groupAvatarInput" accept="image/*" style="display:none" onchange="Groups.uploadAvatar(this.files[0])">
+          <button class="btn small secondary" style="width:auto;" onclick="document.getElementById('groupAvatarInput').click()">📷 Аватар</button>
+        </div>
+        <input id="groupName" placeholder="Название группы" style="width:100%;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:15px;outline:none;margin-bottom:12px;font-family:inherit;">
+        <div id="groupMembers" style="max-height:180px;overflow-y:auto;margin-bottom:12px;"></div>
+        <button class="btn" onclick="Groups.create()">Создать группу</button>
+      </div>
+      <div id="channelCreateFields" style="display:none;">
+        <p class="tester-note" style="margin-bottom:12px;">Открытый канал: подписчики читают публикации, владелец и администраторы публикуют записи.</p>
+        <label class="tester-label" for="unifiedChannelName">Название канала</label>
+        <input id="unifiedChannelName" class="search-input" maxlength="60" placeholder="Например: Новости Relay">
+        <button class="btn" style="margin-top:12px;" onclick="Groups.createChannel(true)">Создать канал</button>
+      </div>
       <button class="btn secondary" style="margin-top:8px;" onclick="Groups.hideCreate()">Отмена</button>
     </div>
   </div>
@@ -3921,10 +3934,12 @@ var Groups = {
     }catch(e){console.warn("[Relay Official] Could not ensure official channel:",e);return null;}
   },
   _directoryRows: [],
-  openCreateChannel:function(){if(!AppState.user)return;var e=document.getElementById("channelName");if(e)e.value="";document.getElementById("modalChannelCreate").classList.add("show");},
-  hideCreateChannel:function(){document.getElementById("modalChannelCreate").classList.remove("show");},
+  _createMode:"group",
+  setCreateMode:function(mode){Groups._createMode=mode==="channel"?"channel":"group";var group=document.getElementById("groupCreateFields"),channel=document.getElementById("channelCreateFields"),gb=document.getElementById("createModeGroup"),cb=document.getElementById("createModeChannel");if(group)group.style.display=Groups._createMode==="group"?"block":"none";if(channel)channel.style.display=Groups._createMode==="channel"?"block":"none";if(gb)gb.className=Groups._createMode==="group"?"btn small":"btn small secondary";if(cb)cb.className=Groups._createMode==="channel"?"btn small":"btn small secondary";},
+  openCreateChannel:function(){Groups.openCreate();Groups.setCreateMode("channel");},
+  hideCreateChannel:function(){var m=document.getElementById("modalChannelCreate");if(m)m.classList.remove("show");},
   hideChannelDirectory:function(){document.getElementById("modalChannelDirectory").classList.remove("show");},
-  createChannel:async function(){var e=document.getElementById("channelName"),name=(e&&e.value||"").trim();if(!name){toast("Укажи название канала","err");return;}try{var c=await tablesDB.createRow(DB_ID,COL_CHATS,ID.unique(),{name:name,type:"channel",ownerId:AppState.user.$id,createdAt:Date.now(),avatarUrl:""});await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:c.$id,userId:AppState.user.$id,joinedAt:Date.now(),role:"owner"});Groups.hideCreateChannel();await Chats.load();toast("Канал создан","ok");await Chats.openGroup(c.$id,name);}catch(x){toast("Ошибка создания канала: "+(x.message||x),"err");}},
+  createChannel:async function(unified){var e=document.getElementById(unified?"unifiedChannelName":"channelName"),name=(e&&e.value||"").trim();if(!name){toast("Укажи название канала","err");return;}try{var c=await tablesDB.createRow(DB_ID,COL_CHATS,ID.unique(),{name:name,type:"channel",ownerId:AppState.user.$id,createdAt:Date.now(),avatarUrl:""});await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:c.$id,userId:AppState.user.$id,joinedAt:Date.now(),role:"owner"});if(unified)Groups.hideCreate();else Groups.hideCreateChannel();await Chats.load();toast("Канал создан","ok");await Chats.openGroup(c.$id,name);}catch(x){toast("Ошибка создания канала: "+(x.message||x),"err");}},
   discoverChannels:async function(){if(!AppState.user)return;var box=document.getElementById("channelDirectoryList");document.getElementById("modalChannelDirectory").classList.add("show");if(box)box.textContent="Загружаем каналы…";try{var a=await tablesDB.listRows(DB_ID,COL_CHATS,[Query.limit(100)]);var m=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("userId",AppState.user.$id),Query.limit(100)]);var joined=new Set((m.rows||[]).map(function(x){return String(x.chatId);}));Groups._directoryRows=(a.rows||[]).filter(function(x){return x.type==="channel";}).map(function(x){return Object.assign({},x,{_joined:joined.has(String(x.$id))});});Groups.filterDirectory((document.getElementById("channelDirectorySearch")||{}).value||"");}catch(x){if(box)box.textContent="Каталог недоступен: "+(x.message||x);}},
   filterDirectory:function(value){var box=document.getElementById("channelDirectoryList");if(!box)return;var q=String(value||"").trim().toLowerCase();var rows=(Groups._directoryRows||[]).filter(function(x){return !q||String(x.name||"").toLowerCase().includes(q);});box.innerHTML=rows.map(function(x){var id=String(x.$id).replace(/[^a-zA-Z0-9._-]/g,"");return "<article class=\"tester-draft channel-directory-item\"><div style=\"display:flex;align-items:center;gap:10px\"><div class=\"avatar group\">📢</div><div style=\"flex:1\"><b>"+escapeHTML(x.name||"Канал")+"</b><div class=\"tester-note\">Открытый канал</div></div>"+(x._joined?"<span>Вы подписаны</span>":"<button class=\"btn small\" style=\"width:auto\" onclick=\"Groups.joinChannel('"+id+"')\">Подписаться</button>")+"</div></article>";}).join("")||"<div class=\"tester-note\">Каналы не найдены.</div>";},
   joinChannel:async function(id){try{var r=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("chatId",id),Query.equal("userId",AppState.user.$id),Query.limit(1)]);if(!r.total)await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:id,userId:AppState.user.$id,joinedAt:Date.now(),role:"subscriber"});toast("Вы подписались на канал","ok");await Groups.discoverChannels();await Chats.load();}catch(e){toast("Не удалось подписаться: "+(e.message||e),"err");}},
@@ -3933,6 +3948,8 @@ var Groups = {
   hideMenu: function() { document.getElementById('modalGroupMenu').classList.remove('show'); },
   openCreate: async function() {
     if (!AppState.user) return;
+    Groups.setCreateMode("group");
+    var channelInput=document.getElementById("unifiedChannelName");if(channelInput)channelInput.value="";
     Groups._pendingAvatarUrl = '';
     var preview = document.getElementById('groupAvatarPreview');
     if (preview) preview.innerHTML = '👥';
