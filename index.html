@@ -5694,11 +5694,14 @@ var RelayAI = {
   open: function(){ UI.show('screenRelayAI'); this.loadHistory(); RelayAI.setTab('chat'); this.updateAssistantCount(); },
   loadHistory:function(){
     this._history=[];
-    if(AppState.user){
-      var userId=String(AppState.user.$id||'');
-      this._loadedFor=userId;
-      try{localStorage.removeItem('relay_ai_history_v2_'+userId);}catch(e){console.warn('[Relay AI] could not clear legacy saved history:',e);}
-    }
+    // Remove legacy persisted AI transcripts for every account on this browser.
+    try{
+      for(var i=localStorage.length-1;i>=0;i--){
+        var key=localStorage.key(i);
+        if(key && key.indexOf('relay_ai_history_v2_')===0) localStorage.removeItem(key);
+      }
+    }catch(e){console.warn('[Relay AI] could not clear legacy saved history:',e);}
+    this._loadedFor=AppState.user?String(AppState.user.$id||''):'';
     var box=document.getElementById('relayAIHistory');if(box)box.textContent='';
     var status=document.getElementById('relayAIWorkspaceStatus');if(status)status.textContent='Новый сеанс · история не сохраняется';
   },
