@@ -2669,6 +2669,124 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   #screenChat .msg { padding: 11px 14px; font-size: 14.5px !important; line-height: 1.58 !important; }
 }
 
+
+
+/* RELAY 14.2 — make light palettes consistent across every chat surface */
+body[data-theme="light"],
+body[data-theme="mint"],
+body[data-theme="peach"],
+body[data-theme="lavender"] {
+  color-scheme: light;
+  background: var(--bg) !important;
+}
+body[data-theme="light"] .app,
+body[data-theme="mint"] .app,
+body[data-theme="peach"] .app,
+body[data-theme="lavender"] .app,
+body[data-theme="light"] .screen,
+body[data-theme="mint"] .screen,
+body[data-theme="peach"] .screen,
+body[data-theme="lavender"] .screen,
+body[data-theme="light"] #screenChats,
+body[data-theme="mint"] #screenChats,
+body[data-theme="peach"] #screenChats,
+body[data-theme="lavender"] #screenChats,
+body[data-theme="light"] #screenChat,
+body[data-theme="mint"] #screenChat,
+body[data-theme="peach"] #screenChat,
+body[data-theme="lavender"] #screenChat,
+body[data-theme="light"] #screenChat .messages-area,
+body[data-theme="mint"] #screenChat .messages-area,
+body[data-theme="peach"] #screenChat .messages-area,
+body[data-theme="lavender"] #screenChat .messages-area {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+body[data-theme="light"] #screenChats,
+body[data-theme="mint"] #screenChats,
+body[data-theme="peach"] #screenChats,
+body[data-theme="lavender"] #screenChats {
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+body[data-theme="light"] #screenChats::after,
+body[data-theme="mint"] #screenChats::after,
+body[data-theme="peach"] #screenChats::after,
+body[data-theme="lavender"] #screenChats::after {
+  background: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 58%) !important;
+  opacity: .7;
+}
+body[data-theme="light"] #screenChats > .header,
+body[data-theme="mint"] #screenChats > .header,
+body[data-theme="peach"] #screenChats > .header,
+body[data-theme="lavender"] #screenChats > .header,
+body[data-theme="light"] #screenChat > .header,
+body[data-theme="mint"] #screenChat > .header,
+body[data-theme="peach"] #screenChat > .header,
+body[data-theme="lavender"] #screenChat > .header,
+body[data-theme="light"] #screenChat .input-area,
+body[data-theme="mint"] #screenChat .input-area,
+body[data-theme="peach"] #screenChat .input-area,
+body[data-theme="lavender"] #screenChat .input-area {
+  background: color-mix(in srgb, var(--bg-2) 94%, transparent) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+  box-shadow: none !important;
+}
+body[data-theme="light"] #screenChats .relay-intelligence-launch,
+body[data-theme="mint"] #screenChats .relay-intelligence-launch,
+body[data-theme="peach"] #screenChats .relay-intelligence-launch,
+body[data-theme="lavender"] #screenChats .relay-intelligence-launch {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 12%, var(--bg-2)), var(--bg-2)) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: var(--shadow) !important;
+}
+body[data-theme="light"] #screenChats .search-input,
+body[data-theme="mint"] #screenChats .search-input,
+body[data-theme="peach"] #screenChats .search-input,
+body[data-theme="lavender"] #screenChats .search-input,
+body[data-theme="light"] #screenChat #msgInput,
+body[data-theme="mint"] #screenChat #msgInput,
+body[data-theme="peach"] #screenChat #msgInput,
+body[data-theme="lavender"] #screenChat #msgInput {
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+body[data-theme="light"] #screenChats .chat-item,
+body[data-theme="mint"] #screenChats .chat-item,
+body[data-theme="peach"] #screenChats .chat-item,
+body[data-theme="lavender"] #screenChats .chat-item,
+body[data-theme="light"] #screenChat .msg.other,
+body[data-theme="mint"] #screenChat .msg.other,
+body[data-theme="peach"] #screenChat .msg.other {
+  background: var(--bg-2) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+body[data-theme="light"] #screenChat .msg.me,
+body[data-theme="mint"] #screenChat .msg.me,
+body[data-theme="peach"] #screenChat .msg.me,
+body[data-theme="lavender"] #screenChat .msg.me {
+  background: var(--primary-grad) !important;
+  color: #fff !important;
+}
+body[data-theme="light"] #screenChats .chat-name,
+body[data-theme="mint"] #screenChats .chat-name,
+body[data-theme="peach"] #screenChats .chat-name,
+body[data-theme="lavender"] #screenChats .chat-name,
+body[data-theme="light"] #screenChat .header,
+body[data-theme="mint"] #screenChat .header,
+body[data-theme="peach"] #screenChat .header,
+body[data-theme="lavender"] #screenChat .header,
+body[data-theme="light"] #screenChat .messages-area,
+body[data-theme="mint"] #screenChat .messages-area,
+body[data-theme="peach"] #screenChat .messages-area,
+body[data-theme="lavender"] #screenChat .messages-area {
+  color: var(--text) !important;
+}
+
 </style>
 </head>
 <body data-theme="dark">
