@@ -4262,7 +4262,7 @@ var Auth = {
       // Clear any previous session so the user must verify the new password.
       try { await account.deleteSession('current'); } catch (_) {}
       window.history.replaceState({}, document.title, window.location.pathname);
-      toast('Пароль успешно изменён. Теперь войдите с новым паролем.', 'ok');
+      try { sessionStorage.setItem('relayRecoverySuccess', '1'); } catch (_) {}
       window.location.reload();
     } catch (e) { err.textContent = 'Не удалось изменить пароль: ' + (e.message || 'ошибка ссылки'); err.classList.add('show'); }
   },
@@ -6371,6 +6371,12 @@ var TesterConsole = {
         Auth._tab = 'login';
         Auth.switchTab('login');
         UI.show('screenAuth');
+        try {
+          if (sessionStorage.getItem('relayRecoverySuccess') === '1') {
+            sessionStorage.removeItem('relayRecoverySuccess');
+            toast('Пароль успешно изменён. Теперь войдите с новым паролем.', 'ok');
+          }
+        } catch (_) {}
       } catch (uiError) {
         console.error('[Relay] could not show the authentication screen:', uiError);
       }
