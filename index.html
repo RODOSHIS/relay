@@ -2486,6 +2486,45 @@ body[data-theme] .relay-intelligence-launch {
   background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 18%,var(--bg-2)),var(--bg-2)) !important;
 }
 
+
+/* RELAY 12 — Light theme contrast correction: force readable dark typography everywhere */
+body[data-theme="light"] {
+  --text:#111827 !important;
+  --text-muted:#4b5563 !important;
+  color-scheme:light !important;
+}
+body[data-theme="light"] .app,
+body[data-theme="light"] .app *:not(svg):not(path):not(img):not(video):not(canvas) {
+  color:#111827 !important;
+}
+body[data-theme="light"] .app .text-muted,
+body[data-theme="light"] .app .muted,
+body[data-theme="light"] .app .chat-preview,
+body[data-theme="light"] .app .setting-description,
+body[data-theme="light"] .app .subtitle,
+body[data-theme="light"] .app small,
+body[data-theme="light"] .app time,
+body[data-theme="light"] .app .timestamp {
+  color:#4b5563 !important;
+}
+body[data-theme="light"] .app input::placeholder,
+body[data-theme="light"] .app textarea::placeholder {
+  color:#6b7280 !important;
+  opacity:1 !important;
+}
+body[data-theme="light"] .app .btn-primary,
+body[data-theme="light"] .app .primary-btn,
+body[data-theme="light"] .app .chat-tab.active,
+body[data-theme="light"] .app .relay-ai-send,
+body[data-theme="light"] .app .relay-translate-submit {
+  color:#fff !important;
+}
+body[data-theme="light"] .app .online-dot,
+body[data-theme="light"] .app .status-dot,
+body[data-theme="light"] .app .verified-badge {
+  color:inherit !important;
+}
+
 </style>
 </head>
 <body data-theme="dark">
