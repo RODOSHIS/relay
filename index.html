@@ -3906,15 +3906,16 @@ var Groups = {
     if(!AppState.user)return null;
     try{
       var rows=await tablesDB.listRows(DB_ID,COL_CHATS,[Query.equal("$id",Groups.OFFICIAL_ID),Query.limit(1)]);
-      var channel=rows.rows&&rows.rows[0];
+      var channel=rows.rows&&rows.rows[0],createdNow=false;
       if(!channel&&AppState.user.$id===Groups.OFFICIAL_OWNER_ID){
-        try{channel=await tablesDB.createRow(DB_ID,COL_CHATS,Groups.OFFICIAL_ID,{name:"Relay",type:"channel",ownerId:Groups.OFFICIAL_OWNER_ID,createdAt:Date.now(),avatarUrl:""});}
+        try{channel=await tablesDB.createRow(DB_ID,COL_CHATS,Groups.OFFICIAL_ID,{name:"Relay",type:"channel",ownerId:Groups.OFFICIAL_OWNER_ID,createdAt:Date.now(),avatarUrl:""});createdNow=true;}
         catch(createError){var retry=await tablesDB.listRows(DB_ID,COL_CHATS,[Query.equal("$id",Groups.OFFICIAL_ID),Query.limit(1)]);channel=retry.rows&&retry.rows[0];if(!channel)throw createError;}
       }
       if(!channel)return null;
       var mine=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("chatId",Groups.OFFICIAL_ID),Query.equal("userId",AppState.user.$id),Query.limit(1)]);
       if(!mine.total){await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:Groups.OFFICIAL_ID,userId:AppState.user.$id,joinedAt:Date.now(),role:AppState.user.$id===Groups.OFFICIAL_OWNER_ID?"owner":"subscriber"});}
       else if(AppState.user.$id===Groups.OFFICIAL_OWNER_ID&&mine.rows[0].role!=="owner"){await tablesDB.updateRow(DB_ID,COL_MEMBERS,mine.rows[0].$id,{role:"owner"});}
+      if(createdNow){try{await tablesDB.createRow(DB_ID,COL_MESSAGES,ID.unique(),{chatId:"group_"+Groups.OFFICIAL_ID,senderId:Groups.OFFICIAL_OWNER_ID,senderUsername:"Relay",text:"Добро пожаловать в официальный канал Relay! Здесь будут выходить новости, обновления, новые функции и важные объявления проекта. Канал подтверждён командой Relay. Подписчики могут читать публикации, а публиковать новости может только команда проекта.",createdAt:Date.now(),edited:false,read:false,pinned:true,reactions:"{}"});}catch(postError){console.warn("[Relay Official] Welcome post was not created:",postError);}}
       return channel;
     }catch(e){console.warn("[Relay Official] Could not ensure official channel:",e);return null;}
   },
@@ -3927,7 +3928,7 @@ var Groups = {
   filterDirectory:function(value){var box=document.getElementById("channelDirectoryList");if(!box)return;var q=String(value||"").trim().toLowerCase();var rows=(Groups._directoryRows||[]).filter(function(x){return !q||String(x.name||"").toLowerCase().includes(q);});box.innerHTML=rows.map(function(x){var id=String(x.$id).replace(/[^a-zA-Z0-9._-]/g,"");return "<article class=\"tester-draft channel-directory-item\"><div style=\"display:flex;align-items:center;gap:10px\"><div class=\"avatar group\">📢</div><div style=\"flex:1\"><b>"+escapeHTML(x.name||"Канал")+"</b><div class=\"tester-note\">Открытый канал</div></div>"+(x._joined?"<span>Вы подписаны</span>":"<button class=\"btn small\" style=\"width:auto\" onclick=\"Groups.joinChannel('"+id+"')\">Подписаться</button>")+"</div></article>";}).join("")||"<div class=\"tester-note\">Каналы не найдены.</div>";},
   joinChannel:async function(id){try{var r=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("chatId",id),Query.equal("userId",AppState.user.$id),Query.limit(1)]);if(!r.total)await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:id,userId:AppState.user.$id,joinedAt:Date.now(),role:"subscriber"});toast("Вы подписались на канал","ok");await Groups.discoverChannels();await Chats.load();}catch(e){toast("Не удалось подписаться: "+(e.message||e),"err");}},
   canPost:function(){return AppState.currentChatType!=="channel"||["owner","admin"].includes(AppState.currentChatRole);},
-  showMenu:async function(){var meta=(AppState.allChats||[]).find(function(c){return c._isGroup&&String(c.$id)===String(AppState.currentChatId);})||{};var role=await Groups.getRole(AppState.currentChatId,AppState.user.$id);var official=String(AppState.currentChatId)===Groups.OFFICIAL_ID;var owner=role==="owner",manager=owner||role==="admin";var title=document.querySelector("#modalGroupMenu h2");if(title)title.textContent=meta._isChannel?"Канал":"Группа";var buttons=document.querySelectorAll("#modalGroupMenu button");buttons.forEach(function(b){var action=b.getAttribute("onclick")||"";if(action.includes("Groups.rename")||action.includes("Groups.openMembers"))b.style.display=manager?"":"none";if(action.includes("Groups.clearChat"))b.style.display=owner?"":"none";if(action.includes("Groups.deleteGroup"))b.style.display=owner?"":"none";if(action.includes("Groups.leave"))b.style.display=(owner||official)?"none":"";if(official&&(action.includes("Groups.rename")||action.includes("Groups.deleteGroup")||action.includes("Groups.clearChat")))b.style.display="none";});var members=document.querySelector("#modalGroupMenu button[onclick*=openMembers]");if(members)members.textContent=meta._isChannel?"👥 Подписчики и администраторы":"👥 Участники";if(official&&title)title.textContent="Официальный канал Relay ✓";document.getElementById("modalGroupMenu").classList.add("show");},
+  showMenu:async function(){var meta=(AppState.allChats||[]).find(function(c){return c._isGroup&&String(c.$id)===String(AppState.currentChatId);})||{};var role=await Groups.getRole(AppState.currentChatId,AppState.user.$id);var official=String(AppState.currentChatId)===Groups.OFFICIAL_ID;var owner=role==="owner",manager=owner||role==="admin";var title=document.querySelector("#modalGroupMenu h2");if(title)title.textContent=meta._isChannel?"Канал":"Группа";var buttons=document.querySelectorAll("#modalGroupMenu button");buttons.forEach(function(b){var action=b.getAttribute("onclick")||"";if(action.includes("Groups.rename")||action.includes("Groups.openMembers"))b.style.display=manager?"":"none";if(action.includes("Groups.clearChat"))b.style.display=owner?"":"none";if(action.includes("Groups.deleteGroup"))b.style.display=owner?"":"none";if(action.includes("Groups.leave"))b.style.display=(owner||official)?"none":"";if(official&&(action.includes("Groups.rename")||action.includes("Groups.deleteGroup")||action.includes("Groups.clearChat")||action.includes("Chats.clearChat")))b.style.display="none";});var members=document.querySelector("#modalGroupMenu button[onclick*=openMembers]");if(members)members.textContent=meta._isChannel?"👥 Подписчики и администраторы":"👥 Участники";if(official&&title)title.textContent="Официальный канал Relay ✓";document.getElementById("modalGroupMenu").classList.add("show");},
   hideMenu: function() { document.getElementById('modalGroupMenu').classList.remove('show'); },
   openCreate: async function() {
     if (!AppState.user) return;
@@ -5105,8 +5106,9 @@ var Chats = {
       a.href = URL.createObjectURL(blob); a.download = filename; a.click();
     } catch (e) { toast('Ошибка экспорта: ' + e.message, 'err'); }
   },
-  clearChat: function() {
-    confirmToast('Удалить все сообщения в этом чате?', async function() {
+  clearChat:function(){
+    if(String(AppState.currentChatId)===Groups.OFFICIAL_ID){toast("Публикации официального канала нельзя очистить из меню чата","err");return;}
+    confirmToast('Удалить все сообщения в этом чате?',async function(){
       try {
         const chatId = Chats.resolveChatId(AppState.currentChatId);
         const res = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', chatId), Query.limit(500)]);
