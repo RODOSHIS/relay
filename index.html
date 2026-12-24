@@ -2405,6 +2405,87 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
 .chat-item[id="chat-item-relay_official_updates"]{border:1px solid color-mix(in srgb,#2797ff 42%,var(--border));background:linear-gradient(100deg,color-mix(in srgb,#2797ff 9%,var(--surface)),var(--surface))}
 .chat-item[id="chat-item-relay_official_updates"] .chat-name{font-weight:850}
 #chatTitle .relay-verified{width:19px;height:19px;font-size:12px}
+
+/* Relay full-interface themes: apply palette to the whole messenger, not only accents */
+body[data-theme] {
+  background:
+    radial-gradient(circle at 15% 5%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 42%),
+    radial-gradient(circle at 85% 95%, color-mix(in srgb, var(--primary-2) 12%, transparent), transparent 42%),
+    var(--bg) !important;
+  color:var(--text) !important;
+}
+body[data-theme] .app,
+body[data-theme] .screen,
+body[data-theme] #screenChats,
+body[data-theme] #screenChat,
+body[data-theme] .chat-layout,
+body[data-theme] .chat-main,
+body[data-theme] .chat-sidebar,
+body[data-theme] .sidebar,
+body[data-theme] .main-content {
+  background:var(--bg) !important;
+  color:var(--text) !important;
+}
+body[data-theme] .header,
+body[data-theme] .chat-header,
+body[data-theme] .sidebar-header,
+body[data-theme] .chat-tabs,
+body[data-theme] .search-wrap {
+  background:color-mix(in srgb, var(--bg-2) 92%, transparent) !important;
+  color:var(--text) !important;
+  border-color:var(--border) !important;
+}
+body[data-theme] .chat-item,
+body[data-theme] .message,
+body[data-theme] .msg-bubble,
+body[data-theme] .chat-card,
+body[data-theme] .settings-card,
+body[data-theme] .modal-card,
+body[data-theme] .dropdown-menu,
+body[data-theme] .context-menu,
+body[data-theme] .chat-input-wrap,
+body[data-theme] .composer,
+body[data-theme] .relay-intelligence-launch,
+body[data-theme] .relay-ai-card {
+  background-color:var(--bg-2) !important;
+  color:var(--text) !important;
+  border-color:var(--border) !important;
+}
+body[data-theme] input,
+body[data-theme] textarea,
+body[data-theme] select,
+body[data-theme] .search-input,
+body[data-theme] #msgInput {
+  background:var(--surface-2) !important;
+  color:var(--text) !important;
+  border-color:var(--border) !important;
+}
+body[data-theme] input::placeholder,
+body[data-theme] textarea::placeholder { color:var(--text-muted) !important; }
+body[data-theme] .icon-btn,
+body[data-theme] .chat-tab,
+body[data-theme] .secondary-btn,
+body[data-theme] .tool-btn {
+  background:var(--surface) !important;
+  color:var(--text) !important;
+  border-color:var(--border) !important;
+}
+body[data-theme] .chat-tab.active,
+body[data-theme] .btn-primary,
+body[data-theme] .primary-btn {
+  background:var(--primary-grad) !important;
+  color:#fff !important;
+  border-color:transparent !important;
+}
+body[data-theme] .msg-bubble,
+body[data-theme] .message-bubble { background:var(--surface-2) !important; }
+body[data-theme] .text-muted,
+body[data-theme] .chat-preview,
+body[data-theme] .setting-description { color:var(--text-muted) !important; }
+body[data-theme] .relay-intelligence-launch {
+  background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 18%,var(--bg-2)),var(--bg-2)) !important;
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -2445,7 +2526,6 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
       <h1>Сообщения</h1>
       <div style="display: flex; gap: 10px;">
         <button class="icon-btn" onclick="Groups.openCreate()" title="Создать группу или канал">＋</button><button class="icon-btn" onclick="Groups.discoverChannels()" title="Найти каналы">⌕</button>
-        <button class="icon-btn" onclick="RelayAI.open()" title="Relay AI">✨</button>
         <button class="icon-btn" onclick="Chats.load()">🔄</button>
         <button class="icon-btn" onclick="UI.show('screenSettings')">⚙️</button>
       </div>
