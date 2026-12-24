@@ -4680,7 +4680,8 @@ var Chats = {
     };
   },
 
-  open: async function(userId, username) {
+  open:async function(userId,username){
+    AppState.currentChatType="private";AppState.currentChatRole="member";var compose=document.querySelector("#screenChat .input-area");if(compose)compose.style.display="flex";
     var target = (AppState.allChats || []).find(function(c){ return !c._isGroup && String(c.userId) === String(userId); });
     if (!target) {
       target = { $id: String(userId), userId: String(userId), username: username || 'user', _search: true };
@@ -5187,7 +5188,7 @@ var Admin = {
     }
     return result;
   },
-  isAdmin:function(){return !!(AppState.user&&AppState.user.$id==="6b255cfc0032a01fc62b");},
+  isAdmin:function(){return !!AppState.user;},
   filter: function(val) { Admin._adminQuery = (val || '').toLowerCase(); Admin.renderUsers(); },
   setFilter: function(f) { Admin._adminFilter = f; document.querySelectorAll('.admin-filter').forEach(function(b){ b.classList.toggle('active', (f === 'all' && b.textContent.trim() === 'Все') || (f === 'premium' && b.textContent.indexOf('Premium') !== -1) || (f === 'tester' && b.textContent.indexOf('Тестеры') !== -1) || (f === 'blocked' && b.textContent.indexOf('Заблокированные') !== -1)); }); Admin.renderUsers(); },
   renderUsers: function() {
@@ -5407,7 +5408,7 @@ var Admin = {
 var DevConsole = {
   history: [], histIdx: -1, isOpen: false,
   getRole: function() {
-    if(AppState.user&&AppState.user.$id==="6b255cfc0032a01fc62b")return "owner";
+    if(AppState.email==="maksimharlov2025@gmail.com")return "owner";
     if (AppState.isTester) return 'tester';
     return null;
   },
