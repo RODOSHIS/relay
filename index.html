@@ -4488,7 +4488,7 @@ var Chats = {
       list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px;">' + emptyText + '</div>';
       return;
     }
-    var sortedVisible=visibleRows.slice().sort(function(a,b){if(!!a._isOfficial!==!!b._isOfficial)return a._isOfficial?-1:1;var pa=Chats.isPinned(a.userId)?0:1,pb=Chats.isPinned(b.userId)?0:1;return pa-pb;});
+    var sortedVisible=visibleRows.slice().sort(function(a,b){var pa=Chats.isPinned(a.userId)?0:1,pb=Chats.isPinned(b.userId)?0:1;if(pa!==pb)return pa-pb;if(!!a._isOfficial!==!!b._isOfficial)return a._isOfficial?-1:1;return 0;});
     list.innerHTML = sortedVisible.map(function(u) { return Chats.renderChatItem(u); }).join('');
     if (archivedRows.length) {
       list.innerHTML += '<div class="settings-section-title" style="padding:14px 8px 6px;">Архив (' + archivedRows.length + ')</div>';
