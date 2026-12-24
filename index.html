@@ -2618,7 +2618,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <div class="app">
   <div class="screen active" id="screenAuth">
     <div class="content">
-      <div class="auth-kicker"><span class="auth-kicker-dot"></span> RELAY 12.0 · INTELLIGENT MESSENGER</div>
+      <div class="auth-kicker"><span class="auth-kicker-dot"></span> RELAY 14.0 · INTELLIGENT MESSENGER</div>
       <div class="logo" aria-label="Relay">R</div>
       <h1 class="title">Relay</h1>
       <p class="subtitle" id="authSubtitle">Ваше пространство для общения</p>
@@ -2656,9 +2656,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
         <button class="icon-btn" onclick="UI.show('screenSettings')">⚙️</button>
       </div>
     </div>
-    <section class="relay-intelligence-launch" aria-label="Relay 12.0.0 Intelligent Messenger">
+    <section class="relay-intelligence-launch" aria-label="Relay 14.0.0 Intelligent Messenger">
       <div class="relay-intelligence-copy">
-        <div class="relay-intelligence-eyebrow"><span class="relay-intelligence-spark">✦</span> RELAY 12.0 <span>INTELLIGENT MESSENGER</span></div>
+        <div class="relay-intelligence-eyebrow"><span class="relay-intelligence-spark">✦</span> RELAY 14.0 <span>INTELLIGENT MESSENGER</span></div>
         <div class="relay-intelligence-title">Твоё пространство для общения</div>
         <div class="relay-intelligence-subtitle">Быстрые диалоги, умные инструменты и всё важное — в одном месте.</div>
       </div>
@@ -2827,7 +2827,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       <div class="settings-card">
         <div class="setting-row" onclick="Profile.changeUsername()"><div class="setting-icon">✏️</div><div class="setting-info"><span class="setting-title">Сменить @username</span><span class="setting-desc">Новый никнейм</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" onclick="UI.show('screenChats')"><div class="setting-icon">💬</div><div class="setting-info"><span class="setting-title">Чаты</span><span class="setting-desc">Все диалоги</span></div><span class="setting-arrow">›</span></div>
-        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 12.0.0</span></div><span class="setting-arrow">›</span></div>
+        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 14.0.0</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()"><div class="setting-icon">🛡️</div><div class="setting-info"><span class="setting-title">Админ-панель</span><span class="setting-desc">Управление пользователями и сообщениями</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="devConsoleRow" style="display:none;" onclick="DevConsole.getRole()==='tester'?TesterConsole.open():DevConsole.open()"><div class="setting-icon">🛠️</div><div class="setting-info"><span class="setting-title" id="devConsoleTitle">Консоль</span><span class="setting-desc" id="devConsoleDesc"></span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row setting-row-danger" onclick="Auth.logout()"><div class="setting-icon">🚪</div><div class="setting-info"><span class="setting-title" style="color:var(--danger);">Выйти</span><span class="setting-desc">Завершить сессию</span></div></div>
@@ -2976,7 +2976,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
           <div id="adminDeletionWarning" class="admin-deletion-warning" hidden></div>
         </div>
       </section>
-      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 12.0.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
+      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 14.0.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
     </div>
   </div>
   <div class="screen hidden" id="screenTester">
@@ -3001,7 +3001,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       <section class="tester-pane hidden" id="testerPaneIdeas"><div class="settings-card tester-card"><h3>Предложить улучшение</h3><label class="tester-label" for="testerIdeaTitle">Краткое название идеи</label><input id="testerIdeaTitle" class="search-input" maxlength="120" placeholder="Например: Улучшить поиск"><textarea id="testerIdeaText" class="search-input tester-textarea" maxlength="3500" placeholder="Как сделать Relay удобнее?"></textarea><button class="premium-cta" onclick="TesterConsole.saveIdeaDraft()">Отправить предложение ↗</button><p class="tester-note">Предложение попадёт в общую очередь команды Relay.</p><div id="testerIdeaDrafts"></div></div></section>
       <section class="tester-pane hidden" id="testerPaneProfile"><div class="settings-card tester-card"><h3>Профиль тестировщика</h3><div class="tester-profile-line"><span class="tester-lab-badge">🧪 ✓</span><div><b id="testerProfileName">Тестировщик Relay</b><p>Участник команды тестирования</p></div></div><p id="testerProfileStats" class="tester-note">Выполнено проверок: 0</p></div></section>
       <section class="tester-pane hidden" id="testerPaneHistory"><div class="settings-card tester-card"><h3>История тестов</h3><div id="testerHistoryList" class="tester-note">Пока нет выполненных проверок.</div><h3 style="margin-top:18px;">Мои отчёты</h3><div id="testerSubmittedReports" class="tester-note">Загружаем отчёты…</div></div></section>
-      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 12.0.0 · Tester workspace</div>
+      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 14.0.0 · Tester workspace</div>
     </div>
   </div>
   <div class="modal-overlay" id="modalAbout" onclick="if(event.target===this)Settings.hideAbout()">
@@ -3010,7 +3010,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
       <h2 style="font-size:23px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:22px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">12.0.0</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">14.0.0</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261220</span></div>
       </div>
@@ -5698,7 +5698,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v12.0.0', 'info');
+      this.log('Relay Dev Console v14.0.0', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
@@ -6180,7 +6180,7 @@ var RelayAI = {
       return;
     }
     if(this.isVersionQuestion(text)){
-      var versionAnswer='Сейчас актуальная версия приложения — Relay 12.0.0.';
+      var versionAnswer='Сейчас актуальная версия приложения — Relay 14.0.0.';
       RelayAI._history.push({role:'user',content:text},{role:'assistant',content:versionAnswer});RelayAI._history=RelayAI._history.slice(-16);RelayAI.saveHistory();RelayAI.addBubble('assistant',versionAnswer);
       var versionStatus=document.getElementById('relayAIWorkspaceStatus');if(versionStatus)versionStatus.textContent='Версия приложения подтверждена';
       return;
