@@ -3304,7 +3304,7 @@ var Voice = {
         const url = storage.getFileView(MEDIA_BUCKET, created.$id).toString();
         const chatId = Chats.resolveChatId(AppState.currentChatId);
         await tablesDB.createRow(DB_ID, COL_MESSAGES, ID.unique(), {
-          chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
+          chatId: chatId, senderId: AppState.user.$id, senderUsername: (String(chatId) === 'group_' + Groups.OFFICIAL_ID ? 'Relay' : AppState.username),
           text: '🎤 Голосовое сообщение', audioUrl: url, duration: duration,
           createdAt: Date.now(), edited: false, read: false, pinned: false, reactions: '{}'
         });
@@ -3337,7 +3337,7 @@ var Media = {
       else if (file.type.indexOf('video/') === 0) text = '🎬 Видео';
       else text = '📎 ' + file.name;
       await tablesDB.createRow(DB_ID, COL_MESSAGES, ID.unique(), {
-        chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
+        chatId: chatId, senderId: AppState.user.$id, senderUsername: (String(chatId) === 'group_' + Groups.OFFICIAL_ID ? 'Relay' : AppState.username),
         text: text, fileUrl: url, fileName: file.name, fileType: file.type,
         createdAt: Date.now(), edited: false, read: false, pinned: false, reactions: '{}'
       });
@@ -4884,7 +4884,8 @@ var Chats = {
         var mine = m.senderId === AppState.user.$id;
         var edited = m.edited ? ' edited' : '';
         var status = mine ? '<div class="msg-status' + (m.read ? ' read' : '') + '">' + (m.read ? '✓✓' : '✓') + '</div>' : '';
-        var author = !mine && chatId.indexOf('group_') === 0 ? '<div class="msg-author">@' + escapeHTML(m.senderUsername || '?') + '</div>' : '';
+        var isOfficialChannel = String(chatId) === 'group_' + Groups.OFFICIAL_ID;
+        var author = (isOfficialChannel || !mine) && chatId.indexOf('group_') === 0 ? '<div class="msg-author">@' + escapeHTML(isOfficialChannel ? 'Relay' : (m.senderUsername || '?')) + '</div>' : '';
         var pinnedBadge = m.pinned ? '<div class="msg-pin-badge">📌 закреплено</div>' : '';
         var replyBlock = '';
         if (m.replyTo) {
@@ -5058,7 +5059,7 @@ var Chats = {
         if(!Groups.canPost()){toast("В официальном канале публиковать может только владелец Relay","err");return;}
         const chatId = Chats.resolveChatId(AppState.currentChatId);
         var payload = {
-          chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
+          chatId: chatId, senderId: AppState.user.$id, senderUsername: (String(chatId) === 'group_' + Groups.OFFICIAL_ID ? 'Relay' : AppState.username),
           text: text, createdAt: Date.now(), edited: false, read: false, pinned: false, reactions: '{}'
         };
         if (AppState.replyToMsg) payload.replyTo = AppState.replyToMsg.id;
@@ -5076,7 +5077,7 @@ var Chats = {
     try {
       const chatId = Chats.resolveChatId(AppState.currentChatId);
       var payload = {
-        chatId: chatId, senderId: AppState.user.$id, senderUsername: AppState.username,
+        chatId: chatId, senderId: AppState.user.$id, senderUsername: (String(chatId) === 'group_' + Groups.OFFICIAL_ID ? 'Relay' : AppState.username),
         text: emoji, createdAt: Date.now(), edited: false, read: false, pinned: false, reactions: '{}'
       };
       if (AppState.replyToMsg) payload.replyTo = AppState.replyToMsg.id;
