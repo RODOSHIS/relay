@@ -3903,7 +3903,7 @@ var Groups = {
   filterDirectory:function(value){var box=document.getElementById("channelDirectoryList");if(!box)return;var q=String(value||"").trim().toLowerCase();var rows=(Groups._directoryRows||[]).filter(function(x){return !q||String(x.name||"").toLowerCase().includes(q);});box.innerHTML=rows.map(function(x){var id=String(x.$id).replace(/[^a-zA-Z0-9._-]/g,"");return "<article class=\"tester-draft channel-directory-item\"><div style=\"display:flex;align-items:center;gap:10px\"><div class=\"avatar group\">📢</div><div style=\"flex:1\"><b>"+escapeHTML(x.name||"Канал")+"</b><div class=\"tester-note\">Открытый канал</div></div>"+(x._joined?"<span>Вы подписаны</span>":"<button class=\"btn small\" style=\"width:auto\" onclick=\"Groups.joinChannel('"+id+"')\">Подписаться</button>")+"</div></article>";}).join("")||"<div class=\"tester-note\">Каналы не найдены.</div>";},
   joinChannel:async function(id){try{var r=await tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.equal("chatId",id),Query.equal("userId",AppState.user.$id),Query.limit(1)]);if(!r.total)await tablesDB.createRow(DB_ID,COL_MEMBERS,ID.unique(),{chatId:id,userId:AppState.user.$id,joinedAt:Date.now(),role:"subscriber"});toast("Вы подписались на канал","ok");await Groups.discoverChannels();await Chats.load();}catch(e){toast("Не удалось подписаться: "+(e.message||e),"err");}},
   canPost:function(){return AppState.currentChatType!=="channel"||["owner","admin"].includes(AppState.currentChatRole);},
-  showMenu: function() { document.getElementById('modalGroupMenu').classList.add('show'); },
+  showMenu:async function(){var meta=(AppState.allChats||[]).find(function(c){return c._isGroup&&String(c.$id)===String(AppState.currentChatId);})||{};var role=await Groups.getRole(AppState.currentChatId,AppState.user.$id);var owner=role==="owner",manager=owner||role==="admin";var title=document.querySelector("#modalGroupMenu h2");if(title)title.textContent=meta._isChannel?"Канал":"Группа";var buttons=document.querySelectorAll("#modalGroupMenu button");buttons.forEach(function(b){var action=b.getAttribute("onclick")||"";if(action.includes("Groups.rename")||action.includes("Groups.openMembers"))b.style.display=manager?"":"none";if(action.includes("Groups.clearChat"))b.style.display=owner?"":"none";if(action.includes("Groups.deleteGroup"))b.style.display=owner?"":"none";if(action.includes("Groups.leave"))b.style.display=owner?"none":"";});var members=document.querySelector("#modalGroupMenu button[onclick*=openMembers]");if(members)members.textContent=meta._isChannel?"👥 Подписчики и администраторы":"👥 Участники";document.getElementById("modalGroupMenu").classList.add("show");},
   hideMenu: function() { document.getElementById('modalGroupMenu').classList.remove('show'); },
   openCreate: async function() {
     if (!AppState.user) return;
@@ -3964,8 +3964,9 @@ var Groups = {
       toast('✅ Группа создана', 'ok');
     } catch (e) { toast('Ошибка создания: ' + e.message, 'err'); }
   },
-  rename: async function(groupId) {
-    var newName = prompt('Новое название группы:', '');
+  rename:async function(groupId){
+    var role=await Groups.getRole(groupId,AppState.user.$id);if(role!=="owner"&&role!=="admin"){toast("Переименовать может только владелец или администратор","err");return;}
+    var newName = prompt('Новое название:', '');
     if (!newName || !newName.trim()) return;
     try {
       await tablesDB.updateRow(DB_ID, COL_CHATS, groupId, { name: newName.trim() });
@@ -3973,8 +3974,9 @@ var Groups = {
       await Chats.load();
     } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   },
-  deleteGroup: async function(groupId) {
-    if (!confirm('Удалить группу и все сообщения?')) return;
+  deleteGroup:async function(groupId){
+    var role=await Groups.getRole(groupId,AppState.user.$id);if(role!=="owner"){toast("Удалить канал или группу может только владелец","err");return;}
+    if (!confirm('Удалить группу или канал и все сообщения?')) return;
     try {
       const msgs = await tablesDB.listRows(DB_ID, COL_MESSAGES, [Query.equal('chatId', 'group_' + groupId), Query.limit(500)]);
       for (var i = 0; i < msgs.rows.length; i++) { try { await tablesDB.deleteRow(DB_ID, COL_MESSAGES, msgs.rows[i].$id); } catch (e) {} }
@@ -3994,8 +3996,10 @@ var Groups = {
       Chats.close();
     } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   },
-  setRole: async function(chatId, userId, role) {
-    try {
+  setRole:async function(chatId,userId,role){
+    try{
+      var actorRole=await Groups.getRole(chatId,AppState.user.$id);if(actorRole!=="owner"){toast("Только владелец может менять роли","err");return;}
+      if(String(userId)===String(AppState.user.$id)){toast("Нельзя изменить роль владельца","err");return;}
       const res = await tablesDB.listRows(DB_ID, COL_MEMBERS, [Query.equal('chatId', chatId), Query.equal('userId', userId), Query.limit(1)]);
       if (res.total === 0) { toast('Участник не найден', 'err'); return; }
       await tablesDB.updateRow(DB_ID, COL_MEMBERS, res.rows[0].$id, { role: role });
