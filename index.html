@@ -2883,6 +2883,12 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
   border-color: var(--border) !important;
 }
 
+
+/* RELAY 14.4 — password recovery form */
+#recoveryPanel .subtitle { margin: 0 0 18px; }
+#recoveryPanel .input-group { margin: 10px 0; }
+#recoveryPanel .btn { display: block !important; width: 100%; margin-top: 12px; }
+
 </style>
 </head>
 <body data-theme="dark">
@@ -2905,6 +2911,13 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
       <button class="btn" onclick="Auth.register()">Зарегистрироваться</button>
       <button class="btn secondary" style="margin-top: 12px;" onclick="Auth.login()">Войти</button>
       <div class="auth-links"><button class="link-btn" onclick="Auth.forgotPassword()">Забыли пароль?</button></div>
+      <div id="recoveryPanel" style="display:none;width:100%;">
+        <p class="subtitle">Создайте новый пароль для своего аккаунта</p>
+        <div class="input-group"><span>🔒</span><input type="password" id="recoveryPassword" placeholder="Новый пароль (минимум 8 символов)" autocomplete="new-password"></div>
+        <div class="input-group"><span>🔒</span><input type="password" id="recoveryPasswordConfirm" placeholder="Повторите новый пароль" autocomplete="new-password"></div>
+        <div class="error" id="recoveryError"></div>
+        <button class="btn" type="button" onclick="Auth.completeRecovery()">Сохранить новый пароль</button>
+      </div>
       <div class="auth-footer"><span>✦</span> Общайтесь. Делитесь. Будьте на связи.</div>
     </div>
   </div>
@@ -4233,6 +4246,39 @@ var Auth = {
         UI.show('screenChats');
       }
     } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
+  },
+  completeRecovery: async function() {
+    var params = new URLSearchParams(window.location.search);
+    var userId = params.get('userId'), secret = params.get('secret');
+    var password = document.getElementById('recoveryPassword').value;
+    var confirm = document.getElementById('recoveryPasswordConfirm').value;
+    var err = document.getElementById('recoveryError');
+    err.classList.remove('show');
+    if (!userId || !secret) { err.textContent = 'Ссылка восстановления недействительна или устарела.'; err.classList.add('show'); return; }
+    if (!password || password.length < 8) { err.textContent = 'Пароль должен содержать не менее 8 символов.'; err.classList.add('show'); return; }
+    if (password !== confirm) { err.textContent = 'Пароли не совпадают.'; err.classList.add('show'); return; }
+    try {
+      await account.updateRecovery(userId, secret, password);
+      window.history.replaceState({}, document.title, window.location.pathname);
+      document.getElementById('recoveryPanel').style.display = 'none';
+      ['authEmail','authPassword'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+      Auth._tab = 'login'; Auth.switchTab('login'); UI.show('screenAuth');
+      toast('Пароль успешно изменён. Теперь войдите с новым паролем.', 'ok');
+    } catch (e) { err.textContent = 'Не удалось изменить пароль: ' + (e.message || 'ошибка ссылки'); err.classList.add('show'); }
+  },
+  showRecoveryIfNeeded: function() {
+    var params = new URLSearchParams(window.location.search);
+    if (!params.get('userId') || !params.get('secret')) return false;
+    var panel = document.getElementById('recoveryPanel');
+    if (panel) {
+      panel.style.display = 'block';
+      ['authSubtitle','tabLogin','tabRegister','authEmail','emailError','authPassword','passwordStrength','authError'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none';});
+      var buttons=document.querySelectorAll('#screenAuth .btn');
+      buttons.forEach(function(b){b.style.display='none';});
+      var title=document.querySelector('#screenAuth .title'); if(title)title.textContent='Новый пароль';
+      UI.show('screenAuth');
+    }
+    return true;
   },
   forgotPassword: async function() {
     var email = document.getElementById('authEmail').value.trim();
@@ -6287,6 +6333,7 @@ var TesterConsole = {
 };
 (async function init() {
   try {
+    if (Auth.showRecoveryIfNeeded()) return;
     AppState.user = await account.get();
     AppState.email = AppState.user.email;
     const res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id)]);
