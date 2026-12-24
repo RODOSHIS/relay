@@ -2787,6 +2787,102 @@ body[data-theme="lavender"] #screenChat .messages-area {
   color: var(--text) !important;
 }
 
+
+
+/* RELAY 14.3 — coherent light authentication screen */
+body[data-theme="light"] #screenAuth,
+body[data-theme="mint"] #screenAuth,
+body[data-theme="peach"] #screenAuth,
+body[data-theme="lavender"] #screenAuth {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+body[data-theme="light"] #screenAuth .content,
+body[data-theme="mint"] #screenAuth .content,
+body[data-theme="peach"] #screenAuth .content,
+body[data-theme="lavender"] #screenAuth .content {
+  background: var(--bg-2) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 24px 70px rgba(25,25,55,.12), inset 0 1px 0 rgba(255,255,255,.8) !important;
+}
+body[data-theme="light"] #screenAuth .content::before,
+body[data-theme="mint"] #screenAuth .content::before,
+body[data-theme="peach"] #screenAuth .content::before,
+body[data-theme="lavender"] #screenAuth .content::before { opacity: .35; }
+body[data-theme="light"] #screenAuth .title,
+body[data-theme="mint"] #screenAuth .title,
+body[data-theme="peach"] #screenAuth .title,
+body[data-theme="lavender"] #screenAuth .title,
+body[data-theme="light"] #screenAuth .subtitle,
+body[data-theme="mint"] #screenAuth .subtitle,
+body[data-theme="peach"] #screenAuth .subtitle,
+body[data-theme="lavender"] #screenAuth .subtitle,
+body[data-theme="light"] #screenAuth .auth-kicker,
+body[data-theme="mint"] #screenAuth .auth-kicker,
+body[data-theme="peach"] #screenAuth .auth-kicker,
+body[data-theme="lavender"] #screenAuth .auth-kicker {
+  color: var(--text) !important;
+}
+body[data-theme="light"] #screenAuth .auth-tabs,
+body[data-theme="mint"] #screenAuth .auth-tabs,
+body[data-theme="peach"] #screenAuth .auth-tabs,
+body[data-theme="lavender"] #screenAuth .auth-tabs {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+body[data-theme="light"] #screenAuth .auth-tab,
+body[data-theme="mint"] #screenAuth .auth-tab,
+body[data-theme="peach"] #screenAuth .auth-tab,
+body[data-theme="lavender"] #screenAuth .auth-tab {
+  color: var(--text-muted) !important;
+}
+body[data-theme="light"] #screenAuth .auth-tab.active,
+body[data-theme="mint"] #screenAuth .auth-tab.active,
+body[data-theme="peach"] #screenAuth .auth-tab.active,
+body[data-theme="lavender"] #screenAuth .auth-tab.active {
+  background: var(--primary-grad) !important;
+  color: #fff !important;
+}
+body[data-theme="light"] #screenAuth .input-group,
+body[data-theme="mint"] #screenAuth .input-group,
+body[data-theme="peach"] #screenAuth .input-group,
+body[data-theme="lavender"] #screenAuth .input-group {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}
+body[data-theme="light"] #screenAuth input,
+body[data-theme="mint"] #screenAuth input,
+body[data-theme="peach"] #screenAuth input,
+body[data-theme="lavender"] #screenAuth input {
+  background: transparent !important;
+  color: var(--text) !important;
+  caret-color: var(--primary) !important;
+}
+body[data-theme="light"] #screenAuth input::placeholder,
+body[data-theme="mint"] #screenAuth input::placeholder,
+body[data-theme="peach"] #screenAuth input::placeholder,
+body[data-theme="lavender"] #screenAuth input::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 1 !important;
+}
+body[data-theme="light"] #screenAuth .logo,
+body[data-theme="mint"] #screenAuth .logo,
+body[data-theme="peach"] #screenAuth .logo,
+body[data-theme="lavender"] #screenAuth .logo {
+  background: linear-gradient(145deg, var(--surface-2), var(--bg-2)) !important;
+  border-color: var(--border) !important;
+  box-shadow: 0 12px 30px rgba(25,25,55,.09) !important;
+}
+body[data-theme="light"] #screenAuth .auth-footer,
+body[data-theme="mint"] #screenAuth .auth-footer,
+body[data-theme="peach"] #screenAuth .auth-footer,
+body[data-theme="lavender"] #screenAuth .auth-footer {
+  color: var(--text-muted) !important;
+  border-color: var(--border) !important;
+}
+
 </style>
 </head>
 <body data-theme="dark">
@@ -4101,12 +4197,11 @@ var Auth = {
     if (!email || email.indexOf('@') === -1) { err.textContent = 'Введите почту'; err.classList.add('show'); return; }
     if (password.length < 8) { err.textContent = 'Пароль минимум 8 символов'; err.classList.add('show'); return; }
     try {
-      try { await account.deleteSession('current'); } catch (e0) {}
       await account.create(ID.unique(), email, password);
       await account.createEmailPasswordSession(email, password);
       AppState.user = await account.get(); AppState.email = email;
       UI.show('screenUsername');
-    } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
+    } catch (e) { err.textContent = (e && (e.code === 409 || /already exists|user.*exists/i.test(e.message || ''))) ? 'Аккаунт с этой почтой уже существует. Переключитесь на вкладку «Вход».' : 'Ошибка: ' + (e.message || 'Не удалось создать аккаунт'); err.classList.add('show'); }
   },
   login: async function() {
     var email = document.getElementById('authEmail').value.trim();
@@ -4116,7 +4211,6 @@ var Auth = {
     if (!email || email.indexOf('@') === -1) { err.textContent = 'Введите почту'; err.classList.add('show'); return; }
     if (!password) { err.textContent = 'Введите пароль'; err.classList.add('show'); return; }
     try {
-      try { await account.deleteSession('current'); } catch (e0) {}
       await account.createEmailPasswordSession(email, password);
       AppState.user = await account.get(); AppState.email = email;
       const res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id)]);
