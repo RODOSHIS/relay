@@ -4745,10 +4745,12 @@ var Chats = {
   },
 
   openGroup:async function(groupId,name){
+    var isOfficial=String(groupId)===String(Groups.OFFICIAL_ID);
     var meta=(AppState.allChats||[]).find(function(c){return c._isGroup&&String(c.$id)===String(groupId);})||{};
-    AppState.currentChatType=meta._isChannel?"channel":"group";
-    AppState.currentChatRole=meta._isChannel?await Groups.getRole(groupId,AppState.user.$id):"member";
-    var compose=document.querySelector("#screenChat .input-area");if(compose)compose.style.display=(meta._isChannel&&!["owner","admin"].includes(AppState.currentChatRole))?"none":"flex";
+    if(isOfficial){meta._isChannel=true;meta._isOfficial=true;}
+    AppState.currentChatType=(meta._isChannel||isOfficial)?"channel":"group";
+    AppState.currentChatRole=isOfficial&&AppState.user&&String(AppState.user.$id)===String(Groups.OFFICIAL_OWNER_ID)?"owner":(meta._isChannel?await Groups.getRole(groupId,AppState.user.$id):"member");
+    var compose=document.querySelector("#screenChat .input-area");if(compose)compose.style.display=((meta._isChannel||isOfficial)&&!["owner","admin"].includes(AppState.currentChatRole))?"none":"flex";
     AppState.currentChatId = groupId;
     if (typeof Calls !== 'undefined') Calls.showButtons();
     AppState.searchMode = false;
