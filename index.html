@@ -2390,6 +2390,15 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
 [data-theme] .msg-row.me .msg{background:var(--primary-grad);color:#fff}
 .theme-tile .theme-preview:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,255,255,.13),transparent 48%,rgba(0,0,0,.12));pointer-events:none}
 @media(max-width:520px){#screenAdmin .admin-command-nav,#screenTester .tester-nav{overflow-x:auto;display:flex;gap:6px}#screenAdmin .admin-command-nav button,#screenTester .tester-tab{white-space:nowrap;flex:0 0 auto}}
+
+/* Relay 12.0 — upgraded admin and tester workspaces */
+#screenAdmin .admin-welcome,#screenTester .admin-welcome{border:1px solid var(--border-2);background:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--primary) 23%,transparent),transparent 42%),linear-gradient(135deg,var(--surface-2),var(--surface));box-shadow:0 16px 38px rgba(0,0,0,.13)}
+#screenAdmin .admin-command-nav,#screenTester .tester-nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(18px);background:color-mix(in srgb,var(--bg-2) 88%,transparent);border:1px solid var(--border);border-radius:16px;padding:6px}
+#screenAdmin .admin-command-nav button.active,#screenTester .tester-tab.active{background:var(--primary-grad);color:#fff;box-shadow:0 7px 18px color-mix(in srgb,var(--primary) 25%,transparent)}
+#screenAdmin .admin-stat,#screenTester .tester-stat{border:1px solid var(--border);background:linear-gradient(145deg,var(--surface-2),var(--surface));border-radius:18px}
+#screenAdmin .admin-user,#screenAdmin .admin-message-item,#screenTester .tester-draft,#screenTester .tester-card{border:1px solid var(--border);border-radius:17px;background:linear-gradient(145deg,var(--surface-2),var(--surface))}
+#screenTester .tester-check{padding:11px 12px;border:1px solid var(--border);border-radius:12px;margin:6px 0;background:var(--surface)}
+@media(max-width:520px){#screenAdmin .admin-command-nav,#screenTester .tester-nav{overflow-x:auto;display:flex;gap:6px}#screenAdmin .admin-command-nav button,#screenTester .tester-tab{white-space:nowrap;flex:0 0 auto}}
 </style>
 </head>
 <body data-theme="dark">
@@ -2683,7 +2692,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
         <div class="admin-shield" aria-hidden="true">✦</div>
       </section>
       <nav class="admin-command-nav" aria-label="Разделы панели">
-        <button class="active" onclick="Admin.jumpTo('adminOverviewSection',this)">◈ Обзор</button>
+        <button class="active" onclick="Admin.jumpTo('adminOverviewSection',this)">◈ Обзор</button><button onclick="Admin.jumpTo('adminDiagnosticsSection',this)">⌁ Диагностика</button>
         <button onclick="Admin.jumpTo('adminDirectorySection',this)">♙ Пользователи</button>
         <button onclick="Admin.jumpTo('adminModerationSection',this)">⌁ Сообщения</button>
         <button onclick="Admin.jumpTo('adminReportsSection',this)">🧪 Тестеры</button>
@@ -2693,6 +2702,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
         <div class="admin-section-head"><div><span class="admin-kicker">OVERVIEW</span><h3>Статистика платформы</h3></div><span class="admin-section-icon">◈</span></div>
         <div class="admin-stats" id="adminStats"><div class="admin-loading">Загрузка статистики…</div></div>
       </section>
+      <section class="admin-section" id="adminDiagnosticsSection"><div class="admin-section-head"><div><span class="admin-kicker">SYSTEM HEALTH</span><h3>Диагностика Relay</h3></div><button class="btn small secondary" style="width:auto;" onclick="Admin.runDiagnostics()">Проверить снова ↻</button></div><div id="adminDiagnostics" class="settings-card tester-card"><div class="admin-loading">Диагностика запускается при открытии панели…</div></div></section>
       <section class="admin-section" id="adminDirectorySection">
         <div class="admin-section-head"><div><span class="admin-kicker">DIRECTORY</span><h3>Пользователи</h3></div><span class="admin-count-label">Управление аккаунтами</span></div>
         <input class="search-input admin-search" id="adminSearch" placeholder="⌕  Поиск по username или email…" oninput="Admin.filter(this.value)">
@@ -2755,9 +2765,9 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
       </div>
       <section class="tester-pane" id="testerPaneHome">
         <div class="tester-stats"><div class="tester-stat"><b id="testerDoneCount">0</b><span>Проверок выполнено</span></div><div class="tester-stat"><b id="testerIssueCount">0</b><span>Черновиков ошибок</span></div><div class="tester-stat"><b>🧪</b><span>Статус тестера</span></div></div>
-        <div class="settings-card tester-card"><h3>Текущая миссия</h3><p>Проверь основные сценарии Relay и отметь результат во вкладке «Тестирование».</p><button class="premium-cta" onclick="TesterConsole.tab('tests')">Начать проверку →</button></div>
+        <div class="settings-card tester-card"><h3>Текущая миссия</h3><p>Проверь основные сценарии Relay и отметь результат во вкладке «Тестирование».</p><button class="premium-cta" onclick="TesterConsole.tab('tests')">Начать проверку →</button><button class="btn secondary" style="margin-top:9px;" onclick="TesterConsole.runQuickChecks()">⚡ Быстрая диагностика</button><div id="testerQuickChecks" class="tester-note" style="margin-top:10px;"></div></div>
       </section>
-      <section class="tester-pane hidden" id="testerPaneTests"><div class="settings-card tester-card"><h3>Чек-лист проверки</h3><p class="tester-note">Отметки сохраняются на этом устройстве.</p><div id="testerChecklist"></div></div></section>
+      <section class="tester-pane hidden" id="testerPaneTests"><div class="settings-card tester-card"><h3>Чек-лист проверки</h3><p class="tester-note">Отметки сохраняются на этом устройстве. Добавлены проверки каналов и тем оформления.</p><div id="testerChecklist"></div></div></section>
       <section class="tester-pane hidden" id="testerPaneErrors"><div class="settings-card tester-card"><h3>Сообщить об ошибке</h3><label class="tester-label">Краткое название</label><input id="testerBugTitle" class="search-input" maxlength="120" placeholder="Например: не отправляется сообщение"><label class="tester-label">Где возникла ошибка?</label><select id="testerBugArea" class="search-input"><option>Чаты и сообщения</option><option>Файлы</option><option>Звонки и видеосвязь</option><option>Уведомления</option><option>Профиль</option><option>Вход и регистрация</option><option>Другое</option></select><label class="tester-label">Шаги воспроизведения</label><textarea id="testerBugSteps" class="search-input tester-textarea" maxlength="2500" placeholder="1. Открыл чат…&#10;2. Нажал…"></textarea><label class="tester-label">Что произошло?</label><textarea id="testerBugActual" class="search-input tester-textarea" maxlength="1500" placeholder="Опиши фактический результат"></textarea><button class="premium-cta" onclick="TesterConsole.saveBugDraft()">Отправить отчёт разработчику ↗</button><p class="tester-note">Отчёт будет сохранён в Relay и появится в административной панели.</p><div id="testerBugDrafts"></div></div></section>
       <section class="tester-pane hidden" id="testerPaneIdeas"><div class="settings-card tester-card"><h3>Предложить улучшение</h3><label class="tester-label" for="testerIdeaTitle">Краткое название идеи</label><input id="testerIdeaTitle" class="search-input" maxlength="120" placeholder="Например: Улучшить поиск"><textarea id="testerIdeaText" class="search-input tester-textarea" maxlength="3500" placeholder="Как сделать Relay удобнее?"></textarea><button class="premium-cta" onclick="TesterConsole.saveIdeaDraft()">Отправить предложение ↗</button><p class="tester-note">Предложение попадёт в общую очередь команды Relay.</p><div id="testerIdeaDrafts"></div></div></section>
       <section class="tester-pane hidden" id="testerPaneProfile"><div class="settings-card tester-card"><h3>Профиль тестировщика</h3><div class="tester-profile-line"><span class="tester-lab-badge">🧪 ✓</span><div><b id="testerProfileName">Тестировщик Relay</b><p>Участник команды тестирования</p></div></div><p id="testerProfileStats" class="tester-note">Выполнено проверок: 0</p></div></section>
@@ -5145,6 +5155,7 @@ var Settings = {
 
 var Admin = {
   _adminUsers: [], _adminFilter: 'all', _adminQuery: '',
+  runDiagnostics: async function(){var el=document.getElementById("adminDiagnostics");if(!el)return;el.innerHTML='<div class="admin-loading">Проверяем сервисы Relay…</div>';var tests=[{name:"Активная сессия",run:function(){return account.get();}},{name:"База чатов",run:function(){return tablesDB.listRows(DB_ID,COL_CHATS,[Query.limit(1)]);}},{name:"Участники и роли",run:function(){return tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.limit(1)]);}},{name:"Сообщения",run:function(){return tablesDB.listRows(DB_ID,COL_MESSAGES,[Query.limit(1)]);}},{name:"Серверная авторизация администратора",run:function(){return Admin._adminCall("adminOverview");}}];var out=await Promise.all(tests.map(async function(t){try{await t.run();return {name:t.name,ok:true};}catch(e){return {name:t.name,ok:false,error:e.message||String(e)};}}));var old=document.body.getAttribute("data-theme")||"dark",themes=true;try{THEMES.forEach(function(t){document.body.setAttribute("data-theme",t.id);if(!getComputedStyle(document.body).getPropertyValue("--primary").trim())themes=false;});}catch(e){themes=false;}document.body.setAttribute("data-theme",old);out.push({name:"17 тем оформления",ok:themes});el.innerHTML=out.map(function(x){return '<div class="tester-check"><span>'+(x.ok?'🟢':'🔴')+'</span><span style="flex:1;">'+escapeHTML(x.name)+'</span><b>'+(x.ok?'OK':'Ошибка')+'</b>'+(x.error?'<small>'+escapeHTML(x.error)+'</small>':'')+'</div>';}).join('')+'<p class="tester-note">Проверено: '+new Date().toLocaleString()+'</p>';},
   jumpTo: function(id, button) {
     var target=document.getElementById(id);
     if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
@@ -5172,7 +5183,7 @@ var Admin = {
     }
     return result;
   },
-  isAdmin: function() { return !!AppState.user; },
+  isAdmin:function(){return !!(AppState.user&&AppState.user.$id==="6b255cfc0032a01fc62b");},
   filter: function(val) { Admin._adminQuery = (val || '').toLowerCase(); Admin.renderUsers(); },
   setFilter: function(f) { Admin._adminFilter = f; document.querySelectorAll('.admin-filter').forEach(function(b){ b.classList.toggle('active', (f === 'all' && b.textContent.trim() === 'Все') || (f === 'premium' && b.textContent.indexOf('Premium') !== -1) || (f === 'tester' && b.textContent.indexOf('Тестеры') !== -1) || (f === 'blocked' && b.textContent.indexOf('Заблокированные') !== -1)); }); Admin.renderUsers(); },
   renderUsers: function() {
@@ -5218,8 +5229,9 @@ var Admin = {
         '</div></div>';
     }).join('');
   },
-  load: async function() {
-    UI.show('screenAdmin');
+  load:async function(){
+    if(!Admin.isAdmin()){toast("Доступ только владельцу Relay","err");return;}
+    UI.show("screenAdmin");
     var statsEl = document.getElementById('adminStats'), usersEl = document.getElementById('adminUsers'), msgEl = document.getElementById('adminMessages');
     statsEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Проверяем права и загружаем данные…</div>';
     usersEl.innerHTML = '<div style="padding:16px;color:var(--text-muted);">Загрузка…</div>';
@@ -5235,6 +5247,7 @@ var Admin = {
       if (msgEl) await Admin.loadMessages();
       await Admin.loadTesterReports();
       await Admin.loadActionLogs();
+      Admin.runDiagnostics();
     } catch (e) {
       statsEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
       usersEl.innerHTML = '<div style="padding:16px;color:var(--danger);">' + escapeHTML(e.message) + '</div>';
@@ -5657,7 +5670,7 @@ var DevConsole = {
 };
 
 var TesterConsole = {
-  checks: ['Вход и выход из аккаунта','Открытие личного чата','Отправка и получение текста','Ответ на сообщение и реакции','Отправка изображения и файла','Воспроизведение голосового сообщения','Звонок и видеосвязь','Получение уведомлений','Поиск пользователей','Отображение интерфейса на телефоне'],
+  checks:['Вход и выход из аккаунта','Открытие личного чата','Отправка и получение текста','Ответ на сообщение и реакции','Отправка изображения и файла','Воспроизведение голосового сообщения','Звонок и видеосвязь','Получение уведомлений','Поиск пользователей','Отображение интерфейса на телефоне','Открытие каталога каналов и подписка','Создание канала и проверка прав публикации','Проверка всех доступных тем оформления','Проверка панели администратора'],
   reports: [],
   api: async function(action,payload) {
     const functions=new Functions(client);
@@ -5677,6 +5690,7 @@ var TesterConsole = {
     if(name==='home'||name==='profile'||name==='history')this.render();
     if(name==='history'||name==='errors'||name==='ideas')this.loadReports();
   },
+  runQuickChecks:async function(){var el=document.getElementById("testerQuickChecks");if(el)el.textContent="Проверяем…";var tests=[{n:"Сессия",f:function(){return account.get();}},{n:"Каталог каналов",f:function(){return tablesDB.listRows(DB_ID,COL_CHATS,[Query.equal("type","channel"),Query.limit(1)]);}},{n:"Участники",f:function(){return tablesDB.listRows(DB_ID,COL_MEMBERS,[Query.limit(1)]);}}];var out=await Promise.all(tests.map(async function(t){try{await t.f();return "🟢 "+t.n;}catch(e){return "🔴 "+t.n+": "+(e.message||e);}}));var old=document.body.getAttribute("data-theme")||"dark",ok=true;try{THEMES.forEach(function(t){document.body.setAttribute("data-theme",t.id);if(!getComputedStyle(document.body).getPropertyValue("--primary").trim())ok=false;});}catch(e){ok=false;}document.body.setAttribute("data-theme",old);out.push((ok?"🟢 ":"🔴 ")+"Темы оформления");if(el)el.innerHTML=out.map(function(x){return "<div>"+escapeHTML(x)+"</div>";}).join("");},
   readChecks: function(){try{return JSON.parse(localStorage.getItem('relay_tester_checks')||'{}');}catch(_){return {};}},
   render: function(){
     var checks=this.readChecks(),done=Object.keys(checks).filter(function(k){return /^\d+$/.test(k)&&checks[k];}).length;
