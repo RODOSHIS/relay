@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<meta name="application-version" content="11.1.0">
+<meta name="application-version" content="11.0.0">
 <title>Relay — Premium Messenger</title>
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/appwrite@20.0.0"></script>
@@ -1033,7 +1033,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   }
 }
 
-/* Relay 10.0.0 — refined theme picker */
+/* Relay 11.0.0 — refined theme picker */
 .theme-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 11px;
@@ -1128,7 +1128,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
 
 /* =========================================================
-   RELAY 10.0.0 — VIOLET DESKTOP + RESPONSIVE REDESIGN
+   RELAY 11.0.0 — VIOLET DESKTOP + RESPONSIVE REDESIGN
    Presentation layer only: existing IDs, event handlers and
    Appwrite integration are intentionally preserved.
    ========================================================= */
@@ -1361,7 +1361,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 
 /* ==========================================================
-   RELAY 10.0.0 — COSMIC WORKSPACE PASS
+   RELAY 11.0.0 — COSMIC WORKSPACE PASS
    Visual-only layer: preserves existing markup and JS actions.
    ========================================================== */
 :root {
@@ -1506,7 +1506,7 @@ body {
 
 
 /* ==========================================================
-   RELAY 10.0.0 — COSMIC WORKSPACE
+   RELAY 11.0.0 — COSMIC WORKSPACE
    Stage 1: responsive desktop workspace + interaction polish.
    Existing Appwrite flows and mobile screen navigation remain intact.
    ========================================================== */
@@ -2537,7 +2537,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
       <div class="settings-card">
         <div class="setting-row" onclick="Profile.changeUsername()"><div class="setting-icon">✏️</div><div class="setting-info"><span class="setting-title">Сменить @username</span><span class="setting-desc">Новый никнейм</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" onclick="UI.show('screenChats')"><div class="setting-icon">💬</div><div class="setting-info"><span class="setting-title">Чаты</span><span class="setting-desc">Все диалоги</span></div><span class="setting-arrow">›</span></div>
-        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 10.0.0</span></div><span class="setting-arrow">›</span></div>
+        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 11.0.0</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()"><div class="setting-icon">🛡️</div><div class="setting-info"><span class="setting-title">Админ-панель</span><span class="setting-desc">Управление пользователями и сообщениями</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="devConsoleRow" style="display:none;" onclick="DevConsole.getRole()==='tester'?TesterConsole.open():DevConsole.open()"><div class="setting-icon">🛠️</div><div class="setting-info"><span class="setting-title" id="devConsoleTitle">Консоль</span><span class="setting-desc" id="devConsoleDesc"></span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row setting-row-danger" onclick="Auth.logout()"><div class="setting-icon">🚪</div><div class="setting-info"><span class="setting-title" style="color:var(--danger);">Выйти</span><span class="setting-desc">Завершить сессию</span></div></div>
@@ -2560,7 +2560,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
       <div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами и приведи пример.')">✦ Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать красивый и грамотный текст.')">✎ Написать текст</button><button type="button" onclick="RelayAI.quickPrompt('Предложи идеи для общения, организации задач и повседневных дел внутри Relay.')">◇ Найти идеи</button><button type="button" onclick="RelayAI.quickPrompt('Составь пошаговый план для решения моей задачи.')">☷ Составить план</button></div>
       <div id="relayAIHistory" class="relay-ai-history" aria-live="polite"></div>
       <div class="relay-ai-compose-wrap"><div class="relay-ai-compose"><textarea id="relayAIInput" maxlength="4000" placeholder="Спроси что-нибудь у Relay AI…" oninput="RelayAI.updateAssistantCount()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();RelayAI.send();}"></textarea><button class="relay-ai-send" id="relayAISend" onclick="RelayAI.send()" aria-label="Отправить">➤</button></div><div class="relay-ai-compose-meta"><span>Enter — отправить · Shift + Enter — новая строка</span><span id="relayAIInputCount">0 / 4 000</span></div></div>
-      <div class="relay-ai-note">Relay AI может ошибаться — проверяй важные факты. Не отправляй пароли и секретные данные.</div>
+      <div class="relay-ai-note">Relay AI 11.0.0 · Помощник только для функций Relay и повседневных задач. История не сохраняется после закрытия страницы. Не отправляй пароли и секретные данные.</div>
     </section>
     <section id="relayAITranslatePanel" class="relay-ai-panel relay-translate-panel" style="display:none;">
   <div class="relay-translate-hero">
@@ -2702,7 +2702,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
       <h2 style="font-size:23px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:22px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">10.0.0</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">11.0.0</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261220</span></div>
       </div>
@@ -2776,7 +2776,7 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(107,91,255,.17),transpare
   </div>
 </div>
 <script>
-const RELAY_VERSION = '11.1.0';
+const RELAY_VERSION = '11.0.0';
 const { Client, Account, TablesDB, Storage, ID, Query, Functions, Permission, Role } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -5311,7 +5311,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v10.0.0', 'info');
+      this.log('Relay Dev Console v11.0.0', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
@@ -5693,21 +5693,18 @@ var RelayAI = {
   _history: [], _lastTranslation: '', _busy: false, _tab: 'chat',
   open: function(){ UI.show('screenRelayAI'); this.loadHistory(); RelayAI.setTab('chat'); this.updateAssistantCount(); },
   loadHistory:function(){
-    if(!AppState.user)return;
-    var userId=String(AppState.user.$id||'');
-    if(this._loadedFor===userId)return;
-    this._loadedFor=userId;this._history=[];
-    try{
-      var saved=localStorage.getItem('relay_ai_history_v2_'+userId);
-      var parsed=saved?JSON.parse(saved):[];
-      if(Array.isArray(parsed))this._history=parsed.filter(function(item){return item&&['user','assistant'].includes(item.role)&&typeof item.content==='string';}).slice(-16).map(function(item){return {role:item.role,content:item.content.slice(0,4000)};});
-    }catch(e){this._history=[];}
-    var box=document.getElementById('relayAIHistory');if(box){box.textContent='';this._history.forEach(function(item){RelayAI.addBubble(item.role,item.content);});}
-    var status=document.getElementById('relayAIWorkspaceStatus');if(status)status.textContent=this._history.length?'Контекст диалога восстановлен':'Готов к работе';
+    this._history=[];
+    if(AppState.user){
+      var userId=String(AppState.user.$id||'');
+      this._loadedFor=userId;
+      try{localStorage.removeItem('relay_ai_history_v2_'+userId);}catch(e){console.warn('[Relay AI] could not clear legacy saved history:',e);}
+    }
+    var box=document.getElementById('relayAIHistory');if(box)box.textContent='';
+    var status=document.getElementById('relayAIWorkspaceStatus');if(status)status.textContent='Новый сеанс · история не сохраняется';
   },
   saveHistory:function(){
-    if(!AppState.user)return;
-    try{localStorage.setItem('relay_ai_history_v2_'+String(AppState.user.$id||''),JSON.stringify(this._history.slice(-16)));}catch(e){console.warn('[Relay AI] local history could not be saved:',e);}
+    // Intentionally disabled: keep context only in this page session.
+    return;
   },
   setTab: function(tab){
     RelayAI._tab=tab;
