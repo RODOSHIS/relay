@@ -4202,6 +4202,26 @@ var Auth = {
     text.textContent = label;
     text.style.color = color;
   },
+  finishLogin: async function(email) {
+    AppState.user = await account.get(); AppState.email = email;
+    const res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id)]);
+    if (res.total === 0) { UI.show('screenUsername'); return; }
+    var profile = res.rows[0];
+    AppState.profileRowId = profile.$id;
+    AppState.username = profile.username;
+    AppState.isPremium = profile.isPremium || false;
+    AppState.premiumExpire = profile.premiumExpire || 0;
+    AppState.isTester = profile.isTester || false;
+    AppState.isBlocked = profile.blocked || false;
+    AppState.avatarUrl = profile.avatarUrl || '';
+    AppState.bio = profile.bio || '';
+    AppState.status = profile.status || '';
+    try { AppState.pinnedChats = JSON.parse(profile.pinnedChats || '[]'); } catch (e) { AppState.pinnedChats = []; }
+    try { AppState.archivedChats = JSON.parse(profile.archivedChats || '[]'); } catch (e) { AppState.archivedChats = []; }
+    if (AppState.isBlocked) { toast('Аккаунт заблокирован', 'err'); try { await account.deleteSession('current'); } catch(e){} return; }
+    await Chats.load(); Presence.start(); Calls.init(); Theme.load(); Accent.load(); Premium.applyChatBg();
+    UI.show('screenChats');
+  },
   register: async function() {
     var email = document.getElementById('authEmail').value.trim();
     var password = document.getElementById('authPassword').value;
@@ -4210,11 +4230,20 @@ var Auth = {
     if (!email || email.indexOf('@') === -1) { err.textContent = 'Введите почту'; err.classList.add('show'); return; }
     if (password.length < 8) { err.textContent = 'Пароль минимум 8 символов'; err.classList.add('show'); return; }
     try {
-      await account.create(ID.unique(), email, password);
+      try {
+        await account.create(ID.unique(), email, password);
+      } catch (createError) {
+        if (!(createError && (Number(createError.code) === 409 || /already exists|user.*exists/i.test(createError.message || '')))) throw createError;
+        // A previous attempt may have created the Auth account before the profile flow finished.
+      }
       await account.createEmailPasswordSession(email, password);
-      AppState.user = await account.get(); AppState.email = email;
-      UI.show('screenUsername');
-    } catch (e) { err.textContent = (e && (e.code === 409 || /already exists|user.*exists/i.test(e.message || ''))) ? 'Аккаунт с этой почтой уже существует. Переключитесь на вкладку «Вход».' : 'Ошибка: ' + (e.message || 'Не удалось создать аккаунт'); err.classList.add('show'); }
+      await Auth.finishLogin(email);
+    } catch (e) {
+      var conflict = e && (Number(e.code) === 409 || /already exists|user.*exists/i.test(e.message || ''));
+      var unauthorized = e && Number(e.code) === 401;
+      err.textContent = conflict ? 'Аккаунт уже существует. Переключитесь на «Вход».' : unauthorized ? 'Аккаунт существует, но пароль не подошёл. Проверьте пароль или восстановите его.' : 'Ошибка: ' + (e.message || 'Не удалось создать аккаунт');
+      err.classList.add('show');
+    }
   },
   login: async function() {
     var email = document.getElementById('authEmail').value.trim();
@@ -4225,27 +4254,12 @@ var Auth = {
     if (!password) { err.textContent = 'Введите пароль'; err.classList.add('show'); return; }
     try {
       await account.createEmailPasswordSession(email, password);
-      AppState.user = await account.get(); AppState.email = email;
-      const res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id)]);
-      if (res.total === 0) UI.show('screenUsername');
-      else {
-        var profile = res.rows[0];
-        AppState.profileRowId = profile.$id;
-        AppState.username = profile.username;
-        AppState.isPremium = profile.isPremium || false;
-        AppState.premiumExpire = profile.premiumExpire || 0;
-        AppState.isTester = profile.isTester || false;
-        AppState.isBlocked = profile.blocked || false;
-        AppState.avatarUrl = profile.avatarUrl || '';
-        AppState.bio = profile.bio || '';
-        AppState.status = profile.status || '';
-        try { AppState.pinnedChats = JSON.parse(profile.pinnedChats || '[]'); } catch (e) { AppState.pinnedChats = []; }
-        try { AppState.archivedChats = JSON.parse(profile.archivedChats || '[]'); } catch (e) { AppState.archivedChats = []; }
-        if (AppState.isBlocked) { toast('Аккаунт заблокирован', 'err'); try { await account.deleteSession('current'); } catch(e){} return; }
-        await Chats.load(); Presence.start(); Calls.init(); Theme.load(); Accent.load(); Premium.applyChatBg();
-        UI.show('screenChats');
-      }
-    } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
+      await Auth.finishLogin(email);
+    } catch (e) {
+      var unauthorized = e && Number(e.code) === 401;
+      err.textContent = unauthorized ? 'Неверная почта или пароль. Если аккаунт только что зарегистрирован, используйте тот же пароль.' : 'Ошибка: ' + (e.message || 'Не удалось войти');
+      err.classList.add('show');
+    }
   },
   completeRecovery: async function() {
     var params = new URLSearchParams(window.location.search);
