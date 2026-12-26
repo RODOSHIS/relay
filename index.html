@@ -4204,7 +4204,21 @@ var Auth = {
   },
   finishLogin: async function(email) {
     AppState.user = await account.get(); AppState.email = email;
-    const res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id)]);
+    var res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id), Query.limit(1)]);
+    if (res.total === 0) {
+      // Recover an orphaned profile left by an interrupted registration.
+      // A successful email/password session proves control of this email address.
+      const byEmail = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('email', email), Query.limit(2)]);
+      if (byEmail.total === 1) {
+        var orphan = byEmail.rows[0];
+        if (!orphan.userId || String(orphan.userId) === String(AppState.user.$id)) {
+          var repair = { userId: AppState.user.$id, lastSeen: Date.now() };
+          if (!Number(orphan.createdAt)) repair.createdAt = Date.now();
+          await tablesDB.updateRow(DB_ID, COL_USERS, orphan.$id, repair);
+          res = { total: 1, rows: [Object.assign({}, orphan, repair)] };
+        }
+      }
+    }
     if (res.total === 0) { UI.show('screenUsername'); return; }
     var profile = res.rows[0];
     AppState.profileRowId = profile.$id;
