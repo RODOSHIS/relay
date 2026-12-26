@@ -4241,7 +4241,7 @@ var Auth = {
     } catch (e) {
       var conflict = e && (Number(e.code) === 409 || /already exists|user.*exists/i.test(e.message || ''));
       var unauthorized = e && Number(e.code) === 401;
-      err.textContent = conflict ? 'Аккаунт уже существует. Переключитесь на «Вход».' : unauthorized ? 'Аккаунт существует, но пароль не подошёл. Проверьте пароль или восстановите его.' : 'Ошибка: ' + (e.message || 'Не удалось создать аккаунт');
+      var limited = e && Number(e.code) === 429; err.textContent = limited ? 'Слишком много попыток регистрации. Appwrite временно ограничил запросы. Не нажимайте повторно — подождите сброса ограничения и попробуйте один раз.' : conflict ? 'Аккаунт уже существует. Переключитесь на «Вход».' : unauthorized ? 'Аккаунт существует, но пароль не подошёл. Проверьте пароль или восстановите его.' : 'Не удалось создать аккаунт: ' + (e.message || 'неизвестная ошибка');
       err.classList.add('show');
     }
   },
@@ -4257,7 +4257,8 @@ var Auth = {
       await Auth.finishLogin(email);
     } catch (e) {
       var unauthorized = e && Number(e.code) === 401;
-      err.textContent = unauthorized ? 'Неверная почта или пароль. Если аккаунт только что зарегистрирован, используйте тот же пароль.' : 'Ошибка: ' + (e.message || 'Не удалось войти');
+      var limited = e && Number(e.code) === 429;
+      err.textContent = limited ? 'Слишком много запросов. Appwrite временно ограничил вход. Подождите и повторите попытку один раз.' : unauthorized ? 'Неверная почта или пароль. Проверьте раскладку клавиатуры и пароль.' : 'Не удалось войти: ' + (e.message || 'неизвестная ошибка');
       err.classList.add('show');
     }
   },
@@ -4321,6 +4322,32 @@ var Auth = {
     UI.show('screenAuth');
   }
 };
+
+
+/* Prevent duplicate auth requests from rapid clicks or double taps. */
+Auth._requestInFlight = false;
+Auth._runAuthOnce = async function(method) {
+  if (Auth._requestInFlight) return;
+  Auth._requestInFlight = true;
+  var buttons = Array.from(document.querySelectorAll('#screenAuth button.btn'));
+  var previous = buttons.map(function(button) { return { disabled: button.disabled, text: button.textContent }; });
+  buttons.forEach(function(button) { button.disabled = true; button.style.opacity = '0.65'; button.style.cursor = 'wait'; });
+  try {
+    return await method();
+  } finally {
+    buttons.forEach(function(button, index) {
+      button.disabled = previous[index].disabled;
+      button.textContent = previous[index].text;
+      button.style.opacity = '';
+      button.style.cursor = '';
+    });
+    Auth._requestInFlight = false;
+  }
+};
+Auth._registerHandler = Auth.register;
+Auth.register = function() { return Auth._runAuthOnce(Auth._registerHandler); };
+Auth._loginHandler = Auth.login;
+Auth.login = function() { return Auth._runAuthOnce(Auth._loginHandler); };
 
 var Premium = {
   buy: async function() {
