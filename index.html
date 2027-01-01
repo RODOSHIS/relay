@@ -3169,6 +3169,34 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
       </div>
     </section>
   </div>
+  <div class="screen hidden" id="screenDevices">
+    <div class="header">
+      <button class="icon-btn" onclick="UI.show('screenSettings')">←</button>
+      <h1>Устройства</h1>
+      <div style="width:44px;"></div>
+    </div>
+    <div class="settings-scroll">
+      <div class="settings-section-title">Текущее устройство</div>
+      <div class="settings-card">
+        <div class="setting-row">
+          <div class="setting-icon">🖥️</div>
+          <div class="setting-info"><span class="setting-title" id="relayDeviceCurrentName">Это устройство</span><span class="setting-desc" id="relayDeviceCurrentStatus">Сейчас выполнен вход в этот аккаунт</span></div>
+          <span style="color:var(--success,#36c98f);font-size:12px;">● Активно</span>
+        </div>
+      </div>
+      <div class="settings-section-title">Подключить устройство</div>
+      <div class="settings-card" style="padding:18px;">
+        <div style="font-size:34px;margin-bottom:8px;">🔐</div>
+        <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:7px;">Безопасный вход по QR</div>
+        <p style="font-size:13px;line-height:1.55;color:var(--text-muted);margin:0 0 14px;">Чтобы войти на компьютере, открой Relay на компьютере и нажми «Войти по QR-коду». Отсканируй код камерой телефона и подтверди подключение здесь. QR действует 2 минуты.</p>
+        <button class="btn secondary" type="button" style="width:100%;" onclick="Devices.showHelp()">Как подключить устройство</button>
+      </div>
+      <div class="settings-section-title">Безопасность</div>
+      <div class="settings-card" style="padding:16px;">
+        <p style="font-size:13px;line-height:1.5;color:var(--text-muted);margin:0;">Подтверждай вход только на устройствах, которые принадлежат тебе. Не сканируй чужие QR-коды и не подтверждай неизвестные запросы.</p>
+      </div>
+    </div>
+  </div>
   <div class="screen hidden" id="screenProfile">
     <div class="header">
       <button class="icon-btn" onclick="UI.show('screenChats')">←</button>
@@ -3225,6 +3253,10 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
       <div class="settings-section-title">Аккаунт</div>
       <div class="settings-card relay-settings-profile-entry">
         <div class="setting-row" onclick="UI.show('screenProfile')"><div class="setting-icon">👤</div><div class="setting-info"><span class="setting-title">Мой профиль</span><span class="setting-desc">Аватар, данные и оформление профиля</span></div><span class="setting-arrow">›</span></div>
+      </div>
+      <div class="settings-section-title">Устройства</div>
+      <div class="settings-card">
+        <div class="setting-row" onclick="UI.show('screenDevices');Devices.render()"><div class="setting-icon">💻</div><div class="setting-info"><span class="setting-title">Устройства</span><span class="setting-desc">Подключение и вход по QR-коду</span></div><span class="setting-arrow">›</span></div>
       </div>
       <div class="settings-section-title">Внешний вид</div>
       <div class="settings-card">
@@ -6110,6 +6142,18 @@ var Chats = {
   scrollToTop: function() {
     var list = document.getElementById('chatList');
     if (list) list.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+};
+
+var Devices = {
+  render:function(){
+    var el=document.getElementById('relayDeviceCurrentName');
+    if(el)el.textContent=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'Это мобильное устройство':'Это компьютер';
+    var st=document.getElementById('relayDeviceCurrentStatus');
+    if(st)st.textContent=(AppState.email||'Аккаунт Relay')+' · текущий сеанс';
+  },
+  showHelp:function(){
+    alert('На компьютере открой экран входа и нажми «Войти по QR-коду». На телефоне открой обычную камеру, наведи её на QR-код и перейди по ссылке Relay. В Relay на телефоне подтверди подключение. Если ссылка не открылась, проверь, что телефон уже вошёл в нужный аккаунт.');
   }
 };
 
