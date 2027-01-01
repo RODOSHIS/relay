@@ -3028,6 +3028,64 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
 #screenSettings .theme-tile.active{outline:2px solid var(--primary);outline-offset:1px}
 #screenSettings .settings-section-title.devices-near-bottom{margin-top:22px}
 @media(max-width:390px){#screenSettings .theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#screenSettings .theme-preview{aspect-ratio:16/9}}
+
+/* Relay Liquid Glass — unified translucent surface system */
+:root {
+ --glass: rgba(255,255,255,.075);
+ --glass-border: rgba(255,255,255,.19);
+ --glass-highlight: rgba(255,255,255,.24);
+}
+body {
+ background:
+  radial-gradient(ellipse at 12% 8%, color-mix(in srgb,var(--primary) 23%,transparent),transparent 42%),
+  radial-gradient(ellipse at 88% 88%, color-mix(in srgb,var(--primary-2) 17%,transparent),transparent 40%),
+  var(--bg) !important;
+}
+.app { background: color-mix(in srgb,var(--bg) 82%,transparent); }
+.screen { background: color-mix(in srgb,var(--bg) 86%,transparent); }
+.header {
+ background: color-mix(in srgb,var(--bg-2) 62%,transparent);
+ border-bottom: 1px solid var(--glass-border);
+ box-shadow: 0 8px 28px rgba(0,0,0,.08);
+ backdrop-filter: blur(28px) saturate(175%);
+ -webkit-backdrop-filter: blur(28px) saturate(175%);
+}
+.settings-card,.premium-content,.input-group,.chat-composer,.message-input-wrap,
+.modal-card,.modal-content,.profile-card,.call-panel,.search-box {
+ background: color-mix(in srgb,var(--glass) 88%,transparent);
+ border: 1px solid var(--glass-border);
+ box-shadow: inset 0 1px 0 var(--glass-highlight),0 12px 32px rgba(0,0,0,.12);
+ backdrop-filter: blur(24px) saturate(165%);
+ -webkit-backdrop-filter: blur(24px) saturate(165%);
+}
+.settings-card { border-radius: 22px; overflow:hidden; }
+.setting-row { min-height:64px; padding:14px 17px; }
+.setting-row + .setting-row { border-top-color: color-mix(in srgb,var(--glass-border) 70%,transparent); }
+.setting-icon,.icon-btn {
+ background: color-mix(in srgb,var(--surface-2) 76%,transparent);
+ border: 1px solid var(--glass-border);
+ box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+}
+.chat-item { border:1px solid transparent; }
+.chat-item:hover { background:var(--glass); border-color:var(--glass-border); backdrop-filter:blur(16px); }
+.avatar { box-shadow:0 8px 24px color-mix(in srgb,var(--primary) 25%,transparent),inset 0 1px 0 rgba(255,255,255,.3); }
+.btn,.send-btn,.premium-cta {
+ box-shadow:0 8px 24px color-mix(in srgb,var(--primary) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.btn.secondary { background:var(--glass); border:1px solid var(--glass-border); backdrop-filter:blur(18px); }
+.theme-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; padding:0 14px 16px; }
+.theme-tile {
+ min-height:66px; padding:7px; gap:5px; border:1px solid var(--glass-border);
+ border-radius:15px; background:var(--glass);
+ backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.theme-preview { aspect-ratio:16/7; border-radius:9px; }
+.theme-tile.active { border:1.5px solid var(--primary); background:color-mix(in srgb,var(--primary) 13%,var(--glass)); box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 14%,transparent),inset 0 1px 0 rgba(255,255,255,.2); }
+@media(max-width:400px){.theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.theme-tile{min-height:60px}.theme-preview{aspect-ratio:16/7}}
+[data-theme="light"],[data-theme="mint"],[data-theme="peach"],[data-theme="lavender"] {
+ --glass:rgba(255,255,255,.58); --glass-border:rgba(255,255,255,.72); --glass-highlight:rgba(255,255,255,.85);
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -3279,20 +3337,9 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
           <button class="theme-tile" data-theme-tile="dark" onclick="Theme.set('dark')"><div class="theme-preview theme-preview-dark"></div><span>Тёмная</span></button>
           <button class="theme-tile" data-theme-tile="light" onclick="Theme.set('light')"><div class="theme-preview theme-preview-light"></div><span>Светлая</span></button>
           <button class="theme-tile" data-theme-tile="amoled" onclick="Theme.set('amoled')"><div class="theme-preview theme-preview-amoled"></div><span>AMOLED</span></button>
-          <button class="theme-tile" data-theme-tile="neon" onclick="Theme.set('neon')"><div class="theme-preview theme-preview-neon"></div><span>Neon</span></button>
-          <button class="theme-tile" data-theme-tile="sunset" onclick="Theme.set('sunset')"><div class="theme-preview theme-preview-sunset"></div><span>Sunset</span></button>
-          <button class="theme-tile" data-theme-tile="ocean" onclick="Theme.set('ocean')"><div class="theme-preview theme-preview-ocean"></div><span>Ocean</span></button>
-          <button class="theme-tile" data-theme-tile="forest" onclick="Theme.set('forest')"><div class="theme-preview theme-preview-forest"></div><span>Forest</span></button>
-          <button class="theme-tile" data-theme-tile="cyber" onclick="Theme.set('cyber')"><div class="theme-preview theme-preview-cyber"></div><span>Cyber</span></button>
-          <button class="theme-tile" data-theme-tile="mint" onclick="Theme.set('mint')"><div class="theme-preview theme-preview-mint"></div><span>Mint</span></button>
-          <button class="theme-tile" data-theme-tile="peach" onclick="Theme.set('peach')"><div class="theme-preview theme-preview-peach"></div><span>Peach</span></button>
           <button class="theme-tile" data-theme-tile="lavender" onclick="Theme.set('lavender')"><div class="theme-preview theme-preview-lavender"></div><span>Lavender</span></button>
-          <button class="theme-tile" data-theme-tile="midnight" onclick="Theme.set('midnight')"><div class="theme-preview theme-preview-midnight"></div><span>Midnight</span></button>
-          <button class="theme-tile" data-theme-tile="ruby" onclick="Theme.set('ruby')"><div class="theme-preview theme-preview-ruby"></div><span>Ruby</span></button>
-          <button class="theme-tile" data-theme-tile="gold" onclick="Theme.set('gold')"><div class="theme-preview theme-preview-gold"></div><span>Gold</span></button>
-          <button class="theme-tile" data-theme-tile="slate" onclick="Theme.set('slate')"><div class="theme-preview theme-preview-slate"></div><span>Slate</span></button>
-          <button class="theme-tile" data-theme-tile="rose" onclick="Theme.set('rose')"><div class="theme-preview theme-preview-rose"></div><span>Rose</span></button>
-          <button class="theme-tile" data-theme-tile="matrix" onclick="Theme.set('matrix')"><div class="theme-preview theme-preview-matrix"></div><span>Matrix</span></button>
+          <button class="theme-tile" data-theme-tile="ocean" onclick="Theme.set('ocean')"><div class="theme-preview theme-preview-ocean"></div><span>Ocean</span></button>
+          <button class="theme-tile" data-theme-tile="mint" onclick="Theme.set('mint')"><div class="theme-preview theme-preview-mint"></div><span>Mint</span></button>
         </div>
       </div>
       <div class="settings-section-title">Premium-функции</div>
