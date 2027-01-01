@@ -3459,6 +3459,53 @@ body{
 .relay-gifts-empty{padding:18px 10px;text-align:center;color:var(--text-muted);font-size:13px;border:1px dashed var(--border);border-radius:14px;}
 @media(max-width:420px){.relay-gifts-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .relay-stars-card{display:flex;align-items:center;gap:14px;padding:17px;border-radius:20px;margin:0 0 18px;background:linear-gradient(120deg,rgba(124,58,237,.22),rgba(59,130,246,.10));border:1px solid rgba(167,139,250,.28)}.relay-stars-orb{width:48px;height:48px;flex:0 0 48px;border-radius:16px;display:grid;place-items:center;font-size:25px;background:linear-gradient(145deg,#8b5cf6,#4338ca)}.relay-stars-main{min-width:0;flex:1}.relay-stars-label{font-size:12px;color:var(--text-muted)}.relay-stars-balance{font-size:23px;font-weight:900;margin-top:2px}.relay-stars-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.relay-stars-actions .btn{min-height:36px;padding:8px 12px;font-size:12px}.relay-gifts-shop-intro{padding:18px;border-radius:20px;background:linear-gradient(145deg,rgba(30,27,75,.9),rgba(15,23,42,.94));border:1px solid rgba(167,139,250,.2);margin-bottom:16px}.relay-gifts-shop-intro h2{margin:0 0 6px;font-size:21px}.relay-gifts-shop-intro p{margin:0;color:#c4b5fd;font-size:13px;line-height:1.5}.relay-gifts-shop-empty{padding:36px 18px;text-align:center;border:1px dashed var(--border);border-radius:20px;color:var(--text-muted)}.relay-gifts-shop-empty .symbol{font-size:44px;margin-bottom:12px}</style>
+
+<style id="relay-v15-visual-refinement">
+/* Relay 15 — visual refinement: calmer hierarchy, precise surfaces, consistent controls */
+:root{--relay-ease:cubic-bezier(.2,.72,.24,1);--relay-hairline:color-mix(in srgb,var(--text) 10%,transparent)}
+body{letter-spacing:-.012em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.app{isolation:isolate}
+.screen{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--primary) 30%,transparent) transparent}
+.header{position:relative;z-index:4;border-bottom:1px solid var(--relay-hairline)!important}
+.header h1{letter-spacing:-.045em!important}
+.header .icon-btn{display:grid;place-items:center;transition:transform .2s var(--relay-ease),background .2s,border-color .2s,box-shadow .2s}
+.header .icon-btn:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--primary) 12%,var(--surface-2))!important;border-color:color-mix(in srgb,var(--primary) 35%,var(--border))!important}
+.btn,.send-btn,.premium-cta{font-weight:750;letter-spacing:-.025em;transition:transform .2s var(--relay-ease),filter .2s,box-shadow .2s}
+.btn:hover,.send-btn:hover,.premium-cta:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active,.send-btn:active,.premium-cta:active{transform:scale(.975)}
+.btn:disabled{opacity:.58;filter:saturate(.65);cursor:wait}
+#screenChats .search-input,.input-group,input:not([type=checkbox]):not([type=radio]),textarea,select{border-radius:15px;transition:border-color .2s,box-shadow .2s,background .2s}
+#screenChats .search-input:focus,.input-group:focus-within,input:not([type=checkbox]):not([type=radio]):focus,textarea:focus,select:focus{border-color:color-mix(in srgb,var(--primary) 62%,var(--border))!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 13%,transparent),inset 0 1px 0 rgba(255,255,255,.08)!important;outline:0}
+#screenChats .search-wrap{margin-bottom:5px}
+#screenChats .chat-item{position:relative;isolation:isolate;border:1px solid transparent;background:color-mix(in srgb,var(--surface) 72%,transparent);transition:transform .22s var(--relay-ease),background .22s,border-color .22s,box-shadow .22s}
+#screenChats .chat-item:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--primary) 22%,transparent);box-shadow:0 9px 24px rgba(0,0,0,.07)}
+#screenChats .chat-item:active{transform:scale(.992)}
+#screenChats .chat-item .avatar{box-shadow:0 7px 18px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.24)}
+#screenChats .chat-name{letter-spacing:-.025em}
+#screenChats .chat-preview{line-height:1.45}
+#screenChat .header{box-shadow:0 8px 26px rgba(0,0,0,.06)}
+#screenChat .messages-area{scroll-behavior:smooth}
+#screenChat .msg{box-shadow:0 5px 18px rgba(0,0,0,.055);border:1px solid color-mix(in srgb,var(--text) 5%,transparent)}
+#screenChat .msg-row.me .msg{border-color:rgba(255,255,255,.13);box-shadow:0 8px 24px color-mix(in srgb,var(--primary) 14%,transparent)}
+#screenChat .input-area{border-top:1px solid var(--relay-hairline);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
+#screenSettings .settings-scroll,#screenProfile .settings-scroll{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--primary) 28%,transparent) transparent}
+#screenSettings .settings-card,#screenProfile .settings-card{border:1px solid color-mix(in srgb,var(--text) 9%,transparent)!important;box-shadow:0 14px 40px rgba(0,0,0,.075),inset 0 1px 0 rgba(255,255,255,.10)!important}
+#screenSettings .setting-row,#screenProfile .setting-row{min-height:64px}
+#screenSettings .setting-row:hover,#screenProfile .setting-row:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+#screenSettings .setting-title,#screenProfile .setting-title{letter-spacing:-.02em}
+#screenProfile .profile-hero{box-shadow:0 25px 65px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.22)!important}
+.relay-bottom-nav{box-shadow:0 18px 48px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.24)}
+.relay-nav-item{font-size:10px;letter-spacing:-.01em}
+.relay-nav-item.active{transform:translateY(-1px)}
+#screenAuth .content{border:1px solid color-mix(in srgb,var(--primary) 18%,var(--border))!important;box-shadow:0 28px 80px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.12)!important}
+#screenAuth .input-group{display:flex;align-items:center;min-width:0}
+#screenAuth .input-group input{width:100%;min-width:0;flex:1 1 auto}
+#screenAuth .btn{min-height:52px}
+#screenRelayAI .relay-ai-panel,#screenRelayAI .relay-ai-welcome{border:1px solid var(--relay-hairline)}
+@media(min-width:900px){#screenChats .chat-list{padding-left:16px;padding-right:16px}#screenChat .messages-area{padding-left:clamp(24px,5vw,76px);padding-right:clamp(24px,5vw,76px)}#screenSettings .settings-scroll,#screenProfile .settings-scroll{padding-top:30px}}
+@media(max-width:599px){#screenChats .search-input{min-height:46px}#screenChats .chat-item{margin-bottom:6px}#screenChat .input-area{padding-bottom:max(10px,env(safe-area-inset-bottom))}#screenAuth .content{width:calc(100% - 28px);padding-left:20px;padding-right:20px}.relay-bottom-nav{margin-left:10px;margin-right:10px;border-radius:21px}}
+@media(prefers-reduced-motion:reduce){#screenChats .chat-item,.header .icon-btn,.btn,.send-btn,.premium-cta,.relay-nav-item{transition:none!important;transform:none!important}#screenChat .messages-area{scroll-behavior:auto}}
+</style>
 </head>
 <body data-theme="dark">
 <div class="app">
