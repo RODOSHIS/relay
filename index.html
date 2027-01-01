@@ -4002,6 +4002,23 @@ var UI = {
       document.body.classList.toggle('premium-profile-glow',Premium.check()&&Premium.profileGlowOn());
       var statusEl = document.getElementById('profileStatus');
       if (statusEl) statusEl.style.display = (AppState.user && String(AppState.user.$id) === '6b37fb0c00206196bd0f') ? 'inline-block' : 'none';
+      Notif.updateToggles();
+      Device.updateToggles();
+      Theme.applyLockStates();
+      Accent.load();
+      var bgToggle = document.getElementById('toggleChatBg');
+      if (bgToggle) bgToggle.classList.toggle('on', Premium.check() && Premium.chatBgOn());
+      var effectsToggle=document.getElementById('toggleMessageEffects'); if(effectsToggle) effectsToggle.classList.toggle('on',Premium.check()&&Premium.messageEffectsOn());
+      var glowToggle=document.getElementById('toggleProfileGlow'); if(glowToggle) glowToggle.classList.toggle('on',Premium.check()&&Premium.profileGlowOn());
+      var wallpaperDesc=document.getElementById('chatWallpaperDesc'); if(wallpaperDesc) wallpaperDesc.textContent='Выбрано: '+(localStorage.getItem('relay_chat_wallpaper')||'cosmic');
+      var sd = document.getElementById('soundDesc');
+      if (sd) sd.innerText = { ding: 'Динь', pop: 'Поп', bell: 'Колокол', silent: 'Тихий' }[Notif.soundType] || 'Динь';
+      var bio = document.getElementById('profileBioDesc');
+      if (bio) bio.innerText = AppState.bio || 'Не указано';
+      var st = document.getElementById('profileStatusDesc');
+      if (st) st.innerText = AppState.status || 'Не указано';
+    }
+    if (id === 'screenSettings' && AppState.user) {
       var adminRow = document.getElementById('adminPanelRow');
       if (adminRow) adminRow.style.display = (DevConsole.getRole() === 'owner') ? 'flex' : 'none';
       var devRow = document.getElementById('devConsoleRow');
@@ -4021,15 +4038,14 @@ var UI = {
       Accent.load();
       var bgToggle = document.getElementById('toggleChatBg');
       if (bgToggle) bgToggle.classList.toggle('on', Premium.check() && Premium.chatBgOn());
-      var effectsToggle=document.getElementById('toggleMessageEffects'); if(effectsToggle) effectsToggle.classList.toggle('on',Premium.check()&&Premium.messageEffectsOn());
-      var glowToggle=document.getElementById('toggleProfileGlow'); if(glowToggle) glowToggle.classList.toggle('on',Premium.check()&&Premium.profileGlowOn());
-      var wallpaperDesc=document.getElementById('chatWallpaperDesc'); if(wallpaperDesc) wallpaperDesc.textContent='Выбрано: '+(localStorage.getItem('relay_chat_wallpaper')||'cosmic');
+      var effectsToggle = document.getElementById('toggleMessageEffects');
+      if (effectsToggle) effectsToggle.classList.toggle('on', Premium.check() && Premium.messageEffectsOn());
+      var glowToggle = document.getElementById('toggleProfileGlow');
+      if (glowToggle) glowToggle.classList.toggle('on', Premium.check() && Premium.profileGlowOn());
+      var wallpaperDesc = document.getElementById('chatWallpaperDesc');
+      if (wallpaperDesc) wallpaperDesc.textContent = 'Выбрано: ' + (localStorage.getItem('relay_chat_wallpaper') || 'cosmic');
       var sd = document.getElementById('soundDesc');
-      if (sd) sd.innerText = { ding: 'Динь', pop: 'Поп', bell: 'Колокол', silent: 'Тихий' }[Notif.soundType] || 'Динь';
-      var bio = document.getElementById('profileBioDesc');
-      if (bio) bio.innerText = AppState.bio || 'Не указано';
-      var st = document.getElementById('profileStatusDesc');
-      if (st) st.innerText = AppState.status || 'Не указано';
+      if (sd) sd.innerText = {ding:'Динь',pop:'Поп',bell:'Колокол',silent:'Тихий'}[Notif.soundType] || 'Динь';
     }
   }
 };
