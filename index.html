@@ -3470,6 +3470,7 @@ const storage = new Storage(client);
 
 var AppState = {
   user: null, username: '', email: '',
+  profileReadBlocked: false,
   isPremium: false, premiumExpire: 0,
   isTester: false, isBlocked: false,
   avatarUrl: '',
@@ -4204,9 +4205,19 @@ if (writeBtn) {
       }, ownerPermissions);
       AppState.profileRowId = created.$id; AppState.username = username;
       AppState.isPremium = false; AppState.premiumExpire = 0; AppState.isTester = false;
-      await Chats.load(); Presence.start(); Calls.init(); Theme.load(); Accent.load(); Premium.applyChatBg();
+      AppState.profileReadBlocked = false;
+      // Do not leave the user on the username screen after the profile was
+      // successfully created: a later chat-loading error must not create duplicates.
       UI.show('screenChats');
-    } catch (e) { err.textContent = 'Ошибка: ' + e.message; err.classList.add('show'); }
+      try { await Chats.load(); }
+      catch (chatLoadError) {
+        console.error('[Relay Profile] Chat loading failed after profile creation:', chatLoadError);
+        toast('Профиль создан. Чаты пока не загрузились — нажмите обновить.', 'err');
+      }
+      try { Presence.start(); } catch (presenceError) { console.warn('[Relay Profile] Presence start failed:', presenceError); }
+      try { Calls.init(); } catch (callsError) { console.warn('[Relay Profile] Calls init failed:', callsError); }
+      try { Theme.load(); Accent.load(); Premium.applyChatBg(); } catch (themeError) { console.warn('[Relay Profile] Theme init failed:', themeError); }
+    } catch (e) { err.textContent = 'Ошибка создания профиля: ' + (e.message || 'неизвестная ошибка'); err.classList.add('show'); }
   },
   changeUsername: async function() {
     var newName = prompt('Новый @username (3–20 символов, a-z0-9_):', AppState.username);
@@ -4351,8 +4362,17 @@ var Auth = {
     try { AppState.pinnedChats = JSON.parse(profile.pinnedChats || '[]'); } catch (e) { AppState.pinnedChats = []; }
     try { AppState.archivedChats = JSON.parse(profile.archivedChats || '[]'); } catch (e) { AppState.archivedChats = []; }
     if (AppState.isBlocked) { toast('Аккаунт заблокирован', 'err'); try { await account.deleteSession('current'); } catch(e){} return; }
-    await Chats.load(); Presence.start(); Calls.init(); Theme.load(); Accent.load(); Premium.applyChatBg();
+    // Authentication and profile are complete at this point. Open the app even
+    // if chat discovery or the optional official-channel bootstrap is unavailable.
     UI.show('screenChats');
+    try { await Chats.load(); }
+    catch (chatLoadError) {
+      console.error('[Relay Auth] Chat loading failed after successful sign-in:', chatLoadError);
+      toast('Вы вошли, но список чатов пока не загрузился. Нажмите обновить.', 'err');
+    }
+    try { Presence.start(); } catch (presenceError) { console.warn('[Relay Auth] Presence start failed:', presenceError); }
+    try { Calls.init(); } catch (callsError) { console.warn('[Relay Auth] Calls init failed:', callsError); }
+    try { Theme.load(); Accent.load(); Premium.applyChatBg(); } catch (themeError) { console.warn('[Relay Auth] Theme init failed:', themeError); }
   },
   register: async function() {
     if (Auth._busy) return;
