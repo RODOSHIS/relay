@@ -4185,8 +4185,12 @@ if (writeBtn) {
     if (!username || username.length < 3) { err.textContent = 'Минимум 3 символа'; err.classList.add('show'); return; }
     if (!/^[a-z0-9_]+$/.test(username)) { err.textContent = 'Только латиница, цифры и _'; err.classList.add('show'); return; }
     try {
-      const existing = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', username)]);
-      if (existing.total > 0) { err.textContent = 'Этот username уже занят'; err.classList.add('show'); return; }
+      // When legacy row permissions prevent listing profiles, skip the read-only
+      // uniqueness lookup; create the new profile with private owner permissions.
+      if (!AppState.profileReadBlocked) {
+        const existing = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', username)]);
+        if (existing.total > 0) { err.textContent = 'Этот username уже занят'; err.classList.add('show'); return; }
+      }
       const ownerPermissions = [
         Permission.read(Role.user(AppState.user.$id)),
         Permission.update(Role.user(AppState.user.$id)),
@@ -4300,7 +4304,19 @@ var Auth = {
   },
   finishLogin: async function(email) {
     AppState.user = await account.get(); AppState.email = email;
-    var res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id), Query.limit(1)]);
+    var res;
+    try {
+      res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id), Query.limit(1)]);
+    } catch (profileReadError) {
+      // Authentication succeeded. If legacy row permissions block profile lookup,
+      // let the signed-in user create a fresh owner-scoped profile instead.
+      if (Number(profileReadError && profileReadError.code) === 401 || Number(profileReadError && profileReadError.code) === 403) {
+        AppState.profileReadBlocked = true;
+        UI.show('screenUsername');
+        return;
+      }
+      throw profileReadError;
+    }
     if (res.total === 0) {
       // Recover an orphaned profile left by an interrupted registration.
       // A successful email/password session proves control of this email address.
