@@ -3983,7 +3983,7 @@ var UI = {
       }
       document.body.classList.toggle('premium-profile-glow',Premium.check()&&Premium.profileGlowOn());
       var statusEl = document.getElementById('profileStatus');
-      if (statusEl) statusEl.style.display = (AppState.email === 'maksimharlov2025@gmail.com') ? 'inline-block' : 'none';
+      if (statusEl) statusEl.style.display = (AppState.user && String(AppState.user.$id) === '6b37fb0c00206196bd0f') ? 'inline-block' : 'none';
       var adminRow = document.getElementById('adminPanelRow');
       if (adminRow) adminRow.style.display = (DevConsole.getRole() === 'owner') ? 'flex' : 'none';
       var devRow = document.getElementById('devConsoleRow');
@@ -6036,7 +6036,7 @@ var Admin = {
     }
     return result;
   },
-  isAdmin:function(){return !!AppState.user;},
+  isAdmin:function(){return !!(AppState.user && String(AppState.user.$id)==='6b37fb0c00206196bd0f');},
   filter: function(val) { Admin._adminQuery = (val || '').toLowerCase(); Admin.renderUsers(); },
   setFilter: function(f) { Admin._adminFilter = f; document.querySelectorAll('.admin-filter').forEach(function(b){ b.classList.toggle('active', (f === 'all' && b.textContent.trim() === 'Все') || (f === 'premium' && b.textContent.indexOf('Premium') !== -1) || (f === 'tester' && b.textContent.indexOf('Тестеры') !== -1) || (f === 'blocked' && b.textContent.indexOf('Заблокированные') !== -1)); }); Admin.renderUsers(); },
   renderUsers: function() {
@@ -6262,7 +6262,7 @@ var Admin = {
 var DevConsole = {
   history: [], histIdx: -1, isOpen: false,
   getRole: function() {
-    if(AppState.email==="maksimharlov2025@gmail.com")return "owner";
+    if(AppState.user && String(AppState.user.$id)==="6b37fb0c00206196bd0f")return "owner";
     if (AppState.isTester) return 'tester';
     return null;
   },
@@ -6480,7 +6480,7 @@ var DevConsole = {
       const res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.limit(100)]);
       var n = 0;
       for (var i = 0; i < res.rows.length; i++) {
-        if (res.rows[i].email === 'maksimharlov2025@gmail.com') continue;
+        if (String(res.rows[i].userId || '') === '6b37fb0c00206196bd0f') continue;
         try { await tablesDB.deleteRow(DB_ID, COL_USERS, res.rows[i].$id); n++; } catch (e) {}
       }
       this.log('✅ Удалено ' + n + ' профилей', 'ok');
