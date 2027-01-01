@@ -6143,7 +6143,7 @@ var RelayQR = {
       if(r.status==='approved'&&r.sessionSecret){
         clearInterval(this._timer);this._timer=null;
         var pairingId=this._pairingId;this._pairingId=null;
-        await account.createSession(pairingId,r.sessionSecret);
+        await account.createSession(r.userId,r.sessionSecret);
         var u=await account.get();this.close();await Auth.finishLogin(u.email||'');
         toast('Вход выполнен по QR-коду','success');
       }
