@@ -2974,8 +2974,8 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
       <div class="input-group"><span>🔒</span><input type="password" id="authPassword" placeholder="Пароль (минимум 8 символов)" autocomplete="current-password" oninput="Auth.onPasswordInput()" onkeydown="if(event.key==='Enter'){event.preventDefault();Auth._tab==='login'?Auth.login():Auth.register()}"><button class="eye-btn" type="button" onclick="Auth.togglePassword()" id="eyeBtn">👁️</button></div>
       <div class="password-strength" id="passwordStrength" style="display:none;"><div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div><div class="strength-text" id="strengthText">Слабый</div></div>
       <div class="error" id="authError">Ошибка входа</div>
-      <button class="btn" onclick="Auth.register()">Зарегистрироваться</button>
-      <button class="btn secondary" style="margin-top: 12px;" onclick="Auth.login()">Войти</button>
+      <button class="btn" id="authPrimaryButton" onclick="Auth._tab==='login'?Auth.login():Auth.register()">Войти</button>
+      <button class="btn secondary" id="authModeButton" style="margin-top: 12px;" onclick="Auth.switchTab(Auth._tab==='login'?'register':'login')">Создать аккаунт</button>
       <div class="auth-links"><button class="link-btn" onclick="Auth.forgotPassword()">Забыли пароль?</button></div>
       <div id="recoveryPanel" style="display:none;width:100%;">
         <p class="subtitle">Создайте новый пароль для своего аккаунта</p>
@@ -4239,7 +4239,11 @@ var Auth = {
     var isLogin = tab === 'login';
     document.getElementById('tabLogin').classList.toggle('active', isLogin);
     document.getElementById('tabRegister').classList.toggle('active', !isLogin);
-    document.getElementById('authSubtitle').innerText = isLogin ? 'Войдите или зарегистрируйтесь' : 'Создайте новый аккаунт';
+    document.getElementById('authSubtitle').innerText = isLogin ? 'Войдите в свой аккаунт Relay' : 'Создайте новый аккаунт';
+    var primary = document.getElementById('authPrimaryButton');
+    var mode = document.getElementById('authModeButton');
+    if (primary) primary.textContent = isLogin ? 'Войти' : 'Зарегистрироваться';
+    if (mode) mode.textContent = isLogin ? 'Создать аккаунт' : 'Уже есть аккаунт? Войти';
     document.getElementById('passwordStrength').style.display = 'none';
     Auth.onPasswordInput();
     Auth.clearErrors();
