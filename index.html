@@ -2964,6 +2964,27 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
 #screenAdmin #adminMessages .admin-message-meta>* ,#screenAdmin #adminMessages .admin-message-foot>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
 #screenAdmin #adminMessages .admin-message-text{display:block;position:static;width:100%;height:auto;min-height:0;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.5;}
 
+/* Relay 15.2 — coherent Liquid Glass surfaces and usable profile editing */
+.profile-edit-card{overflow:hidden;border:1px solid rgba(198,180,255,.25)!important;background:linear-gradient(145deg,rgba(132,91,245,.13),rgba(255,255,255,.035) 55%,rgba(72,174,255,.055))!important;}
+#screenProfile .profile-hero{position:relative;overflow:hidden;isolation:isolate;}
+#screenProfile .profile-hero>*{position:relative;z-index:1;}
+#screenProfile .profile-avatar-wrap{cursor:pointer;transition:transform .22s ease,filter .22s ease;}
+#screenProfile .profile-avatar-wrap:hover{transform:translateY(-3px) scale(1.025);filter:drop-shadow(0 18px 34px rgba(139,92,246,.42));}
+#screenProfile .profile-name{font-weight:800;text-shadow:0 5px 24px rgba(0,0,0,.24);}
+#screenProfile .profile-edit-card .setting-row{min-height:66px;padding:13px 16px;}
+#screenProfile .profile-edit-card .setting-icon{width:39px;height:39px;border-radius:14px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.10);}
+#screenProfile .settings-card,#screenSettings .settings-card{overflow:hidden;}
+#screenSettings .settings-scroll{gap:15px;}
+#screenSettings .settings-section-title,#screenProfile .settings-section-title{font-weight:750;letter-spacing:.025em;color:rgba(221,211,255,.88);}
+#screenSettings .setting-row,#screenProfile .setting-row{border-radius:14px;transition:background .2s ease,transform .2s ease;}
+#screenSettings .setting-row:active,#screenProfile .setting-row:active{transform:scale(.99);background:rgba(168,139,250,.12);}
+#screenSettings .theme-grid{gap:12px;}
+#screenSettings .theme-tile{padding:10px 8px;min-height:84px;}
+#screenSettings .theme-preview{border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 16px rgba(0,0,0,.16);}
+.header{backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%);}
+.modal-card,.modal-content,.settings-card,.premium-card,.profile-hero,.admin-section,.tester-card{backdrop-filter:blur(26px) saturate(165%);-webkit-backdrop-filter:blur(26px) saturate(165%);}
+.icon-btn,.btn,.theme-tile,.setting-row,.chat-tab,.toggle{ -webkit-tap-highlight-color:transparent;}
+@media(max-width:599px){#screenProfile .settings-scroll{padding-bottom:calc(34px + env(safe-area-inset-bottom));}#screenProfile .profile-hero{border-radius:26px;padding:28px 17px 25px;}#screenProfile .avatar-xl{width:108px;height:108px;}}
 /* Relay 15.1 — restore profile entry and make the glass treatment visible */
 .relay-settings-profile-entry{border:1px solid rgba(180,155,255,.30)!important;background:linear-gradient(125deg,rgba(132,91,245,.19),rgba(255,255,255,.045) 58%,rgba(72,174,255,.09))!important;box-shadow:0 12px 34px rgba(8,8,24,.18),inset 0 1px 0 rgba(255,255,255,.14)!important;backdrop-filter:blur(26px) saturate(170%)!important;-webkit-backdrop-filter:blur(26px) saturate(170%)!important;}
 #screenSettings .settings-card{background:rgba(30,25,52,.62);border-color:rgba(190,170,255,.20);box-shadow:0 12px 36px rgba(4,3,16,.16),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%);}
@@ -3170,7 +3191,12 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
           <button class="premium-cta" id="premiumBtn">Получить</button>
         </div>
       </div>
-      <div class="settings-section-title">Профиль</div>
+      <div class="settings-section-title">Редактирование профиля</div>
+      <div class="settings-card profile-edit-card">
+        <div class="setting-row" onclick="Profile.pickAvatar()"><div class="setting-icon">📷</div><div class="setting-info"><span class="setting-title">Изменить фото профиля</span><span class="setting-desc">Загрузить или обновить аватар</span></div><span class="setting-arrow">›</span></div>
+        <div class="setting-row" onclick="Profile.changeUsername()"><div class="setting-icon">✏️</div><div class="setting-info"><span class="setting-title">Изменить имя профиля</span><span class="setting-desc">Обновить @username</span></div><span class="setting-arrow">›</span></div>
+      </div>
+      <div class="settings-section-title">Информация</div>
       <div class="settings-card">
         <div class="setting-row" onclick="Profile.editBio()"><div class="setting-icon">📝</div><div class="setting-info"><span class="setting-title">О себе</span><span class="setting-desc" id="profileBioDesc">Не указано</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" onclick="Profile.editStatus()"><div class="setting-icon">💬</div><div class="setting-info"><span class="setting-title">Статус</span><span class="setting-desc" id="profileStatusDesc">Не указано</span></div><span class="setting-arrow">›</span></div>
@@ -4305,7 +4331,7 @@ if (writeBtn) {
       await tablesDB.updateRow(DB_ID, COL_USERS, AppState.profileRowId, { username: newName });
       AppState.username = newName;
       toast('✅ Username изменён на @' + newName, 'ok');
-      UI.show('screenSettings');
+      UI.show(document.getElementById('screenProfile').classList.contains('active') ? 'screenProfile' : 'screenSettings');
     } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   }
 };
