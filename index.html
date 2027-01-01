@@ -3098,6 +3098,21 @@ body {
 @media(max-width:390px){.relay-bottom-nav{margin-left:8px;margin-right:8px;padding:5px;border-radius:20px}.relay-nav-item{min-height:47px;font-size:9px}.relay-nav-icon{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.relay-nav-item{transition:none}}
 </style>
+
+<style id="relay-ai-v15-polish">
+#screenRelayAI .relay-ai-welcome{position:relative;overflow:hidden;border:1px solid rgba(167,139,250,.2);background:linear-gradient(145deg,rgba(99,102,241,.13),rgba(168,85,247,.075) 55%,rgba(255,255,255,.025));box-shadow:inset 0 1px rgba(255,255,255,.09),0 18px 48px rgba(0,0,0,.12)}
+#screenRelayAI .relay-ai-welcome:after{content:"";position:absolute;width:190px;height:190px;right:-95px;top:-105px;border-radius:50%;background:radial-gradient(circle,rgba(167,139,250,.2),transparent 68%);pointer-events:none}
+#screenRelayAI .relay-ai-capabilities{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:15px}
+#screenRelayAI .relay-ai-capabilities span{padding:7px 10px;border:1px solid rgba(167,139,250,.18);border-radius:999px;background:rgba(255,255,255,.045);font-size:10px;letter-spacing:.1px}
+#screenRelayAI .relay-ai-quickprompts button{min-height:48px;padding:10px 12px;text-align:left;display:flex;align-items:center;gap:7px;line-height:1.35;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#screenRelayAI .relay-ai-bubble.assistant{line-height:1.65;overflow-wrap:anywhere}
+#screenRelayAI .relay-ai-response-tools{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}
+#screenRelayAI .relay-ai-response-tools button{border:1px solid var(--border);border-radius:999px;background:rgba(139,92,246,.07);color:var(--text);padding:7px 11px;font-size:11px}
+#screenRelayAI .relay-ai-compose:focus-within{border-color:rgba(167,139,250,.58)!important;box-shadow:0 0 0 3px rgba(139,92,246,.09),0 14px 36px rgba(0,0,0,.2)}
+#screenRelayAI .relay-ai-send:disabled{opacity:.55;filter:saturate(.6)}
+@media(max-width:520px){#screenRelayAI .relay-ai-welcome{padding:18px 12px 14px!important}#screenRelayAI .relay-ai-capabilities span{font-size:9px;padding:6px 8px}#screenRelayAI .relay-ai-quickprompts button{min-height:44px;padding:9px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){#screenRelayAI .relay-ai-quickprompts button{transition:none!important}}
+</style>
 </head>
 <body data-theme="dark">
 <div class="app">
@@ -3407,8 +3422,8 @@ body {
     </div>
     <div class="relay-ai-workspace-meta"><span><i></i> RELAY INTELLIGENCE <b id="relayAIOwnerBadge" hidden>✦ ВЛАДЕЛЕЦ</b></span><span id="relayAIWorkspaceStatus">Готов к работе</span></div>
     <section id="relayAIChatPanel" class="relay-ai-panel">
-      <div class="relay-ai-welcome"><div class="relay-ai-orb">✦</div><div class="relay-ai-welcome-tag">RELAY INTELLIGENCE · VERSION 12</div><h2>Relay AI · умный помощник</h2><p>Помогаю с сообщениями, переводами, текстами и возможностями Relay. Могу объяснять и подсказывать, но не создаю сторонние приложения, сайты, игры или программы.</p><div class="relay-ai-capabilities"><span>✦ Умные ответы</span><span>⌁ Работа с текстом</span><span>◈ Пошаговые решения</span></div></div>
-      <div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами и приведи пример.')">✦ Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать красивый и грамотный текст.')">✎ Написать текст</button><button type="button" onclick="RelayAI.quickPrompt('Предложи идеи, как удобнее общаться и организовать переписки внутри Relay.')">◇ Найти идеи</button><button type="button" onclick="RelayAI.quickPrompt('Помоги составить понятный план для моей повседневной задачи.')">☷ Составить план</button></div>
+      <div class="relay-ai-welcome"><div class="relay-ai-orb">✦</div><div class="relay-ai-welcome-tag">RELAY INTELLIGENCE · VERSION 15</div><h2>Твой умный помощник</h2><p>Обсуждай идеи, разбирайся в сложных темах, улучшай сообщения и получай понятные пошаговые советы.</p><div class="relay-ai-capabilities"><span>✦ Контекст диалога</span><span>⌁ Работа с текстом</span><span>◈ Точные объяснения</span><span>⚡ Быстрые подсказки</span></div></div>
+      <div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами, приведи пример и проверь, понятно ли объяснение.')">✦ Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать естественное, грамотное сообщение. Предложи лучший вариант.')">✎ Улучшить текст</button><button type="button" onclick="RelayAI.quickPrompt('Помоги разобраться с возможностями Relay и подскажи конкретные шаги.')">◇ Помощь с Relay</button><button type="button" onclick="RelayAI.quickPrompt('Разбей мою задачу на короткие понятные шаги и выдели первый шаг.')">☷ План действий</button></div>
       <div id="relayAIHistory" class="relay-ai-history" aria-live="polite"></div>
       <div class="relay-ai-compose-wrap"><div class="relay-ai-compose"><textarea id="relayAIInput" maxlength="4000" placeholder="Спроси что-нибудь у Relay AI…" oninput="RelayAI.updateAssistantCount()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();RelayAI.send();}"></textarea><button class="relay-ai-send" id="relayAISend" onclick="RelayAI.send()" aria-label="Отправить">➤</button></div><div class="relay-ai-compose-meta"><span>Enter — отправить · Shift + Enter — новая строка</span><span id="relayAIInputCount">0 / 4 000</span></div></div>
       <div class="relay-ai-note">Relay AI 13.0.0 · Contextual Intelligence · Помощник только для функций Relay и повседневных задач. История не сохраняется после закрытия страницы. Не отправляй пароли и секретные данные.</div>
