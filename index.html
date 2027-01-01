@@ -3964,6 +3964,8 @@ var UI = {
     if (id === 'screenSettings' && AppState.user) {
       document.getElementById('profileUsername').innerText = '@' + AppState.username;
       document.getElementById('profileEmail').innerText = AppState.email;
+      var profileIdEl = document.getElementById('profileUserId');
+      if (profileIdEl) profileIdEl.textContent = AppState.user.$id || '—';
       Profile.renderAvatar(document.getElementById('profileAvatar'), AppState.username, AppState.avatarUrl);
       var isPrem = Premium.check();
       var badge = document.getElementById('premiumStatusBadge');
@@ -4354,6 +4356,19 @@ var Auth = {
     if (!email || email.indexOf('@') === -1) { err.textContent = 'Введите почту'; err.classList.add('show'); return; }
     if (!password) { err.textContent = 'Введите пароль'; err.classList.add('show'); return; }
     try {
+      // Reuse a valid session for the same account instead of creating duplicate sessions.
+      // If another account is currently signed in, close only that current session before switching.
+      try {
+        var currentAccount = await account.get();
+        if (String(currentAccount.email || '').toLowerCase() === email.toLowerCase()) {
+          await Auth.finishLogin(currentAccount.email || email);
+          RelayTelemetry.capture('relay_auth_success', { flow: 'login_existing_session' });
+          return;
+        }
+        await account.deleteSession('current');
+      } catch (sessionCheckError) {
+        if (!(sessionCheckError && (Number(sessionCheckError.code) === 401 || sessionCheckError.type === 'user_unauthorized'))) throw sessionCheckError;
+      }
       await account.createEmailPasswordSession(email, password);
       await Auth.finishLogin(email);
       RelayTelemetry.capture('relay_auth_success', { flow: 'login' });
