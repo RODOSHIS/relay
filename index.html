@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Relay">
-<meta name="application-version" content="14.0.0">
+<meta name="application-version" content="15.0.0">
 <title>Relay — Premium Messenger</title>
 <link rel="icon" href="data:,">
 <script>
@@ -2558,7 +2558,7 @@ body[data-theme="light"] .app .verified-badge {
 
 .admin-danger-card{border:1px solid rgba(239,68,68,.38);background:linear-gradient(145deg,rgba(127,29,29,.16),rgba(30,10,18,.28));border-radius:20px;padding:20px;display:grid;gap:15px}.admin-danger-copy b{font-size:16px;color:#fecaca}.admin-danger-copy p,.admin-deletion-warning p{font-size:13px;line-height:1.6;color:var(--text-muted);margin-top:7px}.admin-delete-app-btn{width:100%;border:1px solid rgba(248,113,113,.65);border-radius:14px;padding:16px 18px;background:linear-gradient(135deg,#991b1b,#dc2626);color:#fff;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 10px 28px rgba(127,29,29,.28)}.admin-delete-app-btn:hover{filter:brightness(1.12)}.admin-deletion-warning{border-top:1px solid rgba(239,68,68,.28);padding-top:15px}.admin-delete-warning-head{font-weight:900;color:#fca5a5}.admin-delete-links{display:grid;gap:10px;margin:14px 0}.admin-delete-links a{display:block;padding:12px 14px;border:1px solid var(--border);border-radius:12px;color:var(--text);text-decoration:none;background:var(--surface)}.admin-delete-links a:hover{border-color:#ef4444}.admin-delete-note{font-size:12px!important;color:#fca5a5!important}
 
-/* RELAY 14.0 — COSMIC EVOLUTION: application-wide usability and polish */
+/* RELAY 15.0 — COSMIC EVOLUTION: application-wide usability and polish */
 :root{--relay-ease:cubic-bezier(.2,.75,.25,1);--relay-focus:0 0 0 3px color-mix(in srgb,var(--primary) 24%,transparent)}
 html{scroll-behavior:smooth;scrollbar-gutter:stable}
 body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
@@ -2901,13 +2901,67 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
 #recoveryPanel .input-group { margin: 10px 0; }
 #recoveryPanel .btn { display: block !important; width: 100%; margin-top: 12px; }
 
+
+
+/* RELAY 15.0 — Liquid Glass visual system */
+:root {
+  --relay-glass-bg: rgba(25, 22, 43, .58);
+  --relay-glass-bg-strong: rgba(34, 29, 58, .72);
+  --relay-glass-line: rgba(221, 214, 255, .18);
+  --relay-glass-highlight: rgba(255,255,255,.16);
+  --relay-glass-shadow: 0 18px 55px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.11);
+}
+body:not([data-theme="light"]) .screen { background-color: transparent; }
+#screenSettings { background: radial-gradient(ellipse at 18% 0%,rgba(139,92,246,.16),transparent 38%), radial-gradient(ellipse at 90% 80%,rgba(59,130,246,.08),transparent 40%), var(--bg); }
+#screenSettings .header,
+#screenSettings .settings-card,
+#screenSettings .profile-hero,
+#screenSettings .premium-card,
+#screenSettings .setting-row,
+#screenSettings .theme-tile,
+#screenSettings .icon-btn,
+#screenSettings .relay-profile-id {
+  background: var(--relay-glass-bg);
+  border: 1px solid var(--relay-glass-line);
+  box-shadow: var(--relay-glass-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
+}
+#screenSettings .settings-card { border-radius: 22px; padding: 7px; overflow: hidden; }
+#screenSettings .setting-row { border-radius: 16px; margin: 4px 0; min-height: 66px; padding: 12px 14px; transition: transform .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease; }
+#screenSettings .setting-row::after { display:none; }
+#screenSettings .setting-row:hover { transform: translateY(-1px); background: var(--relay-glass-bg-strong); border-color: rgba(196,181,253,.34); box-shadow: 0 14px 34px rgba(0,0,0,.2), inset 0 1px 0 var(--relay-glass-highlight); }
+#screenSettings .setting-row:active, #screenSettings .theme-tile:active { transform: scale(.985); }
+#screenSettings .setting-icon { border-radius: 14px; border: 1px solid rgba(196,181,253,.16); background: linear-gradient(145deg,rgba(167,139,250,.2),rgba(96,165,250,.08)); box-shadow: inset 0 1px 0 rgba(255,255,255,.13); }
+#screenSettings .setting-arrow { opacity: .8; }
+#screenSettings .icon-btn { border-radius: 16px; }
+#screenSettings .profile-hero { position:relative; overflow:hidden; border-radius: 28px; padding: 28px 22px 24px; background: linear-gradient(145deg,rgba(139,92,246,.2),rgba(255,255,255,.045) 58%,rgba(56,189,248,.07)); }
+#screenSettings .profile-hero::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(125deg,rgba(255,255,255,.12),transparent 34%,transparent 72%,rgba(196,181,253,.06)); }
+#screenSettings .profile-avatar-wrap, #screenSettings .profile-name, #screenSettings .profile-mail, #screenSettings .profile-badge, #screenSettings .profile-status, #screenSettings .relay-profile-id { position:relative; z-index:1; }
+#screenSettings .relay-profile-id { display:inline-flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:9px; margin:12px auto 4px; padding:10px 14px; border-radius:999px; color:var(--text); font:500 12px Inter,sans-serif; cursor:pointer; }
+#screenSettings .relay-profile-id strong { font-size:12px; letter-spacing:.04em; }
+#screenSettings .relay-profile-id-label { color:var(--text-muted); font-weight:700; }
+#screenSettings .relay-profile-copy { color:#c4b5fd; font-weight:700; }
+#screenSettings .settings-section-title { margin:28px 5px 12px; color:var(--text-muted); font-size:11px; font-weight:800; letter-spacing:.15em; }
+#screenSettings .theme-tile { border-radius:17px; padding:10px 7px; }
+#screenSettings .premium-card { border-radius:22px; }
+#screenSettings .toggle { border:1px solid rgba(255,255,255,.16); box-shadow:inset 0 1px 2px rgba(0,0,0,.18); }
+[data-theme="light"] #screenSettings .profile-hero,
+[data-theme="light"] #screenSettings .settings-card,
+[data-theme="light"] #screenSettings .setting-row,
+[data-theme="light"] #screenSettings .theme-tile,
+[data-theme="light"] #screenSettings .relay-profile-id { background:rgba(255,255,255,.68); border-color:rgba(72,58,120,.14); }
+[data-theme="light"] #screenSettings .profile-hero { background:linear-gradient(145deg,rgba(139,92,246,.12),rgba(255,255,255,.78)); }
+@media (prefers-reduced-motion: reduce) {
+  #screenSettings .setting-row, #screenSettings .theme-tile { transition:none !important; }
+}
 </style>
 </head>
 <body data-theme="dark">
 <div class="app">
   <div class="screen active" id="screenAuth">
     <div class="content">
-      <div class="auth-kicker"><span class="auth-kicker-dot"></span> RELAY 14.0 · INTELLIGENT MESSENGER</div>
+      <div class="auth-kicker"><span class="auth-kicker-dot"></span> RELAY 15.0 · INTELLIGENT MESSENGER</div>
       <div class="logo" aria-label="Relay">R</div>
       <h1 class="title">Relay</h1>
       <p class="subtitle" id="authSubtitle">Ваше пространство для общения</p>
@@ -2952,9 +3006,9 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
         <button class="icon-btn" onclick="UI.show('screenSettings')">⚙️</button>
       </div>
     </div>
-    <section class="relay-intelligence-launch" aria-label="Relay 14.0.0 Intelligent Messenger">
+    <section class="relay-intelligence-launch" aria-label="Relay 15.0.0 Intelligent Messenger">
       <div class="relay-intelligence-copy">
-        <div class="relay-intelligence-eyebrow"><span class="relay-intelligence-spark">✦</span> RELAY 14.0 <span>INTELLIGENT MESSENGER</span></div>
+        <div class="relay-intelligence-eyebrow"><span class="relay-intelligence-spark">✦</span> RELAY 15.0 <span>INTELLIGENT MESSENGER</span></div>
         <div class="relay-intelligence-title">Твоё пространство для общения</div>
         <div class="relay-intelligence-subtitle">Быстрые диалоги, умные инструменты и всё важное — в одном месте.</div>
       </div>
@@ -3055,6 +3109,9 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
         </div>
         <h2 class="profile-name" id="profileUsername">@username</h2>
         <p class="profile-mail" id="profileEmail">email@mail.com</p>
+        <button type="button" class="relay-profile-id" onclick="copyRelayUserId()" aria-label="Скопировать ID аккаунта">
+          <span class="relay-profile-id-label">ID</span><strong id="profileUserId">—</strong><span class="relay-profile-copy">⧉ Копировать</span>
+        </button>
         <div class="profile-badge" id="premiumStatusBadge">Обычный аккаунт</div>
         <div class="profile-status" id="profileStatus" style="display:none;">⚡ Владелец Relay</div>
       </div>
@@ -3123,7 +3180,7 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
       <div class="settings-card">
         <div class="setting-row" onclick="Profile.changeUsername()"><div class="setting-icon">✏️</div><div class="setting-info"><span class="setting-title">Сменить @username</span><span class="setting-desc">Новый никнейм</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" onclick="UI.show('screenChats')"><div class="setting-icon">💬</div><div class="setting-info"><span class="setting-title">Чаты</span><span class="setting-desc">Все диалоги</span></div><span class="setting-arrow">›</span></div>
-        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 14.0.0</span></div><span class="setting-arrow">›</span></div>
+        <div class="setting-row" onclick="Settings.showAbout()"><div class="setting-icon">ℹ️</div><div class="setting-info"><span class="setting-title">О приложении</span><span class="setting-desc">Relay 15.0.0</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="adminPanelRow" style="display:none;" onclick="Admin.load()"><div class="setting-icon">🛡️</div><div class="setting-info"><span class="setting-title">Админ-панель</span><span class="setting-desc">Управление пользователями и сообщениями</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" id="devConsoleRow" style="display:none;" onclick="DevConsole.getRole()==='tester'?TesterConsole.open():DevConsole.open()"><div class="setting-icon">🛠️</div><div class="setting-info"><span class="setting-title" id="devConsoleTitle">Консоль</span><span class="setting-desc" id="devConsoleDesc"></span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row setting-row-danger" onclick="Auth.logout()"><div class="setting-icon">🚪</div><div class="setting-info"><span class="setting-title" style="color:var(--danger);">Выйти</span><span class="setting-desc">Завершить сессию</span></div></div>
@@ -3272,7 +3329,7 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
           <div id="adminDeletionWarning" class="admin-deletion-warning" hidden></div>
         </div>
       </section>
-      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 14.0.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
+      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 15.0.0 · защищённая административная зона <button onclick="Admin.load()">Обновить данные ↻</button></div>
     </div>
   </div>
   <div class="screen hidden" id="screenTester">
@@ -3297,7 +3354,7 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
       <section class="tester-pane hidden" id="testerPaneIdeas"><div class="settings-card tester-card"><h3>Предложить улучшение</h3><label class="tester-label" for="testerIdeaTitle">Краткое название идеи</label><input id="testerIdeaTitle" class="search-input" maxlength="120" placeholder="Например: Улучшить поиск"><textarea id="testerIdeaText" class="search-input tester-textarea" maxlength="3500" placeholder="Как сделать Relay удобнее?"></textarea><button class="premium-cta" onclick="TesterConsole.saveIdeaDraft()">Отправить предложение ↗</button><p class="tester-note">Предложение попадёт в общую очередь команды Relay.</p><div id="testerIdeaDrafts"></div></div></section>
       <section class="tester-pane hidden" id="testerPaneProfile"><div class="settings-card tester-card"><h3>Профиль тестировщика</h3><div class="tester-profile-line"><span class="tester-lab-badge">🧪 ✓</span><div><b id="testerProfileName">Тестировщик Relay</b><p>Участник команды тестирования</p></div></div><p id="testerProfileStats" class="tester-note">Выполнено проверок: 0</p></div></section>
       <section class="tester-pane hidden" id="testerPaneHistory"><div class="settings-card tester-card"><h3>История тестов</h3><div id="testerHistoryList" class="tester-note">Пока нет выполненных проверок.</div><h3 style="margin-top:18px;">Мои отчёты</h3><div id="testerSubmittedReports" class="tester-note">Загружаем отчёты…</div></div></section>
-      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 14.0.0 · Tester workspace</div>
+      <div class="admin-footer"><span class="admin-live-dot"></span> Relay 15.0.0 · Tester workspace</div>
     </div>
   </div>
   <div class="modal-overlay" id="modalAbout" onclick="if(event.target===this)Settings.hideAbout()">
@@ -3306,7 +3363,7 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
       <h2 style="font-size:23px;font-weight:800;margin-bottom:4px;">Relay</h2>
       <p style="color:var(--text-muted);font-size:13.5px;margin-bottom:22px;">Быстрый и лёгкий мессенджер</p>
       <div class="about-meta">
-        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">14.0.0</span></div>
+        <div class="about-meta-row"><span class="about-meta-label">Версия</span><span class="about-meta-value">15.0.0</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Разработчик</span><span class="about-meta-value">Relay Team</span></div>
         <div class="about-meta-row"><span class="about-meta-label">Сборка</span><span class="about-meta-value">20261220</span></div>
       </div>
@@ -3393,7 +3450,7 @@ body[data-theme="lavender"] #screenAuth .auth-footer {
   </div>
 </div>
 <script>
-const RELAY_VERSION = '14.0.0';
+const RELAY_VERSION = '15.0.0';
 const { Client, Account, TablesDB, Storage, ID, Query, Functions, Permission, Role } = Appwrite;
 const APPWRITE_ENDPOINT = 'https://fra.cloud.appwrite.io/v1';
 const APPWRITE_PROJECT_ID = '6b1ade6a001118b10891';
@@ -4156,6 +4213,21 @@ if (writeBtn) {
     } catch (e) { toast('Ошибка: ' + e.message, 'err'); }
   }
 };
+
+function copyRelayUserId() {
+  var id = AppState.user && AppState.user.$id ? String(AppState.user.$id) : '';
+  if (!id) { toast('ID аккаунта пока недоступен', 'info'); return; }
+  var done = function(){ toast('ID аккаунта скопирован', 'ok'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(id).then(done).catch(function(){ toast('Не удалось скопировать ID', 'err'); });
+  } else {
+    var field = document.createElement('textarea');
+    field.value = id; field.style.position = 'fixed'; field.style.opacity = '0';
+    document.body.appendChild(field); field.select();
+    try { document.execCommand('copy'); done(); } catch (_) { toast('Не удалось скопировать ID', 'err'); }
+    field.remove();
+  }
+}
 
 var Auth = {
   _passwordVisible: false,
@@ -6086,7 +6158,7 @@ var DevConsole = {
     document.getElementById('devConsole').classList.add('show'); this.isOpen = true;
     var log = document.getElementById('devLog');
     if (!log.children.length) {
-      this.log('Relay Dev Console v14.0.0', 'info');
+      this.log('Relay Dev Console v15.0.0', 'info');
       this.log('Роль: ' + (role === 'owner' ? '👑 владелец' : '🧪 тестер'), 'info');
       this.log('Введи help для списка команд.', 'info');
     }
@@ -6575,7 +6647,7 @@ var RelayAI = {
       return;
     }
     if(this.isVersionQuestion(text)){
-      var versionAnswer='Сейчас актуальная версия приложения — Relay 14.0.0.';
+      var versionAnswer='Сейчас актуальная версия приложения — Relay 15.0.0.';
       RelayAI._history.push({role:'user',content:text},{role:'assistant',content:versionAnswer});RelayAI._history=RelayAI._history.slice(-16);RelayAI.saveHistory();RelayAI.addBubble('assistant',versionAnswer);
       var versionStatus=document.getElementById('relayAIWorkspaceStatus');if(versionStatus)versionStatus.textContent='Версия приложения подтверждена';
       return;
