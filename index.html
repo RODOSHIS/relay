@@ -691,10 +691,55 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .auth-footer { margin-top:23px; padding-top:17px; border-top:1px solid rgba(226,196,132,.11);
   color:#777783; text-align:center; font-size:11px; letter-spacing:.02em; }
 .auth-footer span { color:#d5b879; margin-right:5px; }
-#screenAuth .content, #screenUsername .content {
-  width: min(100% - 38px, 390px);
-  margin: auto;
-  padding: 34px 0 max(30px, env(safe-area-inset-bottom));
+/* Keep authentication content inside the viewport on narrow and short phones. */
+#screenAuth {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+#screenAuth .content {
+  width: calc(100% - 32px);
+  max-width: 390px;
+  min-height: calc(100% - 32px);
+  height: auto;
+  flex: 0 0 auto;
+  margin: 16px auto;
+  padding: 24px 20px max(24px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  gap: 0;
+}
+#screenAuth .auth-kicker {
+  flex-wrap: wrap;
+  text-align: center;
+  line-height: 1.5;
+}
+#screenAuth .input-group {
+  width: 100%;
+  min-width: 0;
+}
+#screenAuth .input-group input {
+  min-width: 0;
+  width: 0;
+}
+#screenAuth .btn {
+  flex-shrink: 0;
+}
+@media (max-height: 760px) {
+  #screenAuth .content {
+    min-height: 0;
+    margin-top: 12px;
+    margin-bottom: 12px;
+    padding-top: 18px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  #screenAuth .logo { width: 68px; height: 68px; font-size: 29px; margin-bottom: 14px; }
+  #screenAuth .subtitle { margin-bottom: 16px; }
+  #screenAuth .auth-kicker { margin-bottom: 14px; }
+}
+@media (max-width: 360px) {
+  #screenAuth .content { width: calc(100% - 24px); padding-left: 15px; padding-right: 15px; }
+  #screenAuth .title { font-size: 32px; }
 }
 .logo {
   width: 82px; height: 82px;
