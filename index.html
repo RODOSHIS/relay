@@ -3189,7 +3189,16 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
         <div style="font-size:34px;margin-bottom:8px;">🔐</div>
         <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:7px;">Безопасный вход по QR</div>
         <p style="font-size:13px;line-height:1.55;color:var(--text-muted);margin:0 0 14px;">Чтобы войти на компьютере, открой Relay на компьютере и нажми «Войти по QR-коду». Отсканируй код камерой телефона и подтверди подключение здесь. QR действует 2 минуты.</p>
+        <button class="btn" type="button" style="width:100%;margin-bottom:10px;" onclick="Devices.startScan()">📷 Сканировать QR-код</button>
         <button class="btn secondary" type="button" style="width:100%;" onclick="Devices.showHelp()">Как подключить устройство</button>
+        <div id="relayDeviceScanner" style="display:none;margin-top:16px;">
+          <div style="position:relative;overflow:hidden;border-radius:18px;background:#000;aspect-ratio:4/3;">
+            <video id="relayDeviceCamera" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+            <div style="position:absolute;inset:15%;border:3px solid #a78bfa;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.18);pointer-events:none;"></div>
+          </div>
+          <p id="relayDeviceScanStatus" style="font-size:13px;color:var(--text-muted);text-align:center;margin:10px 0;">Наведите камеру на QR-код на экране компьютера.</p>
+          <button class="btn secondary small" type="button" onclick="Devices.stopScan()">Закрыть камеру</button>
+        </div>
       </div>
       <div class="settings-section-title">Безопасность</div>
       <div class="settings-card" style="padding:16px;">
@@ -6146,14 +6155,57 @@ var Chats = {
 };
 
 var Devices = {
+  _reader:null,_scanBusy:false,
   render:function(){
     var el=document.getElementById('relayDeviceCurrentName');
     if(el)el.textContent=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)?'Это мобильное устройство':'Это компьютер';
     var st=document.getElementById('relayDeviceCurrentStatus');
     if(st)st.textContent=(AppState.email||'Аккаунт Relay')+' · текущий сеанс';
   },
+  startScan:async function(){
+    if(!AppState.user){toast('Сначала войди в Relay на телефоне.','err');return;}
+    var panel=document.getElementById('relayDeviceScanner'),status=document.getElementById('relayDeviceScanStatus');
+    panel.style.display='block';status.textContent='Запускаем камеру…';
+    try{
+      if(!window.ZXing){
+        await new Promise(function(resolve,reject){
+          var script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+          script.onload=resolve;script.onerror=function(){reject(new Error('Не удалось загрузить модуль сканера. Проверь интернет.'));};
+          document.head.appendChild(script);
+        });
+      }
+      var video=document.getElementById('relayDeviceCamera');
+      this._reader=new ZXing.BrowserQRCodeReader();
+      status.textContent='Наведите камеру на QR-код на экране компьютера.';
+      var self=this;
+      this._reader.decodeFromVideoDevice(undefined,video,function(result,error){
+        if(result&&!self._scanBusy){
+          self._scanBusy=true;
+          var raw=result.getText(),url;
+          try{url=new URL(raw);}catch(e){self._scanBusy=false;status.textContent='Это не ссылка Relay. Наведите камеру на QR-код входа.';return;}
+          var pairingId=url.searchParams.get('relayPair');
+          if(url.origin!==location.origin||url.pathname!==location.pathname||!pairingId||!/^[a-f0-9]{20,36}$/i.test(pairingId)){
+            self._scanBusy=false;status.textContent='QR-код не подходит для входа в этот Relay.';return;
+          }
+          status.textContent='Код распознан. Запрашиваем подтверждение…';
+          self.stopScan();
+          RelayQR.approve(pairingId);
+        }
+      });
+    }catch(e){
+      status.textContent=e.message||'Не удалось запустить камеру.';
+      toast(status.textContent,'err');
+    }
+  },
+  stopScan:function(){
+    try{if(this._reader&&this._reader.reset)this._reader.reset();}catch(e){}
+    this._reader=null;this._scanBusy=false;
+    var video=document.getElementById('relayDeviceCamera');
+    if(video&&video.srcObject){video.srcObject.getTracks().forEach(function(track){track.stop();});video.srcObject=null;}
+    var panel=document.getElementById('relayDeviceScanner');if(panel)panel.style.display='none';
+  },
   showHelp:function(){
-    alert('На компьютере открой экран входа и нажми «Войти по QR-коду». На телефоне открой обычную камеру, наведи её на QR-код и перейди по ссылке Relay. В Relay на телефоне подтверди подключение. Если ссылка не открылась, проверь, что телефон уже вошёл в нужный аккаунт.');
+    alert('Открой Relay на телефоне и войди в свой аккаунт. Перейди в Настройки → Устройства → Сканировать QR-код. Разреши доступ к камере и наведи её на QR-код, показанный на компьютере. Подтверди вход. QR действует 2 минуты.');
   }
 };
 
