@@ -7505,6 +7505,33 @@ var RelayDrafts = {
   if(Chats.openGroup){var originalGroup=Chats.openGroup;Chats.openGroup=async function(){var result=await originalGroup.apply(this,arguments);RelayDrafts.restore();return result;};}
   if(Chats.send){var originalSend=Chats.send;Chats.send=async function(){var result=await originalSend.apply(this,arguments);var input=document.getElementById('msgInput');if(input&&!input.value.trim())RelayDrafts.clear();else RelayDrafts.save();return result;};}
 })();
+
+/* Relay productivity shortcuts */
+(function(){
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==='k'){
+      e.preventDefault();
+      if(typeof UI!=='undefined'&&UI.show)UI.show('screenChats');
+      var search=document.getElementById('chatSearch');
+      if(search){search.focus();if(search.select)search.select();}
+      return;
+    }
+    if(e.key==='Escape'){
+      var search=document.getElementById('chatSearch');
+      if(search&&document.activeElement===search&&search.value){
+        search.value='';
+        if(typeof Chats!=='undefined'&&Chats.onSearchInput)Chats.onSearchInput('');
+        e.preventDefault();
+      }
+    }
+  });
+  window.addEventListener('pagehide',function(){
+    if(typeof RelayDrafts!=='undefined'&&RelayDrafts.save)RelayDrafts.save();
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden'&&typeof RelayDrafts!=='undefined'&&RelayDrafts.save)RelayDrafts.save();
+  });
+})();
 </script>
 </body>
 </html>
