@@ -4187,12 +4187,17 @@ if (writeBtn) {
     try {
       const existing = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('username', username)]);
       if (existing.total > 0) { err.textContent = 'Этот username уже занят'; err.classList.add('show'); return; }
+      const ownerPermissions = [
+        Permission.read(Role.user(AppState.user.$id)),
+        Permission.update(Role.user(AppState.user.$id)),
+        Permission.delete(Role.user(AppState.user.$id))
+      ];
       const created = await tablesDB.createRow(DB_ID, COL_USERS, ID.unique(), {
         userId: AppState.user.$id, email: AppState.email, username: username,
         isPremium: false, premiumExpire: 0, isTester: false, blocked: false,
         avatarUrl: '', lastSeen: Date.now(), createdAt: Date.now(),
         bio: '', status: '', pinnedChats: '[]', archivedChats: '[]'
-      });
+      }, ownerPermissions);
       AppState.profileRowId = created.$id; AppState.username = username;
       AppState.isPremium = false; AppState.premiumExpire = 0; AppState.isTester = false;
       await Chats.load(); Presence.start(); Calls.init(); Theme.load(); Accent.load(); Premium.applyChatBg();
@@ -4305,7 +4310,12 @@ var Auth = {
         if (!orphan.userId || String(orphan.userId) === String(AppState.user.$id)) {
           var repair = { userId: AppState.user.$id, lastSeen: Date.now() };
           if (!Number(orphan.createdAt)) repair.createdAt = Date.now();
-          await tablesDB.updateRow(DB_ID, COL_USERS, orphan.$id, repair);
+          const ownerPermissions = [
+            Permission.read(Role.user(AppState.user.$id)),
+            Permission.update(Role.user(AppState.user.$id)),
+            Permission.delete(Role.user(AppState.user.$id))
+          ];
+          await tablesDB.updateRow(DB_ID, COL_USERS, orphan.$id, repair, ownerPermissions);
           res = { total: 1, rows: [Object.assign({}, orphan, repair)] };
         }
       }
