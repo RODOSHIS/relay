@@ -4159,6 +4159,7 @@ var Stickers = {
 var RelayNav = {go:function(tab){document.querySelectorAll('.relay-nav-item').forEach(function(b){b.classList.toggle('active',b.dataset.nav===tab);});if(tab==='chats'){UI.show('screenChats');return;}if(tab==='ai'){RelayAI.open();return;}if(tab==='profile'){UI.show('screenProfile');return;}if(tab==='settings'){UI.show('screenSettings');return;}}};
 var UI = {
   show: function(id) {
+    if (id === 'screenChats') { document.querySelectorAll('.relay-nav-item').forEach(function(b){b.classList.toggle('active',b.dataset.nav==='chats');}); }
     document.querySelectorAll('.screen').forEach(function(s) { s.classList.add('hidden'); s.classList.remove('active'); });
     var t = document.getElementById(id);
     t.classList.remove('hidden');
