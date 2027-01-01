@@ -4334,8 +4334,15 @@ var Auth = {
       try {
         await account.create(ID.unique(), email, password);
       } catch (createError) {
-        if (!(createError && (Number(createError.code) === 409 || /already exists|user.*exists/i.test(createError.message || '')))) throw createError;
-        // A previous attempt may have created the Auth account before the profile flow finished.
+        if (createError && (Number(createError.code) === 409 || /already exists|user.*exists/i.test(createError.message || ''))) {
+          // Never silently turn registration into a login attempt: the user may have entered
+          // a new password here, which cannot authenticate an account that already exists.
+          Auth.switchTab('login');
+          err.textContent = 'Аккаунт с этой почтой уже существует. Переключились на «Вход». Введите пароль от существующего аккаунта или нажмите «Забыли пароль?».';
+          err.classList.add('show');
+          return;
+        }
+        throw createError;
       }
       await account.createEmailPasswordSession(email, password);
       await Auth.finishLogin(email);
@@ -4376,7 +4383,7 @@ var Auth = {
       RelayTelemetry.exception(e, { flow: 'login', stage: 'auth', error_code: Number(e && e.code) || 0 });
       var unauthorized = e && Number(e.code) === 401;
       var limited = e && Number(e.code) === 429;
-      err.textContent = limited ? 'Слишком много запросов. Appwrite временно ограничил вход. Подождите и повторите попытку один раз.' : unauthorized ? 'Неверная почта или пароль. Проверьте раскладку клавиатуры и пароль.' : 'Не удалось войти: ' + (e.message || 'неизвестная ошибка');
+      err.textContent = limited ? 'Слишком много запросов. Appwrite временно ограничил вход. Подождите и повторите попытку один раз.' : unauthorized ? 'Appwrite не принял пароль для этой почты. Проверьте раскладку и Caps Lock или используйте «Забыли пароль?» для восстановления.' : 'Не удалось войти: ' + (e.message || 'неизвестная ошибка');
       err.classList.add('show');
     }
   },
