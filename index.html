@@ -3011,7 +3011,7 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
       <div style="display: flex; gap: 10px;">
         <button class="icon-btn" onclick="Groups.openCreate()" title="Создать группу или канал">＋</button><button class="icon-btn" onclick="Groups.discoverChannels()" title="Найти каналы">⌕</button>
         <button class="icon-btn" onclick="Chats.load()">🔄</button>
-        <button class="icon-btn" onclick="UI.show('screenSettings')">⚙️</button>
+        <button class="icon-btn" onclick="UI.show('screenProfile')" title="Профиль">👤</button><button class="icon-btn" onclick="UI.show('screenSettings')" title="Настройки">⚙️</button>
       </div>
     </div>
     <section class="relay-intelligence-launch" aria-label="Relay 15.0.0 Intelligent Messenger">
@@ -3102,11 +3102,11 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
       </div>
     </section>
   </div>
-  <div class="screen hidden" id="screenSettings">
+  <div class="screen hidden" id="screenProfile">
     <div class="header">
       <button class="icon-btn" onclick="UI.show('screenChats')">←</button>
-      <h1>Настройки</h1>
-      <div style="width:44px;"></div>
+      <h1>Мой профиль</h1>
+      <button class="icon-btn" onclick="UI.show('screenSettings')">⚙️</button>
     </div>
     <div class="settings-scroll">
       <div class="profile-hero">
@@ -3140,6 +3140,16 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
         <div class="setting-row" onclick="Profile.editBio()"><div class="setting-icon">📝</div><div class="setting-info"><span class="setting-title">О себе</span><span class="setting-desc" id="profileBioDesc">Не указано</span></div><span class="setting-arrow">›</span></div>
         <div class="setting-row" onclick="Profile.editStatus()"><div class="setting-icon">💬</div><div class="setting-info"><span class="setting-title">Статус</span><span class="setting-desc" id="profileStatusDesc">Не указано</span></div><span class="setting-arrow">›</span></div>
       </div>
+
+    </div>
+  </div>
+  <div class="screen hidden" id="screenSettings">
+    <div class="header">
+      <button class="icon-btn" onclick="UI.show('screenChats')">←</button>
+      <h1>Настройки</h1>
+      <div style="width:44px;"></div>
+    </div>
+    <div class="settings-scroll">
       <div class="settings-section-title">Внешний вид</div>
       <div class="settings-card">
         <div class="setting-row"><div class="setting-icon">🎨</div><div class="setting-info"><span class="setting-title">Тема</span><span class="setting-desc">Оформление интерфейса</span></div></div>
@@ -3970,7 +3980,7 @@ var UI = {
     }
     if (id === 'screenChats') { if (typeof Presence !== 'undefined') Presence.start(); }
     if (id === 'screenChat') { Premium.applyChatBg(); }
-    if (id === 'screenSettings' && AppState.user) {
+    if (id === 'screenProfile' && AppState.user) {
       document.getElementById('profileUsername').innerText = '@' + AppState.username;
       document.getElementById('profileEmail').innerText = AppState.email;
       var profileIdEl = document.getElementById('profileUserId');
