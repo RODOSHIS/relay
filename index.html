@@ -7490,6 +7490,21 @@ var RelayAI = {
 document.addEventListener('click', function(e) {
   if (!e.target.closest('#msgMenu') && !e.target.closest('.msg-row')) Chats.closeMsgMenu();
 });
+
+/* Relay Drafts — per-chat local draft recovery */
+var RelayDrafts = {
+  key:function(){var uid=AppState.user&&AppState.user.$id,chat=AppState.currentChatId;if(!uid||!chat)return null;return 'relay_draft_v1_'+uid+'_'+(AppState.currentChatType==='group'||AppState.currentChatType==='channel'?'group_':'private_')+chat;},
+  save:function(){var input=document.getElementById('msgInput'),key=this.key();if(!input||!key)return;try{if(input.value.trim())localStorage.setItem(key,input.value);else localStorage.removeItem(key);}catch(e){}},
+  restore:function(){var input=document.getElementById('msgInput'),key=this.key();if(!input||!key)return;try{var value=localStorage.getItem(key)||'';input.value=value;if(value){Chats.updateCounter(value);toast('Черновик восстановлен','info');}}catch(e){}},
+  clear:function(){var key=this.key();if(key)try{localStorage.removeItem(key);}catch(e){}}
+};
+(function(){
+  var input=document.getElementById('msgInput');
+  if(input){input.addEventListener('input',function(){RelayDrafts.save();});input.addEventListener('blur',function(){RelayDrafts.save();});}
+  if(Chats.open){var originalOpen=Chats.open;Chats.open=async function(){var result=await originalOpen.apply(this,arguments);RelayDrafts.restore();return result;};}
+  if(Chats.openGroup){var originalGroup=Chats.openGroup;Chats.openGroup=async function(){var result=await originalGroup.apply(this,arguments);RelayDrafts.restore();return result;};}
+  if(Chats.send){var originalSend=Chats.send;Chats.send=async function(){var result=await originalSend.apply(this,arguments);var input=document.getElementById('msgInput');if(input&&!input.value.trim())RelayDrafts.clear();else RelayDrafts.save();return result;};}
+})();
 </script>
 </body>
 </html>
