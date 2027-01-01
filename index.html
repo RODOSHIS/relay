@@ -3397,6 +3397,20 @@ body{
 #screenRelayAI .relay-ai-send:disabled{opacity:.55;filter:saturate(.6)}
 @media(max-width:520px){#screenRelayAI .relay-ai-welcome{padding:18px 12px 14px!important}#screenRelayAI .relay-ai-capabilities span{font-size:9px;padding:6px 8px}#screenRelayAI .relay-ai-quickprompts button{min-height:44px;padding:9px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){#screenRelayAI .relay-ai-quickprompts button{transition:none!important}}
+
+/* Relay Gifts — profile collection */
+#modalProfile .modal-card{width:min(100%,560px);max-height:min(88dvh,760px);overflow:auto;}
+.relay-gifts-profile{margin-top:20px;text-align:left;padding:16px;border:1px solid rgba(167,139,250,.22);border-radius:20px;background:linear-gradient(145deg,rgba(139,92,246,.13),rgba(255,255,255,.025));}
+.relay-gifts-profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.relay-gifts-profile-title{font-size:15px;font-weight:850;letter-spacing:.01em;}
+.relay-gifts-profile-count{font-size:12px;color:var(--text-muted);}
+.relay-gifts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.relay-gift-mini{min-width:0;padding:9px;border-radius:15px;border:1px solid var(--border);background:rgba(255,255,255,.045);}
+.relay-gift-mini-art{aspect-ratio:1/1;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(192,132,252,.34),rgba(20,18,40,.8) 70%);font-size:42px;}
+.relay-gift-mini-name{font-size:12px;font-weight:800;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.relay-gift-mini-meta{font-size:10px;color:var(--text-muted);margin-top:3px;}
+.relay-gifts-empty{padding:18px 10px;text-align:center;color:var(--text-muted);font-size:13px;border:1px dashed var(--border);border-radius:14px;}
+@media(max-width:420px){.relay-gifts-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
 </head>
 <body data-theme="dark">
@@ -3912,7 +3926,11 @@ body{
         <button class="btn" id="profileViewWriteBtn" onclick="Profile.writeFromModal()">Написать</button>
         <button class="btn secondary" onclick="Profile.hide()">Закрыть</button>
       </div>
-    </div>
+          <section class="relay-gifts-profile">
+        <div class="relay-gifts-profile-head"><div class="relay-gifts-profile-title">🎁 Коллекция подарков</div><div class="relay-gifts-profile-count" id="profileGiftsCount">Загрузка…</div></div>
+        <div id="profileGiftsGrid" class="relay-gifts-empty">Загружаем коллекцию…</div>
+      </section>
+</div>
   </div>
   <div class="modal-overlay" id="modalGroupMenu" onclick="if(event.target===this)Groups.hideMenu()">
     <div class="modal-card" style="text-align:left;">
@@ -4643,6 +4661,33 @@ if (writeBtn) {
   writeBtn.style.display = (userId === AppState.user.$id || isCurrentChat) ? 'none' : 'flex';
 }
     document.getElementById('modalProfile').classList.add('show');
+    Profile.loadGifts(userId);
+  },
+
+  loadGifts: async function(userId) {
+    var grid=document.getElementById('profileGiftsGrid'),count=document.getElementById('profileGiftsCount');
+    if(!grid||!count)return;
+    grid.className='relay-gifts-empty';grid.textContent='Загружаем коллекцию…';count.textContent='…';
+    try {
+      var fn=new Functions(client);
+      var ex=await fn.createExecution({functionId:'relay-calls',body:JSON.stringify({action:'gifts-profile',userId:String(userId||'')}),async:false,xpath:'/',method:'POST'});
+      var data=JSON.parse(ex.responseBody||'{}');
+      if(!data.success)throw new Error(data.message||'Не удалось загрузить подарки');
+      var items=Array.isArray(data.items)?data.items:[];
+      count.textContent=items.length+' '+(items.length===1?'подарок':items.length<5?'подарка':'подарков');
+      if(!items.length){grid.className='relay-gifts-empty';grid.textContent='Пока нет коллекционных подарков';return;}
+      grid.className='relay-gifts-grid';
+      grid.innerHTML=items.map(function(item){
+        var name=escapeHTML(item.name||item.giftKey||'Relay Gift');
+        var rarity=escapeHTML(item.rarity||'Collectible');
+        var serial=escapeHTML(String(item.serialNumber||'—'));
+        var bg=item.hasBackground?' ✨':'';
+        return '<article class="relay-gift-mini"><div class="relay-gift-mini-art">🎁</div><div class="relay-gift-mini-name">'+name+bg+'</div><div class="relay-gift-mini-meta">'+rarity+' · #'+serial+'</div></article>';
+      }).join('');
+    } catch(e) {
+      count.textContent='Недоступно';
+      grid.className='relay-gifts-empty';grid.textContent='Коллекция временно недоступна';
+    }
   },
   hide: function() {
     document.getElementById('modalProfile').classList.remove('show');
