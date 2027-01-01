@@ -3101,6 +3101,132 @@ body {
 @media(min-width:900px){.relay-bottom-nav{max-width:430px;margin-left:18px;margin-right:18px;margin-bottom:14px}.relay-nav-item{min-height:54px}}
 @media(max-width:390px){.relay-bottom-nav{margin-left:8px;margin-right:8px;padding:5px;border-radius:20px}.relay-nav-item{min-height:47px;font-size:9px}.relay-nav-icon{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.relay-nav-item{transition:none}}
+
+/* RELAY 15 — unified Liquid Glass system */
+:root {
+  --glass-panel: color-mix(in srgb, var(--bg-2) 66%, transparent);
+  --glass-card: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  --glass-soft: color-mix(in srgb, var(--surface) 76%, transparent);
+  --glass-line: color-mix(in srgb, var(--border-2) 82%, transparent);
+  --glass-highlight: rgba(255,255,255,.22);
+  --glass-blur: 24px;
+  --glass-radius: 26px;
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, color-mix(in srgb,var(--primary) 25%,transparent),transparent 42%),
+    radial-gradient(ellipse at 88% 82%, color-mix(in srgb,var(--primary-2) 22%,transparent),transparent 44%),
+    radial-gradient(ellipse at 52% 48%, color-mix(in srgb,var(--primary) 8%,transparent),transparent 62%),
+    var(--bg) !important;
+}
+.app {
+  background: color-mix(in srgb,var(--bg) 78%,transparent);
+  isolation:isolate;
+}
+.screen {
+  background: color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+}
+.header, .chat-header, .settings-header, .profile-header, .modal-header {
+  background: color-mix(in srgb,var(--bg-2) 62%,transparent) !important;
+  border-bottom:1px solid var(--glass-line) !important;
+  box-shadow:0 8px 30px rgba(0,0,0,.08), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter:blur(var(--glass-blur)) saturate(165%);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(165%);
+}
+.bottom-nav, .nav-bar, .tab-bar, .app-nav, .bottom-navigation {
+  background:color-mix(in srgb,var(--bg-2) 58%,transparent) !important;
+  border:1px solid var(--glass-line) !important;
+  box-shadow:0 12px 42px rgba(0,0,0,.22),inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter:blur(30px) saturate(180%);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);
+}
+.setting-row, .settings-item, .settings-card, .setting-card, .profile-card,
+.chat-item, .search-wrap, .search-input, .input-group, .form-group,
+.modal, .modal-content, .dialog, .popup, .dropdown-menu, .context-menu,
+.panel, .section-card, .feature-card, .info-card, .device-card,
+.relay-ai-panel, .relay-ai-workspace, .relay-ai-bubble.other {
+  background:var(--glass-card) !important;
+  border:1px solid var(--glass-line) !important;
+  box-shadow:0 10px 32px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.13);
+  backdrop-filter:blur(22px) saturate(155%);
+  -webkit-backdrop-filter:blur(22px) saturate(155%);
+}
+.setting-row, .settings-item, .settings-card, .setting-card, .profile-card,
+.device-card, .feature-card, .info-card {
+  border-radius:22px !important;
+}
+.chat-item { margin:5px 2px 8px; }
+.chat-item::after { opacity:.22; }
+.chat-item:hover, .setting-row:hover, .settings-item:hover {
+  background:color-mix(in srgb,var(--surface-2) 88%,transparent) !important;
+  border-color:var(--border-2) !important;
+  transform:translateY(-1px);
+}
+input, textarea, select, .search-input, .input-group {
+  color:var(--text);
+}
+input:not([type=checkbox]):not([type=radio]), textarea, select {
+  accent-color:var(--primary);
+}
+.input-group, .search-input, textarea, select {
+  border-radius:18px !important;
+}
+.btn, button.primary, .primary-btn {
+  box-shadow:0 10px 28px color-mix(in srgb,var(--primary) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.btn.secondary, .icon-btn, button.secondary, .relay-ai-copy,
+.relay-ai-response-tools button {
+  background:var(--glass-card) !important;
+  border:1px solid var(--glass-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 24px rgba(0,0,0,.08);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+}
+.icon-btn { border-radius:17px; }
+.messages-area {
+  background:
+    radial-gradient(ellipse at 15% 12%,color-mix(in srgb,var(--primary) 9%,transparent),transparent 45%),
+    radial-gradient(ellipse at 85% 88%,color-mix(in srgb,var(--primary-2) 8%,transparent),transparent 45%),
+    transparent !important;
+}
+.msg.other {
+  background:color-mix(in srgb,var(--bg-2) 62%,transparent) !important;
+  border:1px solid var(--glass-line) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 22px rgba(0,0,0,.08);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+}
+.msg.me {
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px color-mix(in srgb,var(--primary) 25%,transparent);
+}
+.modal, .modal-content, .dialog, .popup {
+  border-radius:28px !important;
+  background:color-mix(in srgb,var(--bg-2) 72%,transparent) !important;
+  border:1px solid var(--glass-line) !important;
+  box-shadow:0 28px 90px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18) !important;
+  backdrop-filter:blur(32px) saturate(170%);
+  -webkit-backdrop-filter:blur(32px) saturate(170%);
+}
+.relay-ai-bubble.assistant, .relay-ai-response-tools button {
+  background:var(--glass-card);
+  border:1px solid var(--glass-line);
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+}
+.relay-ai-bubble.user { box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 24px color-mix(in srgb,var(--primary) 20%,transparent); }
+.avatar, .logo { box-shadow:0 10px 28px color-mix(in srgb,var(--primary) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.3); }
+hr, .divider, .setting-divider { border-color:var(--glass-line) !important; }
+:focus-visible { outline:2px solid color-mix(in srgb,var(--primary) 72%,white) !important; outline-offset:3px; }
+@media (max-width:520px) {
+  .screen { backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%); }
+  .setting-row, .settings-item, .chat-item { border-radius:19px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+
 </style>
 
 <style id="relay-ai-v15-polish">
