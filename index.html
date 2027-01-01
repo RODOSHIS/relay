@@ -3041,6 +3041,17 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
       <button class="btn" id="authPrimaryButton" onclick="Auth._tab==='login'?Auth.login():Auth.register()">Войти</button>
       <button class="btn secondary" id="authModeButton" style="margin-top: 12px;" onclick="Auth.switchTab(Auth._tab==='login'?'register':'login')">Создать аккаунт</button>
       <div class="auth-links"><button class="link-btn" onclick="Auth.forgotPassword()">Забыли пароль?</button></div>
+      <button class="btn secondary" id="relayQrLoginButton" type="button" style="margin-top:10px;" onclick="RelayQR.start()">Войти по QR-коду</button>
+      <div id="relayQrModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(4,5,14,.88);backdrop-filter:blur(16px);align-items:center;justify-content:center;padding:20px;">
+        <div style="width:min(100%,390px);padding:26px;border:1px solid var(--glass-border);border-radius:26px;background:var(--bg-2);text-align:center;box-shadow:var(--shadow);">
+          <button type="button" onclick="RelayQR.close()" style="float:right;background:none;border:0;color:var(--text);font-size:24px;">×</button>
+          <h2 style="margin:8px 0 10px;color:var(--text);">Вход по QR</h2>
+          <p id="relayQrStatus" style="color:var(--text-muted);font-size:14px;">Создаём защищённый QR-код…</p>
+          <div id="relayQrImage" style="min-height:250px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:18px;margin:18px auto;padding:10px;width:260px;max-width:100%;"></div>
+          <p style="font-size:12px;color:var(--text-muted);">Открой камеру телефона и отсканируй код. Подтверди вход в Relay на телефоне. Код действует 2 минуты.</p>
+          <button class="btn secondary" type="button" onclick="RelayQR.close()">Отмена</button>
+        </div>
+      </div>
       <div id="recoveryPanel" style="display:none;width:100%;">
         <p class="subtitle">Создайте новый пароль для своего аккаунта</p>
         <div class="input-group"><span>🔒</span><input type="password" id="recoveryPassword" placeholder="Новый пароль (минимум 8 символов)" autocomplete="new-password"></div>
@@ -4473,6 +4484,7 @@ var Auth = {
     try { Presence.start(); } catch (presenceError) { console.warn('[Relay Auth] Presence start failed:', presenceError); }
     try { Calls.init(); } catch (callsError) { console.warn('[Relay Auth] Calls init failed:', callsError); }
     try { Theme.load(); Accent.load(); Premium.applyChatBg(); } catch (themeError) { console.warn('[Relay Auth] Theme init failed:', themeError); }
+    try { RelayQR.handlePending(); } catch (qrError) { console.warn('[Relay QR] Pending approval failed:', qrError); }
   },
   register: async function() {
     if (Auth._busy) return;
@@ -6098,6 +6110,59 @@ var Chats = {
   scrollToTop: function() {
     var list = document.getElementById('chatList');
     if (list) list.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+};
+
+var RelayQR = {
+  _timer:null,_pairingId:null,_pollSecret:null,_expiresAt:0,_busy:false,
+  _exec:async function(action,data){
+    var fn=new Functions(client);
+    var ex=await fn.createExecution({functionId:'relay-calls',body:JSON.stringify(Object.assign({action:action},data||{})),async:false,xpath:'/',method:'POST'});
+    var out;try{out=JSON.parse(ex.responseBody||'{}')}catch(e){throw new Error('Сервер QR вернул неверный ответ.')}
+    if(!out.success)throw new Error(out.message||out.error||'Ошибка QR-входа.');
+    return out;
+  },
+  start:async function(){
+    var modal=document.getElementById('relayQrModal'),status=document.getElementById('relayQrStatus'),img=document.getElementById('relayQrImage');
+    if(!modal)return;modal.style.display='flex';status.textContent='Создаём защищённый QR-код…';img.innerHTML='';
+    if(this._timer)clearInterval(this._timer);
+    try{
+      var p=await this._exec('pair-create',{});
+      this._pairingId=p.pairingId;this._pollSecret=p.pollSecret;this._expiresAt=p.expiresAt;
+      var link=location.origin+location.pathname+'?relayPair='+encodeURIComponent(p.pairingId);
+      var image=document.createElement('img');image.alt='QR для входа в Relay';image.width=240;image.height=240;image.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent(link);
+      img.appendChild(image);status.textContent='Ожидаем подтверждение на телефоне…';
+      this._timer=setInterval(this.poll.bind(this),1800);
+    }catch(e){status.textContent=e.message||'Не удалось создать QR-код.';}
+  },
+  poll:async function(){
+    if(this._busy||!this._pairingId)return;this._busy=true;
+    try{
+      if(Date.now()>this._expiresAt){this.close();toast('QR-код истёк. Создай новый.','err');return;}
+      var r=await this._exec('pair-poll',{pairingId:this._pairingId,pollSecret:this._pollSecret});
+      if(r.status==='approved'&&r.sessionSecret){
+        clearInterval(this._timer);this._timer=null;
+        var pairingId=this._pairingId;this._pairingId=null;
+        await account.createSession(pairingId,r.sessionSecret);
+        var u=await account.get();this.close();await Auth.finishLogin(u.email||'');
+        toast('Вход выполнен по QR-коду','success');
+      }
+    }catch(e){console.error('[Relay QR]',e);if(/expired|not found/i.test(e.message||'')){this.close();toast('QR-код истёк. Создай новый.','err');}}
+    finally{this._busy=false;}
+  },
+  approve:async function(pairingId){
+    if(!AppState.user){toast('Сначала войди в Relay на телефоне.','err');return;}
+    if(!confirm('Подтвердить вход в Relay на другом устройстве?'))return;
+    try{await this._exec('pair-approve',{pairingId:pairingId});history.replaceState({},'',location.pathname);toast('Устройство подключено. Можно вернуться к компьютеру.','success');}
+    catch(e){toast(e.message||'Не удалось подтвердить вход.','err');}
+  },
+  handlePending:function(){
+    var id=new URLSearchParams(location.search).get('relayPair');
+    if(id&&/^[a-f0-9]{20,36}$/i.test(id))setTimeout(function(){RelayQR.approve(id)},700);
+  },
+  close:function(){
+    if(this._timer)clearInterval(this._timer);this._timer=null;this._pairingId=null;this._pollSecret=null;
+    var m=document.getElementById('relayQrModal');if(m)m.style.display='none';
   }
 };
 
