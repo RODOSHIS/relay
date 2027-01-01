@@ -2928,6 +2928,10 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
   backdrop-filter: blur(24px) saturate(155%);
 }
 #screenSettings .settings-card { border-radius: 22px; padding: 7px; overflow: hidden; }
+#screenSettings .relay-settings-account-card { display:flex; align-items:center; gap:14px; min-height:82px; padding:14px 16px; cursor:pointer; }
+#screenSettings .relay-settings-account-avatar { width:52px; height:52px; font-size:20px; }
+#screenSettings .relay-settings-account-card .setting-info { min-width:0; flex:1; }
+#screenSettings .relay-settings-account-card .setting-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #screenSettings .setting-row { border-radius: 16px; margin: 4px 0; min-height: 66px; padding: 12px 14px; transition: transform .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease; }
 #screenSettings .setting-row::after { display:none; }
 #screenSettings .setting-row:hover { transform: translateY(-1px); background: var(--relay-glass-bg-strong); border-color: rgba(196,181,253,.34); box-shadow: 0 14px 34px rgba(0,0,0,.2), inset 0 1px 0 var(--relay-glass-highlight); }
@@ -3319,9 +3323,6 @@ body {
         </div>
         <h2 class="profile-name" id="profileUsername">@username</h2>
         <p class="profile-mail" id="profileEmail">email@mail.com</p>
-        <button type="button" class="relay-profile-id" onclick="copyRelayUserId()" aria-label="Скопировать ID аккаунта">
-          <span class="relay-profile-id-label">ID</span><strong id="profileUserId">—</strong><span class="relay-profile-copy">⧉ Копировать</span>
-        </button>
         <div class="profile-badge" id="premiumStatusBadge">Обычный аккаунт</div>
         <div class="profile-status" id="profileStatus" style="display:none;">⚡ Владелец Relay</div>
       </div>
@@ -3357,9 +3358,10 @@ body {
       <div style="width:44px;"></div>
     </div>
     <div class="settings-scroll">
-      <div class="settings-section-title">Аккаунт</div>
-      <div class="settings-card relay-settings-profile-entry">
-        <div class="setting-row" onclick="UI.show('screenProfile')"><div class="setting-icon">👤</div><div class="setting-info"><span class="setting-title">Мой профиль</span><span class="setting-desc">Аватар, данные и оформление профиля</span></div><span class="setting-arrow">›</span></div>
+      <div class="settings-card relay-settings-profile-entry relay-settings-account-card" onclick="UI.show('screenProfile')">
+        <div class="relay-settings-account-avatar avatar" id="settingsAccountAvatar">U</div>
+        <div class="setting-info"><span class="setting-title" id="settingsAccountEmail">Почта аккаунта</span><span class="setting-desc">Мой профиль</span></div>
+        <span class="setting-arrow">›</span>
       </div>
       <div class="settings-section-title">Внешний вид</div>
       <div class="settings-card">
@@ -4183,6 +4185,12 @@ var UI = {
     }
     if (id === 'screenChats') { if (typeof Presence !== 'undefined') Presence.start(); }
     if (id === 'screenChat') { Premium.applyChatBg(); }
+    if (id === 'screenSettings' && AppState.user) {
+      var settingsAvatar = document.getElementById('settingsAccountAvatar');
+      if (settingsAvatar) Profile.renderAvatar(settingsAvatar, AppState.username, AppState.avatarUrl);
+      var settingsEmail = document.getElementById('settingsAccountEmail');
+      if (settingsEmail) settingsEmail.textContent = AppState.email || '';
+    }
     if (id === 'screenProfile' && AppState.user) {
       document.getElementById('profileUsername').innerText = '@' + AppState.username;
       document.getElementById('profileEmail').innerText = AppState.email;
