@@ -3019,6 +3019,15 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
 #screenProfile .header .icon-btn{border-radius:16px;background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);}
 @media(min-width:700px){#screenProfile .settings-scroll{width:min(100%,760px);align-self:center;margin:0 auto;padding-left:28px;padding-right:28px;}#screenProfile .profile-hero{padding:42px 32px 36px;}}
 @media(prefers-reduced-motion:no-preference){#screenProfile .profile-hero{animation:relayProfileEnter .45s cubic-bezier(.2,.8,.2,1) both;}@keyframes relayProfileEnter{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}}
+
+/* Relay 15 — compact theme picker and lower device entry */
+#screenSettings .theme-grid{gap:8px;padding:0 12px 14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#screenSettings .theme-tile{min-height:0;padding:7px 5px;border-radius:12px;gap:5px}
+#screenSettings .theme-preview{aspect-ratio:16/8;border-radius:8px}
+#screenSettings .theme-tile>span{font-size:10px;line-height:1.15;text-align:center}
+#screenSettings .theme-tile.active{outline:2px solid var(--primary);outline-offset:1px}
+#screenSettings .settings-section-title.devices-near-bottom{margin-top:22px}
+@media(max-width:390px){#screenSettings .theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#screenSettings .theme-preview{aspect-ratio:16/9}}
 </style>
 </head>
 <body data-theme="dark">
@@ -3263,10 +3272,6 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
       <div class="settings-card relay-settings-profile-entry">
         <div class="setting-row" onclick="UI.show('screenProfile')"><div class="setting-icon">👤</div><div class="setting-info"><span class="setting-title">Мой профиль</span><span class="setting-desc">Аватар, данные и оформление профиля</span></div><span class="setting-arrow">›</span></div>
       </div>
-      <div class="settings-section-title">Устройства</div>
-      <div class="settings-card">
-        <div class="setting-row" onclick="UI.show('screenDevices');Devices.render()"><div class="setting-icon">💻</div><div class="setting-info"><span class="setting-title">Устройства</span><span class="setting-desc">Подключение и вход по QR-коду</span></div><span class="setting-arrow">›</span></div>
-      </div>
       <div class="settings-section-title">Внешний вид</div>
       <div class="settings-card">
         <div class="setting-row"><div class="setting-icon">🎨</div><div class="setting-info"><span class="setting-title">Тема</span><span class="setting-desc">Оформление интерфейса</span></div></div>
@@ -3310,6 +3315,10 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
         <div class="setting-row" onclick="Notif.toggleSound()"><div class="setting-icon">🔊</div><div class="setting-info"><span class="setting-title">Звук</span><span class="setting-desc">Сигнал при новом сообщении</span></div><div class="toggle" id="toggleSound"></div></div>
         <div class="setting-row" onclick="Notif.toggleBadge()"><div class="setting-icon">🔔</div><div class="setting-info"><span class="setting-title">Бейдж непрочитанных</span><span class="setting-desc">Счётчик в списке чатов</span></div><div class="toggle" id="toggleBadge"></div></div>
         <div class="setting-row" onclick="Notif.cycleSound()"><div class="setting-icon">🎵</div><div class="setting-info"><span class="setting-title">Звук уведомления</span><span class="setting-desc" id="soundDesc">Динь</span></div></div>
+      </div>
+      <div class="settings-section-title">Устройства</div>
+      <div class="settings-card">
+        <div class="setting-row" onclick="UI.show('screenDevices');Devices.render()"><div class="setting-icon">💻</div><div class="setting-info"><span class="setting-title">Устройства</span><span class="setting-desc">Подключение и вход по QR-коду</span></div><span class="setting-arrow">›</span></div>
       </div>
       <div class="settings-section-title">Аккаунт</div>
       <div class="settings-card">
