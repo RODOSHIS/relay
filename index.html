@@ -4232,6 +4232,7 @@ function copyRelayUserId() {
 }
 
 var Auth = {
+  _busy: false,
   _passwordVisible: false,
   _tab: 'login',
   switchTab: function(tab) {
@@ -4328,50 +4329,78 @@ var Auth = {
     UI.show('screenChats');
   },
   register: async function() {
-    var email = document.getElementById('authEmail').value.trim();
+    if (Auth._busy) return;
+    var email = document.getElementById('authEmail').value.trim().toLowerCase();
     var password = document.getElementById('authPassword').value;
-    var err = document.getElementById('authError'); err.classList.remove('show');
+    var err = document.getElementById('authError');
+    Auth.clearErrors();
     Auth.validateEmail();
-    if (!email || email.indexOf('@') === -1) { err.textContent = 'Введите почту'; err.classList.add('show'); return; }
+    if (!email || email.indexOf('@') === -1) { err.textContent = 'Введите корректную почту'; err.classList.add('show'); return; }
     if (password.length < 8) { err.textContent = 'Пароль минимум 8 символов'; err.classList.add('show'); return; }
+    Auth._busy = true;
+    var primary = document.getElementById('authPrimaryButton');
+    if (primary) { primary.disabled = true; primary.textContent = 'Создаём аккаунт…'; }
+    var stage = 'create_account';
     try {
       try {
         await account.create(ID.unique(), email, password);
       } catch (createError) {
         if (createError && (Number(createError.code) === 409 || /already exists|user.*exists/i.test(createError.message || ''))) {
-          // Never silently turn registration into a login attempt: the user may have entered
-          // a new password here, which cannot authenticate an account that already exists.
           Auth.switchTab('login');
-          err.textContent = 'Аккаунт с этой почтой уже существует. Переключились на «Вход». Введите пароль от существующего аккаунта или нажмите «Забыли пароль?».';
+          err.textContent = 'Appwrite сообщает, что эта почта уже зарегистрирована. Для неё используйте «Вход» или восстановление пароля.';
           err.classList.add('show');
           return;
         }
         throw createError;
       }
+      stage = 'create_session';
       await account.createEmailPasswordSession(email, password);
+      stage = 'load_profile';
       await Auth.finishLogin(email);
       RelayTelemetry.capture('relay_auth_success', { flow: 'register_form' });
     } catch (e) {
-      RelayTelemetry.exception(e, { flow: 'register', stage: 'auth', error_code: Number(e && e.code) || 0 });
-      var conflict = e && (Number(e.code) === 409 || /already exists|user.*exists/i.test(e.message || ''));
-      var unauthorized = e && Number(e.code) === 401;
-      var limited = e && Number(e.code) === 429; err.textContent = limited ? 'Слишком много попыток регистрации. Appwrite временно ограничил запросы. Не нажимайте повторно — подождите сброса ограничения и попробуйте один раз.' : conflict ? 'Аккаунт уже существует. Переключитесь на «Вход».' : unauthorized ? 'Аккаунт существует, но пароль не подошёл. Проверьте пароль или восстановите его.' : 'Не удалось создать аккаунт: ' + (e.message || 'неизвестная ошибка');
+      RelayTelemetry.exception(e, { flow: 'register', stage: stage, error_code: Number(e && e.code) || 0, error_type: e && e.type || '' });
+      var code = Number(e && e.code) || 0;
+      var conflict = code === 409 || /already exists|user.*exists/i.test(e && e.message || '');
+      var limited = code === 429;
+      var unauthorized = code === 401;
+      err.textContent = limited
+        ? 'Слишком много попыток регистрации. Appwrite временно ограничил запросы. Подождите, прежде чем повторять.'
+        : conflict
+          ? 'Appwrite сообщает, что эта почта уже зарегистрирована. Переключитесь на «Вход».'
+          : unauthorized && stage === 'create_session'
+            ? 'Аккаунт создан, но Appwrite не разрешил создать сессию. Не регистрируйтесь повторно; попробуйте войти или восстановить пароль.'
+            : stage === 'load_profile'
+              ? 'Аккаунт создан и вход выполнен, но не удалось загрузить профиль. Ваш аккаунт не удалён. Ошибка: ' + (e.message || 'неизвестная ошибка')
+              : unauthorized
+                ? 'Appwrite отклонил запрос регистрации. Это не подтверждает, что аккаунт существует. Проверьте настройки проекта или попробуйте позже.'
+                : 'Не удалось создать аккаунт: ' + (e.message || 'неизвестная ошибка');
       err.classList.add('show');
+    } finally {
+      Auth._busy = false;
+      if (primary) { primary.disabled = false; primary.textContent = Auth._tab === 'login' ? 'Войти' : 'Зарегистрироваться'; }
     }
   },
   login: async function() {
-    var email = document.getElementById('authEmail').value.trim();
+    if (Auth._busy) return;
+    var email = document.getElementById('authEmail').value.trim().toLowerCase();
     var password = document.getElementById('authPassword').value;
-    var err = document.getElementById('authError'); err.classList.remove('show');
+    var err = document.getElementById('authError');
+    Auth.clearErrors();
     Auth.validateEmail();
-    if (!email || email.indexOf('@') === -1) { err.textContent = 'Введите почту'; err.classList.add('show'); return; }
+    if (!email || email.indexOf('@') === -1) { err.textContent = 'Введите корректную почту'; err.classList.add('show'); return; }
     if (!password) { err.textContent = 'Введите пароль'; err.classList.add('show'); return; }
+    Auth._busy = true;
+    var primary = document.getElementById('authPrimaryButton');
+    if (primary) { primary.disabled = true; primary.textContent = 'Входим…'; }
+    var stage = 'check_session';
     try {
-      // Reuse a valid session for the same account instead of creating duplicate sessions.
-      // If another account is currently signed in, close only that current session before switching.
+      // Reuse a session only when it already belongs to the requested account.
+      // An invalid login attempt must never be reported as "account already exists".
       try {
         var currentAccount = await account.get();
-        if (String(currentAccount.email || '').toLowerCase() === email.toLowerCase()) {
+        if (String(currentAccount.email || '').toLowerCase() === email) {
+          stage = 'load_profile';
           await Auth.finishLogin(currentAccount.email || email);
           RelayTelemetry.capture('relay_auth_success', { flow: 'login_existing_session' });
           return;
@@ -4380,15 +4409,27 @@ var Auth = {
       } catch (sessionCheckError) {
         if (!(sessionCheckError && (Number(sessionCheckError.code) === 401 || sessionCheckError.type === 'user_unauthorized'))) throw sessionCheckError;
       }
+      stage = 'create_session';
       await account.createEmailPasswordSession(email, password);
+      stage = 'load_profile';
       await Auth.finishLogin(email);
       RelayTelemetry.capture('relay_auth_success', { flow: 'login' });
     } catch (e) {
-      RelayTelemetry.exception(e, { flow: 'login', stage: 'auth', error_code: Number(e && e.code) || 0 });
-      var unauthorized = e && Number(e.code) === 401;
-      var limited = e && Number(e.code) === 429;
-      err.textContent = limited ? 'Слишком много запросов. Appwrite временно ограничил вход. Подождите и повторите попытку один раз.' : unauthorized ? 'Appwrite не принял пароль для этой почты. Проверьте раскладку и Caps Lock или используйте «Забыли пароль?» для восстановления.' : 'Не удалось войти: ' + (e.message || 'неизвестная ошибка');
+      RelayTelemetry.exception(e, { flow: 'login', stage: stage, error_code: Number(e && e.code) || 0, error_type: e && e.type || '' });
+      var code = Number(e && e.code) || 0;
+      var limited = code === 429;
+      var unauthorized = code === 401;
+      err.textContent = limited
+        ? 'Слишком много попыток. Appwrite временно ограничил запросы. Подождите и повторите один раз позже.'
+        : unauthorized && stage === 'create_session'
+          ? 'Не удалось войти: почта или пароль неверны. Если вы ещё не создавали аккаунт, сначала выберите «Создать аккаунт».'
+          : unauthorized && stage === 'load_profile'
+            ? 'Appwrite создал сессию, но Relay не смог загрузить профиль. Аккаунт не удалён. Ошибка: ' + (e.message || 'доступ запрещён')
+            : 'Не удалось выполнить вход на этапе ' + stage + ': ' + (e.message || 'неизвестная ошибка');
       err.classList.add('show');
+    } finally {
+      Auth._busy = false;
+      if (primary) { primary.disabled = false; primary.textContent = Auth._tab === 'login' ? 'Войти' : 'Зарегистрироваться'; }
     }
   },
   completeRecovery: async function() {
