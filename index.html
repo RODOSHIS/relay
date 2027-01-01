@@ -3086,6 +3086,17 @@ body {
 [data-theme="light"],[data-theme="mint"],[data-theme="peach"],[data-theme="lavender"] {
  --glass:rgba(255,255,255,.58); --glass-border:rgba(255,255,255,.72); --glass-highlight:rgba(255,255,255,.85);
 }
+
+/* Relay bottom dock — Liquid Glass navigation */
+.relay-bottom-nav{position:relative;z-index:8;flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 12px calc(9px + env(safe-area-inset-bottom));padding:7px;border:1px solid rgba(220,210,255,.22);border-radius:23px;background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.045) 48%,rgba(153,125,255,.10));box-shadow:0 14px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.04);-webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%)}
+.relay-nav-item{min-width:0;min-height:51px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid transparent;border-radius:16px;background:transparent;color:var(--text-muted);font:700 10px/1.1 Inter,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.relay-nav-icon{font-size:20px;line-height:1;font-weight:600}
+.relay-nav-item.active{color:var(--text);border-color:rgba(207,190,255,.26);background:linear-gradient(135deg,rgba(148,119,255,.28),rgba(111,176,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 16px rgba(104,82,220,.13)}
+.relay-nav-item:active{transform:scale(.94)}
+#screenChats .chat-list{padding-bottom:12px;min-height:0}
+@media(min-width:900px){.relay-bottom-nav{max-width:430px;margin-left:18px;margin-right:18px;margin-bottom:14px}.relay-nav-item{min-height:54px}}
+@media(max-width:390px){.relay-bottom-nav{margin-left:8px;margin-right:8px;padding:5px;border-radius:20px}.relay-nav-item{min-height:47px;font-size:9px}.relay-nav-icon{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.relay-nav-item{transition:none}}
 </style>
 </head>
 <body data-theme="dark">
@@ -3145,7 +3156,6 @@ body {
       <div style="display: flex; gap: 10px;">
         <button class="icon-btn" onclick="Groups.openCreate()" title="Создать группу или канал">＋</button><button class="icon-btn" onclick="Groups.discoverChannels()" title="Найти каналы">⌕</button>
         <button class="icon-btn" onclick="Chats.load()">🔄</button>
-        <button class="icon-btn" onclick="UI.show('screenSettings')" title="Настройки">⚙️</button>
       </div>
     </div>
     <section class="relay-intelligence-launch" aria-label="Relay 15.0.0 Intelligent Messenger">
@@ -3168,6 +3178,12 @@ body {
       <button class="chat-tab" data-tab="unread" onclick="Chats.setTab('unread')">Непрочитанные</button>
     </div>
     <div class="chat-list" id="chatList"></div>
+    <nav class="relay-bottom-nav" aria-label="Основная навигация">
+      <button class="relay-nav-item active" data-nav="chats" onclick="RelayNav.go('chats')" aria-label="Сообщения"><span class="relay-nav-icon">◫</span><span>Чаты</span></button>
+      <button class="relay-nav-item" data-nav="ai" onclick="RelayNav.go('ai')" aria-label="Relay AI"><span class="relay-nav-icon">✦</span><span>AI</span></button>
+      <button class="relay-nav-item" data-nav="profile" onclick="RelayNav.go('profile')" aria-label="Профиль"><span class="relay-nav-icon">◉</span><span>Профиль</span></button>
+      <button class="relay-nav-item" data-nav="settings" onclick="RelayNav.go('settings')" aria-label="Настройки"><span class="relay-nav-icon">⚙</span><span>Настройки</span></button>
+    </nav>
     <button class="scroll-top-btn" id="scrollTopBtn" onclick="Chats.scrollToTop()" style="display:none;">↑</button>
   </div>
   <div class="screen hidden" id="screenChat">
@@ -4140,6 +4156,7 @@ var Stickers = {
   }
 };
 
+var RelayNav = {go:function(tab){document.querySelectorAll('.relay-nav-item').forEach(function(b){b.classList.toggle('active',b.dataset.nav===tab);});if(tab==='chats'){UI.show('screenChats');return;}if(tab==='ai'){RelayAI.open();return;}if(tab==='profile'){UI.show('screenProfile');return;}if(tab==='settings'){UI.show('screenSettings');return;}}};
 var UI = {
   show: function(id) {
     document.querySelectorAll('.screen').forEach(function(s) { s.classList.add('hidden'); s.classList.remove('active'); });
