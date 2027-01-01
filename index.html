@@ -2955,6 +2955,14 @@ body:not([data-theme="light"]) .screen { background-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   #screenSettings .setting-row, #screenSettings .theme-tile { transition:none !important; }
 }
+
+/* Admin moderation: keep every message in its own normal-flow row. */
+#screenAdmin #adminMessages{display:block!important;position:relative;overflow:visible;min-width:0;}
+#screenAdmin #adminMessages .admin-message-row{display:block!important;position:static!important;float:none!important;clear:both!important;box-sizing:border-box;width:100%;height:auto!important;min-height:0;margin:0;padding:16px 14px!important;overflow:visible;border-bottom:1px solid var(--border);}
+#screenAdmin #adminMessages .admin-message-row:last-child{border-bottom:0;}
+#screenAdmin #adminMessages .admin-message-meta,#screenAdmin #adminMessages .admin-message-foot{display:flex;position:static;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px 12px;width:100%;min-width:0;}
+#screenAdmin #adminMessages .admin-message-meta>* ,#screenAdmin #adminMessages .admin-message-foot>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+#screenAdmin #adminMessages .admin-message-text{display:block;position:static;width:100%;height:auto;min-height:0;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.5;}
 </style>
 </head>
 <body data-theme="dark">
