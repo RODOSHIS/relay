@@ -4987,7 +4987,16 @@ var Auth = {
     text.style.color = color;
   },
   finishLogin: async function(email) {
-    AppState.user = await account.get(); AppState.email = email;
+    // Appwrite can briefly return 401 immediately after creating a session in some browser profiles.
+    // Retry the account lookup once without clearing the session or touching user data.
+    try {
+      AppState.user = await account.get();
+    } catch (accountReadError) {
+      if (!(accountReadError && (Number(accountReadError.code) === 401 || accountReadError.type === 'user_unauthorized'))) throw accountReadError;
+      await new Promise(function(resolve) { setTimeout(resolve, 600); });
+      AppState.user = await account.get();
+    }
+    AppState.email = email;
     var res;
     try {
       res = await tablesDB.listRows(DB_ID, COL_USERS, [Query.equal('userId', AppState.user.$id), Query.limit(1)]);
