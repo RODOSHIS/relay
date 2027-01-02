@@ -3505,6 +3505,15 @@ body{letter-spacing:-.012em;-webkit-font-smoothing:antialiased;text-rendering:op
 @media(min-width:900px){#screenChats .chat-list{padding-left:16px;padding-right:16px}#screenChat .messages-area{padding-left:clamp(24px,5vw,76px);padding-right:clamp(24px,5vw,76px)}#screenSettings .settings-scroll,#screenProfile .settings-scroll{padding-top:30px}}
 @media(max-width:599px){#screenChats .search-input{min-height:46px}#screenChats .chat-item{margin-bottom:6px}#screenChat .input-area{padding-bottom:max(10px,env(safe-area-inset-bottom))}#screenAuth .content{width:calc(100% - 28px);padding-left:20px;padding-right:20px}.relay-bottom-nav{margin-left:10px;margin-right:10px;border-radius:21px}}
 @media(prefers-reduced-motion:reduce){#screenChats .chat-item,.header .icon-btn,.btn,.send-btn,.premium-cta,.relay-nav-item{transition:none!important;transform:none!important}#screenChat .messages-area{scroll-behavior:auto}}
+
+/* Relay 16 — refined launch surfaces and collectible shop layout */
+.relay-intelligence-launch{border-color:color-mix(in srgb,var(--primary) 36%,var(--glass-border));background:radial-gradient(ellipse at 92% 8%,color-mix(in srgb,var(--primary-2) 25%,transparent),transparent 42%),radial-gradient(ellipse at 5% 0%,color-mix(in srgb,var(--primary) 25%,transparent),transparent 52%),color-mix(in srgb,var(--bg-2) 84%,transparent);box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.13);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%)}
+.relay-intelligence-eyebrow span:last-child{color:color-mix(in srgb,var(--text) 66%,var(--primary))}
+.relay-intelligence-primary,.relay-intelligence-secondary{min-height:40px;border-radius:13px;font-weight:750;letter-spacing:-.02em}
+#screenGifts .settings-scroll{padding:18px}
+#screenGifts .relay-gifts-shop-intro{border-color:color-mix(in srgb,var(--primary) 34%,var(--glass-border));background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--primary-2) 24%,transparent),transparent 48%),color-mix(in srgb,var(--bg-2) 84%,transparent);box-shadow:var(--relay-glass-shadow);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+#screenGifts .relay-gifts-shop-empty{background:color-mix(in srgb,var(--glass) 70%,transparent);border-style:solid;border-color:var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-highlight)}
+@media(max-width:520px){#screenGifts .settings-scroll{padding:12px}#screenChats .relay-intelligence-launch{padding:15px 14px;gap:12px}}
 </style>
 </head>
 <body data-theme="dark">
@@ -3720,7 +3729,7 @@ body{letter-spacing:-.012em;-webkit-font-smoothing:antialiased;text-rendering:op
         <div class="premium-glow"></div>
         <div class="premium-content">
           <div class="premium-icon">👑</div>
-          <div class=<div class="screen hidden" id="screenGifts"><div class="header"><button class="icon-btn" onclick="UI.show('screenProfile')">←</button><h1>Relay Gifts</h1><span id="relayShopBalance" style="font-size:13px;font-weight:800">— ⭐</span></div><div class="settings-scroll"><section class="relay-gifts-shop-intro"><h2>Коллекционные подарки</h2><p>Объёмные анимированные предметы, ограниченные выпуски и особые фоны. Покупки — за бесплатные Relay Stars.</p></section><div id="relayGiftsShopGrid" class="relay-gifts-shop-empty"><div class="symbol">🎁</div><strong>Первая коллекция готовится</strong><p>Настоящие анимированные подарки появятся после подготовки файлов и тиражей.</p></div></div></div>"premium-text">
+          <div class="premium-text">
             <div class="premium-title">Relay Premium</div>
             <div class="premium-sub" id="premiumDesc">Безлимит сообщений, эксклюзивные темы</div>
           </div>
@@ -3740,6 +3749,7 @@ body{letter-spacing:-.012em;-webkit-font-smoothing:antialiased;text-rendering:op
 
     </div>
   </div>
+<div class="screen hidden" id="screenGifts"><div class="header"><button class="icon-btn" onclick="UI.show('screenProfile')">←</button><h1>Relay Gifts</h1><span id="relayShopBalance" style="font-size:13px;font-weight:800">— ⭐</span></div><div class="settings-scroll"><section class="relay-gifts-shop-intro"><h2>Коллекционные подарки</h2><p>Объёмные анимированные предметы, ограниченные выпуски и особые фоны. Покупки — за бесплатные Relay Stars.</p></section><div id="relayGiftsShopGrid" class="relay-gifts-shop-empty"><div class="symbol">🎁</div><strong>Первая коллекция готовится</strong><p>Настоящие анимированные подарки появятся после подготовки файлов и тиражей.</p></div></div></div>
   <div class="screen hidden" id="screenSettings">
     <div class="header">
       <button class="icon-btn" onclick="UI.show('screenChats')">←</button>
@@ -3811,11 +3821,11 @@ body{letter-spacing:-.012em;-webkit-font-smoothing:antialiased;text-rendering:op
     </div>
     <div class="relay-ai-workspace-meta"><span><i></i> RELAY INTELLIGENCE <b id="relayAIOwnerBadge" hidden>✦ ВЛАДЕЛЕЦ</b></span><span id="relayAIWorkspaceStatus">Готов к работе</span></div>
     <section id="relayAIChatPanel" class="relay-ai-panel">
-      <div class="relay-ai-welcome"><div class="relay-ai-orb">✦</div><div class="relay-ai-welcome-tag">RELAY INTELLIGENCE · VERSION 15</div><h2>Твой умный помощник</h2><p>Обсуждай идеи, разбирайся в сложных темах, улучшай сообщения и получай понятные пошаговые советы.</p><div class="relay-ai-capabilities"><span>✦ Контекст диалога</span><span>⌁ Работа с текстом</span><span>◈ Точные объяснения</span><span>⚡ Быстрые подсказки</span></div></div>
+      <div class="relay-ai-welcome"><div class="relay-ai-orb">✦</div><div class="relay-ai-welcome-tag">RELAY INTELLIGENCE · VERSION 16</div><h2>Твой умный помощник</h2><p>Обсуждай идеи, разбирайся в сложных темах, улучшай сообщения и получай понятные пошаговые советы.</p><div class="relay-ai-capabilities"><span>✦ Контекст диалога</span><span>⌁ Работа с текстом</span><span>◈ Точные объяснения</span><span>⚡ Быстрые подсказки</span></div></div>
       <div class="relay-ai-quickprompts"><button type="button" onclick="RelayAI.quickPrompt('Объясни сложную тему простыми словами, приведи пример и проверь, понятно ли объяснение.')">✦ Объяснить тему</button><button type="button" onclick="RelayAI.quickPrompt('Помоги написать естественное, грамотное сообщение. Предложи лучший вариант.')">✎ Улучшить текст</button><button type="button" onclick="RelayAI.quickPrompt('Помоги разобраться с возможностями Relay и подскажи конкретные шаги.')">◇ Помощь с Relay</button><button type="button" onclick="RelayAI.quickPrompt('Разбей мою задачу на короткие понятные шаги и выдели первый шаг.')">☷ План действий</button></div>
       <div id="relayAIHistory" class="relay-ai-history" aria-live="polite"></div>
       <div class="relay-ai-compose-wrap"><div class="relay-ai-compose"><textarea id="relayAIInput" maxlength="4000" placeholder="Спроси что-нибудь у Relay AI…" oninput="RelayAI.updateAssistantCount()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();RelayAI.send();}"></textarea><button class="relay-ai-send" id="relayAISend" onclick="RelayAI.send()" aria-label="Отправить">➤</button></div><div class="relay-ai-compose-meta"><span>Enter — отправить · Shift + Enter — новая строка</span><span id="relayAIInputCount">0 / 4 000</span></div></div>
-      <div class="relay-ai-note">Relay AI 13.0.0 · Contextual Intelligence · Помощник только для функций Relay и повседневных задач. История не сохраняется после закрытия страницы. Не отправляй пароли и секретные данные.</div>
+      <div class="relay-ai-note">Relay AI · Contextual Intelligence · Помощник только для функций Relay и повседневных задач. История не сохраняется после закрытия страницы. Не отправляй пароли и секретные данные.</div>
     </section>
     <section id="relayAITranslatePanel" class="relay-ai-panel relay-translate-panel" style="display:none;">
   <div class="relay-translate-hero">
